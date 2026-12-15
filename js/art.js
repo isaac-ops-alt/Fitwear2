@@ -213,6 +213,16 @@
         <circle cx="160" cy="98" r="84" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`;
         return `<svg class="art art-gear" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
       }
+      case 'slides': {
+        const one = (tx, rot) => `<g transform="translate(${tx},34) rotate(${rot} 55 70)">
+          <path d="M10,40 C10,8 100,8 100,40 L104,120 C104,146 6,146 6,120 Z" fill="${c1}" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+          <path d="M18,44 C18,20 92,20 92,44 L94,112 C94,132 16,132 16,112 Z" fill="${shade(c1, 0.12)}"/>
+          <path d="M4,36 C30,16 80,16 106,36 L108,74 C80,60 30,60 2,74 Z" fill="${c2}" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+          <path d="M30,44 h50" stroke="${c3}" stroke-width="5" stroke-linecap="round"/>
+        </g>`;
+        g = `<ellipse cx="160" cy="186" rx="120" ry="8" fill="#000" opacity=".22"/>${one(46, -8)}${one(164, 8)}`;
+        return `<svg class="art art-gear" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
+      }
       case 'bag':
       default: {
         g = `<defs><linearGradient id="bb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c1, 0.12)}"/><stop offset="1" stop-color="${shade(c1, -0.25)}"/></linearGradient></defs>

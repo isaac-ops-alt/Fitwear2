@@ -48,7 +48,9 @@
   }
   const isPlayerable = p => p.type === 'jersey';
   const sizesOf = p => SIZES[p.sizes] || SIZES.one;
+  const onAsk = p => p.price == null;
   function unitPrice(p, o = {}) {
+    if (onAsk(p)) return 0;
     let v = p.price;
     if (o.ver === 'player') v += store.playerUpcharge;
     if (o.name || o.num) v += store.flocagePrice;
@@ -68,7 +70,8 @@
     p.type === 'jersey' ? 'maillot jersey shirt kit' : '',
     p.type === 'boots' ? 'crampons chaussures boots cleats shoes' : '',
     p.cat === 'shin' ? 'protege tibia protège-tibias shin guards' : '',
-    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'socks' ? 'chaussettes socks' : '', p.cat === 'bags' ? 'sac bag' : '',
+    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac bag' : '',
+    p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
     p.abbr || '', ALIASES[p.abbr] || '', p.league ? leagueLabel(p.league) : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '',
     p.season || '', p.surface || '', p.junior ? 'junior enfant kids' : '', (p.tags || []).join(' ')
@@ -87,7 +90,7 @@
     $$('[data-wa-group]').forEach(a => { a.href = store.whatsappGroup; });
     $$('[data-ig]').forEach(a => { a.href = store.instagram; });
     splitHeadings();
-    renderChips(); renderGrid(true); renderRail(); renderZones(); renderFaq(); renderStudio(); renderCart();
+    renderChips(); renderGrid(true); renderRail(); renderZones(); renderPacks(); renderFaq(); renderStudio(); renderCart();
     if (sheet.p) renderSheet();
     moveInk();
   }
@@ -117,12 +120,12 @@
     $('#hjC').innerHTML = ph('bar-h');
     $('#hjL').innerHTML = ph('ars-h');
     $('#hjR').innerHTML = ph('rma-h');
-    $('#hjB').innerHTML = Art.boot(P('vel-red').art);
+    $('#hjB').innerHTML = Art.boot(P('godasses-pro').art);
     $('#tileClubs').innerHTML = ['psg-a', 'int-h', 'mun-h'].map(ph).join('');
     $('#tileNat').innerHTML = ph('cmr-26');
     $('#tileRetro').innerHTML = ph('liv-h');
-    $('#tileBoots').innerHTML = Art.boot(P('vel-blk').art);
-    $('#tileGear').innerHTML = Art.gear(P('shin-pro').art);
+    $('#tileBoots').innerHTML = Art.boot(P('godasses-pro').art);
+    $('#tileGear').innerHTML = Art.gear(P('shin').art);
     $$('.hj').forEach(h => h.style.setProperty('--d', h.dataset.depth));
     $$('.hero-tag').forEach(h => h.style.setProperty('--d', h.dataset.depth));
   }
@@ -149,8 +152,10 @@
         <p class="card-meta">${esc(pMeta(p))}</p>
         <h3 class="card-name" data-open>${esc(name)}</h3>
         <div class="card-row">
+          ${onAsk(p) ? `<span class="price ask">${t('onRequest')}</span>
+          <a class="add wa" href="${wa(t('waAsk', name))}" target="_blank" rel="noopener" aria-label="${t('askPrice')} — ${esc(name)}"><svg viewBox="0 0 24 24" class="wa-ico"><use href="#i-wa"/></svg></a>` : `
           <span class="price">${num(p.price)}<small>FCFA</small>${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
-          <button class="add" data-quick aria-label="${t('addCart')} — ${esc(name)}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="add" data-quick aria-label="${t('addCart')} — ${esc(name)}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`}
         </div>
       </div>
     </article>`;
@@ -169,7 +174,7 @@
   /* ---------- chips ---------- */
   function chipDefs() {
     if (filt.type === 'boots') return [['all', t('allGear')], ['FG', 'FG'], ['SG', 'SG'], ['TF', 'TF'], ['junior', t('junior')]];
-    if (filt.type === 'gear') return [['all', t('allGear')], ...['shin', 'gloves', 'socks', 'balls', 'bags'].map(c => [c, t('cat_' + c)])];
+    if (filt.type === 'gear') return [['all', t('allGear')], ...[...new Set(products.filter(p => p.type === 'gear').map(p => p.cat))].map(c => [c, t('cat_' + c)])];
     if (filt.type === 'fav') return [];
     return [['all', t('allLeagues')], ['club', t('tileClubs')], ...leagues.filter(l => products.some(p => p.league === l.id)).map(l => [l.id, tx(l.label)])];
   }
@@ -221,8 +226,9 @@
     const fresh = p => ((p.tags || []).includes('new') ? 0 : 1) * 1000 + idx(p);
     if (filt.sort === 'pop') list.sort((a, b) => pop(a) - pop(b));
     if (filt.sort === 'new') list.sort((a, b) => fresh(a) - fresh(b));
-    if (filt.sort === 'asc') list.sort((a, b) => a.price - b.price || idx(a) - idx(b));
-    if (filt.sort === 'desc') list.sort((a, b) => b.price - a.price || idx(a) - idx(b));
+    const pr = (p, d) => (onAsk(p) ? d : p.price);
+    if (filt.sort === 'asc') list.sort((a, b) => pr(a, 1e9) - pr(b, 1e9) || idx(a) - idx(b));
+    if (filt.sort === 'desc') list.sort((a, b) => pr(b, -1) - pr(a, -1) || idx(a) - idx(b));
     return list;
   }
   function renderGrid(reset) {
@@ -411,9 +417,12 @@
     $('#pVariant').hidden = !p.variants;
     $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
-    $('#vPlayerP').textContent = t('playerP', num(store.playerUpcharge));
+    $('#vPlayerP').textContent = `+${num(store.playerUpcharge)} · ${store.included ? tx(store.included.player) : ''}`;
+    $('#pVersion [data-ver="fan"] span').textContent = store.included ? tx(store.included.fan) : t('vFanP');
     $$('#pVersion [data-ver]').forEach(b => b.setAttribute('aria-checked', b.dataset.ver === sheet.ver));
-    $('#pFlocPrice').textContent = t('flocP', money(store.flocagePrice));
+    $('#pFlocPrice').textContent = store.flocagePrice ? t('flocP', money(store.flocagePrice)) : `· ${t('included')}`;
+    $('#pAdd').hidden = onAsk(p);
+    $('#pSheet .qty').hidden = onAsk(p);
     $('#pFlocFields').classList.toggle('on', sheet.floc);
     const pl = p.player;
     $('#pStar').textContent = pl ? t('flocTry', pl[0], pl[1]) : '';
@@ -426,7 +435,7 @@
     const p = sheet.p;
     const o = { ver: sheet.ver, name: sheet.floc && sheet.name, num: sheet.floc && sheet.num };
     const u = unitPrice(p, o);
-    $('#pPrice').textContent = money(u * sheet.qty);
+    $('#pPrice').textContent = onAsk(p) ? t('onRequest') : money(u * sheet.qty);
     $('#pOld').textContent = p.oldPrice ? money(p.oldPrice * sheet.qty) : '';
     $('#pQty').textContent = sheet.qty;
     const lineTxt = describe(p, { size: sheet.size, ver: sheet.ver, name: o.name, num: o.num, qty: sheet.qty, variant: p.variants ? sheet.variant : null });
@@ -483,6 +492,7 @@
     if (p.type === 'jersey') bits.push(`${t('opts_ver')} ${o.ver === 'player' ? t('opts_player') : t('opts_fan')}`);
     if (o.name || o.num) bits.push(`${t('opts_floc')} ${[o.name, o.num].filter(Boolean).join(' ')}`);
     const u = unitPrice(p, o);
+    if (onAsk(p)) return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × (${t('onRequest')})`;
     return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${money(u)} = ${money(u * o.qty)}`;
   }
   const subtotal = () => cart.reduce((s, l) => s + unitPrice(byId(l.id), l) * l.qty, 0);
@@ -661,8 +671,23 @@
   };
   function renderZones() {
     $('#zones').innerHTML = store.zones.map(z => `<div class="zone"><span class="zone-ico">${ZICON[z.id] || ZICON.cmr}</span>
-      <div><b>${esc(tx(z.label))}</b><span>${t('zoneEta')} : ${esc(tx(z.eta))}</span></div>
+      <div><b>${esc(tx(z.label))}</b><span>${esc(tx(z.eta))}</span></div>
       <em>${z.fee == null ? '' : z.fee === 0 ? t('feeFree') : money(z.fee)}</em></div>`).join('');
+  }
+  function renderPacks() {
+    const grid = $('#packGrid'); if (!grid || !window.FW.packs) return;
+    grid.innerHTML = window.FW.packs.map((pk, i) => {
+      const items = tx(pk.items);
+      const msg = `${t('waHi')}\n${t('waPack', money(pk.price))}\n${items.map(x => '• ' + x).join('\n')}\n\n${t('waPackMore')}`;
+      return `<article class="pack${pk.hot ? ' hot' : ''}" data-reveal style="--rd:${(i % 4) * 0.07}s">
+        ${pk.hot ? `<span class="pack-badge">${t('packHot')}</span>` : ''}
+        ${pk.opt ? `<span class="pack-opt">${t('packOpt')} ${pk.opt}</span>` : ''}
+        <p class="pack-price">${num(pk.price)}<small>FCFA</small></p>
+        <ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <a class="btn ${pk.hot ? 'btn-primary' : 'btn-ghost'} btn-block" href="${wa(msg)}" target="_blank" rel="noopener">${t('packCta')}</a>
+      </article>`;
+    }).join('');
+    $$('#packGrid [data-reveal]').forEach(el => io.observe(el));
   }
   function renderFaq() {
     $('#faqList').innerHTML = t('faq').map(([q, a], i) => `<details class="qa" ${i === 0 ? 'open' : ''}><summary>${esc(q)}<i aria-hidden="true"></i></summary><div class="ans"><p>${esc(a)}</p></div></details>`).join('');

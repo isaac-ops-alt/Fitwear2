@@ -756,3 +756,34 @@ html { overflow-x: hidden; }
 
 /* cart line */
 .line-art .art-photo { object-position: 50% 50%; }
+
+/* =========================================================
+   PACKS — real end-of-year offer
+   ========================================================= */
+.packs { background: radial-gradient(70% 60% at 85% 20%, rgba(228, 87, 46, .22), transparent 70%), var(--bg); }
+.packs .sec-head .lead { max-width: 38ch; margin-top: 0; }
+.pack-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .pack-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .pack-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+.pack { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 24px 22px 22px; border-radius: var(--r-lg); background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); transition: transform .5s var(--ease), box-shadow .3s; overflow: hidden; }
+.pack:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--line2), 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.pack.hot { background: linear-gradient(160deg, #F0643A, #C9401C 70%); box-shadow: 0 24px 60px -24px rgba(228, 87, 46, .7); color: #fff; }
+.pack.hot::after { content: 'F'; position: absolute; right: -10px; bottom: -40px; font: 400 180px/1 var(--display); color: rgba(255, 255, 255, .08); pointer-events: none; }
+.pack-price { font: 400 44px/1 var(--display); letter-spacing: .01em; }
+.pack-price small { font: 800 13px var(--body); margin-left: 6px; opacity: .75; letter-spacing: .06em; }
+.pack ul { display: grid; gap: 8px; flex: 1; }
+.pack li { display: flex; gap: 10px; align-items: baseline; font-weight: 600; font-size: 15px; }
+.pack li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); transform: translateY(-2px); }
+.pack.hot li::before { background: #fff; }
+.pack .btn { margin-top: 6px; }
+.pack.hot .btn-primary { --bgc: #fff; --fg: #C9401C; box-shadow: none; }
+.pack-badge, .pack-opt { position: absolute; top: 18px; right: 18px; height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.pack-badge { background: #fff; color: #C9401C; }
+.pack-opt { background: rgba(255, 255, 255, .08); color: var(--muted); }
+.pack.hot .pack-opt { display: none; }
+
+/* price on request */
+.price.ask { font: 800 13px/1.2 var(--body); color: var(--muted); letter-spacing: .02em; text-transform: none; }
+.add.wa { background: var(--wa); color: #062b15; box-shadow: 0 8px 20px -8px rgba(37, 211, 102, .7); }
+.add.wa:hover { transform: scale(1.1); }
+.seg button span { line-height: 1.35; }

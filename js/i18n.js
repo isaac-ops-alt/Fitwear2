@@ -50,6 +50,10 @@ window.FWi18n = {
     sgLead: 'Mesures indicatives du maillot à plat (cm). La version joueur taille plus près du corps : prends une taille au-dessus si tu hésites.',
     sgChest: 'Largeur poitrine', sgLen: 'Longueur', sgHeight: 'Taille conseillée', sgBoots: 'Crampons', sgBootsP: 'Pointures EU. Entre deux pointures ? Prends la plus grande, surtout pour les modèles sans lacets.',
     // dynamic
+    onRequest: 'Prix sur demande', askPrice: 'Demander le prix', included: 'inclus', cat_slides: 'Babouches',
+    navPacks: 'Packs', packsKicker: 'Offre fin d’année', packsTitle: 'Les packs<br>Fit Wear', packsLead: 'Les fameux packs de fin d’année sont de retour. Commandes ouvertes — stocks limités.',
+    packCta: 'Commander ce pack', packHot: 'Le plus pris', packOpt: 'Option', fCall: 'Appel',
+    waPack: p => 'Je veux le pack à ' + p + ' :', waPackMore: 'Maillot / taille / flocage souhaités : ',
     variant: 'Coloris', opts_var: 'Coloris', backPrev: 'Aperçu du flocage', colours: n => n + ' coloris', kit_home: 'Domicile', kit_away: 'Extérieur', kit_third: 'Third', kit_retro: 'Rétro',
     tag_new: 'Nouveau', tag_best: 'Top vente', tag_promo: 'Promo',
     allLeagues: 'Toutes', allGear: 'Tout', cat_shin: 'Protège-tibias', cat_gloves: 'Gants', cat_socks: 'Chaussettes', cat_balls: 'Ballons', cat_bags: 'Sacs',
@@ -75,7 +79,7 @@ window.FWi18n = {
     faq: [
       ['Comment passer commande ?', "Ajoute tes articles au panier, renseigne ton nom et ta zone, puis appuie sur « Commander sur WhatsApp ». Ton panier nous arrive déjà rédigé : on confirme la disponibilité, le total et le délai, puis tu paies."],
       ['Quels moyens de paiement acceptez-vous ?', "Mobile Money (MTN MoMo et Orange Money). Le paiement se fait après confirmation de ta commande sur WhatsApp — rien n'est débité sur le site."],
-      ['Livrez-vous hors de Douala et à l’étranger ?', "Oui. Nous livrons à Douala, dans toutes les villes du Cameroun et désormais à l'international, avec suivi de colis. Les frais et délais dépendent de la destination et te sont confirmés avant paiement."],
+      ['Livrez-vous hors de Douala et à l’étranger ?', "Oui. Nous livrons à Douala, nous expédions vers les autres villes du Cameroun par agence de voyage, et désormais à l'international avec suivi de colis : France 7 à 10 jours ouvrés, Canada et USA 10 à 14 jours ouvrés. Les frais te sont confirmés avant paiement."],
       ['Quelle différence entre version fan et version joueur ?', "La version fan a une coupe plus ample et confortable, idéale au quotidien. La version joueur est plus près du corps, en tissu plus léger et technique, comme sur le terrain. Si tu hésites, prends une taille au-dessus en version joueur."],
       ['Le flocage, comment ça marche ?', "Ajoute ton nom (12 caractères max.) et ton numéro au moment de choisir ta taille, ou utilise le Studio flocage pour voir le rendu en direct. On imprime exactement ce que tu vois."],
       ['Je ne trouve pas le maillot que je veux…', "Écris-nous sur WhatsApp avec le club, la saison et la taille : on peut commander la plupart des maillots de clubs et de sélections, même s'ils ne sont pas affichés sur le site."]
@@ -130,6 +134,10 @@ window.FWi18n = {
     subtotal: 'Subtotal', shipping: 'Delivery', cOrder: 'Order on WhatsApp', cFine: 'Your cart is sent to Fit Wear, already written. Nothing is paid online.',
     sgLead: 'Approximate measurements of the shirt laid flat (cm). Player version fits closer to the body: size up if unsure.',
     sgChest: 'Chest width', sgLen: 'Length', sgHeight: 'Your height', sgBoots: 'Boots', sgBootsP: 'EU sizes. Between two sizes? Take the bigger one, especially for laceless models.',
+    onRequest: 'Price on request', askPrice: 'Ask the price', included: 'included', cat_slides: 'Slides',
+    navPacks: 'Packs', packsKicker: 'End-of-year offer', packsTitle: 'Fit Wear<br>packs', packsLead: 'The famous end-of-year packs are back. Orders open — limited stock.',
+    packCta: 'Order this pack', packHot: 'Most popular', packOpt: 'Option', fCall: 'Call',
+    waPack: p => 'I want the ' + p + ' pack:', waPackMore: 'Jersey / size / printing I want: ',
     variant: 'Colour', opts_var: 'Colour', backPrev: 'Print preview', colours: n => n + ' colours', kit_home: 'Home', kit_away: 'Away', kit_third: 'Third', kit_retro: 'Retro',
     tag_new: 'New', tag_best: 'Best seller', tag_promo: 'Sale',
     allLeagues: 'All', allGear: 'All', cat_shin: 'Shin guards', cat_gloves: 'Gloves', cat_socks: 'Socks', cat_balls: 'Balls', cat_bags: 'Bags',
@@ -155,7 +163,7 @@ window.FWi18n = {
     faq: [
       ['How do I order?', 'Add items to your cart, enter your name and zone, then tap "Order on WhatsApp". Your cart reaches us already written: we confirm stock, total and timing, then you pay.'],
       ['Which payment methods do you accept?', 'Mobile Money (MTN MoMo and Orange Money). You pay after we confirm your order on WhatsApp — nothing is charged on the website.'],
-      ['Do you deliver outside Douala and abroad?', 'Yes. We deliver in Douala, to every city in Cameroon and now internationally, with parcel tracking. Fees and times depend on the destination and are confirmed before you pay.'],
+      ['Do you deliver outside Douala and abroad?', 'Yes. We deliver in Douala, ship to other Cameroonian cities by coach agency, and now internationally with tracking: France 7–10 working days, Canada and USA 10–14. Fees are confirmed before you pay.'],
       ['Fan version vs player version?', 'The fan version has a looser, comfortable fit for everyday wear. The player version is slimmer, lighter and more technical, like on the pitch. If unsure, size up for the player version.'],
       ['How does printing work?', 'Add your name (12 characters max) and number when you pick your size, or use the Print studio to see it live. We print exactly what you see.'],
       ["I can't find the shirt I want…", "Message us on WhatsApp with the club, season and size: we can order most club and national team shirts, even if they're not listed on the site."]
