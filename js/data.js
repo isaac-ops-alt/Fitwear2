@@ -35,7 +35,7 @@ window.FW = {
     { id: 'bundes', label: 'Bundesliga',     short: 'BL' },
     { id: 'l1',     label: 'Ligue 1',        short: 'L1' },
     { id: 'nat',    label: { fr: 'Sélections', en: 'National teams' }, short: 'NAT' },
-    { id: 'retro',  label: { fr: 'Rétro', en: 'Retro' }, short: 'RET' }
+    { id: 'world',  label: { fr: 'Reste du monde', en: 'Rest of the world' }, short: 'RDM' }
   ],
 
   sizes: {
@@ -60,64 +60,83 @@ window.FW = {
   function J(id, team, abbr, league, kit, price, art, extra = {}) {
     P.push(Object.assign({ id, type: 'jersey', team, abbr, league, kit, season: S, price, art, sizes: 'jersey' }, extra));
   }
-  function R(id, team, abbr, year, price, art, extra = {}) {
-    P.push(Object.assign({ id, type: 'jersey', team, abbr, league: 'retro', kit: 'retro', season: year, price, art, sizes: 'jersey' }, extra));
-  }
+
+  // Real product photos live in img/products/<id>.webp (background removed).
+  // `art` colours are only used for the name/number print preview (back view).
+  const ph = (id, back) => Object.assign({ img: `img/products/${id}.webp` }, back ? { imgBack: `img/products/${id}-back.webp` } : {});
 
   // ——— Premier League
-  J('ars-h', T('Arsenal'), 'ARS', 'pl', 'home', 12000, { p: 'solid', c1: '#D5001C', s: '#FFFFFF', c3: '#FFFFFF', crest: '#F2C14E' }, { tags: ['best', 'featured'], player: ['SAKA', 7] });
-  J('ars-a', T('Arsenal'), 'ARS', 'pl', 'away', 12000, { p: 'shards', c1: '#1D2340', c2: '#283158', c3: '#E9C46A', n: '#E9C46A' }, { player: ['ØDEGAARD', 8] });
-  J('mun-h', T('Manchester United'), 'MUN', 'pl', 'home', 12000, { p: 'solid', c1: '#D8101A', c3: '#111111', crest: '#F2C14E' }, { tags: ['best'], player: ['BRUNO', 8] });
-  J('liv-h', T('Liverpool'), 'LIV', 'pl', 'home', 12000, { p: 'solid', c1: '#C8102E', c3: '#F6EB61' }, { tags: ['featured'], player: ['SALAH', 11] });
-  J('che-h', T('Chelsea'), 'CHE', 'pl', 'home', 12000, { p: 'solid', c1: '#0A4AA0', c3: '#FFFFFF' }, { player: ['PALMER', 10] });
-  J('mci-h', T('Manchester City'), 'MCI', 'pl', 'home', 12000, { p: 'solid', c1: '#6CABDD', c3: '#1C2C5B', n: '#1C2C5B' }, { player: ['HAALAND', 9] });
-  J('tot-h', T('Tottenham'), 'TOT', 'pl', 'home', 12000, { p: 'solid', c1: '#F7F7F7', c3: '#132257', n: '#132257' });
-  J('new-h', T('Newcastle'), 'NEW', 'pl', 'home', 12000, { p: 'stripes', c1: '#111111', c2: '#F4F4F4', w: 24, c3: '#111111', n: '#1E7BD8' });
+  J('ars-h', T('Arsenal'), 'ARS', 'pl', 'home', 12000, { p: 'solid', c1: '#D5001C', s: '#FFFFFF', c3: '#FFFFFF' }, Object.assign(ph('ars-h'), { tags: ['best', 'featured'], player: ['SAKA', 7] }));
+  J('ars-a', T('Arsenal'), 'ARS', 'pl', 'away', 12000, { p: 'solid', c1: '#1F3FA8', c3: '#F2C14E', n: '#F2C14E' }, Object.assign(ph('ars-a'), { player: ['ØDEGAARD', 8] }));
+  J('ars-3', T('Arsenal'), 'ARS', 'pl', 'third', 12000, { p: 'solid', c1: '#F3E9B5', c3: '#6B1E2B', n: '#6B1E2B' }, Object.assign(ph('ars-3'), { tags: ['new'], player: ['RICE', 41] }));
+  J('che-h', T('Chelsea'), 'CHE', 'pl', 'home', 12000, { p: 'solid', c1: '#0A4AA0', c3: '#F2C14E', n: '#FFFFFF' }, Object.assign(ph('che-h'), { tags: ['best'], player: ['PALMER', 10] }));
+  J('che-a', T('Chelsea'), 'CHE', 'pl', 'away', 12000, { p: 'thin', c1: '#FFFFFF', c2: '#F1C9CC', c3: '#3B3BB8', n: '#1E2A5A' }, Object.assign(ph('che-a'), { player: ['PALMER', 10] }));
+  J('mun-h', T('Manchester United'), 'MUN', 'pl', 'home', 12000, { p: 'solid', c1: '#D8101A', c3: '#FFFFFF' }, Object.assign(ph('mun-h'), { tags: ['best', 'featured'], player: ['BRUNO', 8] }));
+  J('mun-a', T('Manchester United'), 'MUN', 'pl', 'away', 12000, { p: 'solid', c1: '#1E4FD0', c3: '#FFFFFF' }, Object.assign(ph('mun-a'), { player: ['MBEUMO', 19] }));
+  J('mun-3', T('Manchester United'), 'MUN', 'pl', 'third', 12000, { p: 'solid', c1: '#F4EFE6', c3: '#7A1B2B', n: '#7A1B2B' }, Object.assign(ph('mun-3'), { tags: ['new'], player: ['MBEUMO', 19] }));
+  J('mci-h', T('Manchester City'), 'MCI', 'pl', 'home', 12000, { p: 'solid', c1: '#8EC5F0', c3: '#FFFFFF', n: '#1C2C5B' }, Object.assign(ph('mci-h'), { player: ['HAALAND', 9] }));
+  J('mci-a', T('Manchester City'), 'MCI', 'pl', 'away', 12000, { p: 'solid', c1: '#151A2E', c3: '#F2C14E', n: '#F2C14E' }, Object.assign(ph('mci-a'), { player: ['HAALAND', 9] }));
+  J('liv-h', T('Liverpool'), 'LIV', 'pl', 'home', 12000, { p: 'solid', c1: '#C8102E', c3: '#FFFFFF' }, Object.assign(ph('liv-h'), { tags: ['best', 'featured'], player: ['SALAH', 11] }));
+  J('liv-a', T('Liverpool'), 'LIV', 'pl', 'away', 12000, { p: 'shards', c1: '#7A1430', c2: '#2A0F18', c3: '#FFFFFF' }, Object.assign(ph('liv-a'), { player: ['SALAH', 11] }));
+  J('liv-3', T('Liverpool'), 'LIV', 'pl', 'third', 12000, { p: 'shards', c1: '#2A1B3D', c2: '#7B2D86', c3: '#FFFFFF' }, Object.assign(ph('liv-3'), { tags: ['new'], player: ['WIRTZ', 7] }));
+  J('tot-a', T('Tottenham'), 'TOT', 'pl', 'away', 12000, { p: 'thin', c1: '#5B3FD9', c2: '#6E55E6', c3: '#FFFFFF' }, ph('tot-a'));
+  J('tot-3', T('Tottenham'), 'TOT', 'pl', 'third', 12000, { p: 'solid', c1: '#2B2B2B', c3: '#FFFFFF' }, ph('tot-3'));
+  J('new-h', T('Newcastle'), 'NEW', 'pl', 'home', 12000, { p: 'stripes', c1: '#111111', c2: '#F4F4F4', w: 22, c3: '#111111', n: '#1E7BD8' }, ph('new-h'));
+  J('avl-h', T('Aston Villa'), 'AVL', 'pl', 'home', 12000, { p: 'solid', c1: '#6B1E3A', s: '#95BFE5', c3: '#95BFE5', n: '#F2C14E' }, ph('avl-h'));
+  J('whu-h', T('West Ham'), 'WHU', 'pl', 'home', 12000, { p: 'solid', c1: '#7A2340', s: '#6FB7E6', c3: '#6FB7E6' }, ph('whu-h'));
+  J('lee-h', T('Leeds United'), 'LEE', 'pl', 'home', 12000, { p: 'thin', c1: '#FFFFFF', c2: '#DCEAF7', c3: '#1D428A', n: '#1D428A' }, ph('lee-h'));
 
   // ——— LaLiga
-  J('rma-h', T('Real Madrid'), 'RMA', 'liga', 'home', 12000, { p: 'solid', c1: '#F6F6F4', c3: '#C9A227', n: '#1B1B1B' }, { tags: ['best', 'featured'], player: ['MBAPPÉ', 9] });
-  J('rma-a', T('Real Madrid'), 'RMA', 'liga', 'away', 12000, { p: 'waves', c1: '#1A1A1D', c2: '#24242A', c3: '#E9B44C', n: '#E9B44C' }, { tags: ['new'], player: ['VINI JR', 7] });
-  J('bar-h', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'home', 12000, { p: 'stripes', c1: '#A50044', c2: '#004D98', w: 34, c3: '#EDBB00', n: '#EDBB00' }, { tags: ['best', 'featured'], player: ['YAMAL', 19] });
-  J('atm-h', T('Atlético Madrid'), 'ATM', 'liga', 'home', 12000, { p: 'stripes', c1: '#FFFFFF', c2: '#CB3524', w: 26, c3: '#272E61', n: '#272E61' });
+  J('rma-h', T('Real Madrid'), 'RMA', 'liga', 'home', 12000, { p: 'solid', c1: '#F6F6F4', c3: '#1B1B1B', n: '#1B1B1B' }, Object.assign(ph('rma-h'), { tags: ['best', 'featured'], player: ['MBAPPÉ', 10] }));
+  J('rma-a', T('Real Madrid'), 'RMA', 'liga', 'away', 12000, { p: 'solid', c1: '#B0306A', c3: '#FFFFFF' }, Object.assign(ph('rma-a'), { tags: ['new'], player: ['VINI JR', 7] }));
+  J('bar-h', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'home', 12000, { p: 'stripes', c1: '#A50044', c2: '#004D98', w: 34, c3: '#EDBB00', n: '#EDBB00' }, Object.assign(ph('bar-h'), { tags: ['best', 'featured'], player: ['YAMAL', 10] }));
+  J('bar-a', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'away', 12000, { p: 'band', c1: '#F1E6CF', c2: '#7A1F3D', c3: '#7A1F3D', n: '#7A1F3D' }, Object.assign(ph('bar-a'), { player: ['YAMAL', 10] }));
+  J('bar-3', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'third', 12000, { p: 'solid', c1: '#3FC6D9', c3: '#1B2F7A', n: '#1B2F7A' }, Object.assign(ph('bar-3'), { tags: ['new'], player: ['RAPHINHA', 11] }));
+  J('atm-h', T('Atlético Madrid'), 'ATM', 'liga', 'home', 12000, { p: 'stripes', c1: '#FFFFFF', c2: '#D8202A', w: 24, c3: '#272E61', n: '#272E61' }, Object.assign(ph('atm-h'), { player: ['ÁLVAREZ', 19] }));
+  J('atm-a', T('Atlético Madrid'), 'ATM', 'liga', 'away', 12000, { p: 'thin', c1: '#F0F0EE', c2: '#F2B9C0', c3: '#272E61', n: '#272E61' }, ph('atm-a'));
+  J('atm-3', T('Atlético Madrid'), 'ATM', 'liga', 'third', 12000, { p: 'solid', c1: '#1E2226', c3: '#C6F432', n: '#C6F432' }, ph('atm-3'));
 
   // ——— Serie A
-  J('int-h', T('Inter Milan'), 'INT', 'seriea', 'home', 12000, { p: 'stripes', c1: '#0A0A0A', c2: '#0068A8', w: 30, c3: '#FFFFFF', n: '#F2C14E' }, { player: ['LAUTARO', 10] });
-  J('mil-h', T('AC Milan'), 'MIL', 'seriea', 'home', 12000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 30, c3: '#FFFFFF' }, { player: ['LEÃO', 10] });
-  J('juv-h', T('Juventus'), 'JUV', 'seriea', 'home', 12000, { p: 'stripes', c1: '#111111', c2: '#FFFFFF', w: 34, c3: '#111111', n: '#F2C14E' });
-  J('nap-h', T('SSC Naples', 'SSC Napoli'), 'NAP', 'seriea', 'home', 12000, { p: 'solid', c1: '#12A0D7', c3: '#FFFFFF' }, { tags: ['new'] });
+  J('int-h', T('Inter Milan'), 'INT', 'seriea', 'home', 12000, { p: 'stripes', c1: '#0A0A0A', c2: '#0068A8', w: 30, c3: '#FFFFFF', n: '#F2C14E' }, Object.assign(ph('int-h'), { tags: ['featured'], player: ['LAUTARO', 10] }));
+  J('int-3', T('Inter Milan'), 'INT', 'seriea', 'third', 12000, { p: 'solid', c1: '#5B5E45', c3: '#4AA3E8', n: '#F2C14E' }, ph('int-3'));
+  J('mil-h', T('AC Milan'), 'MIL', 'seriea', 'home', 12000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 30, c3: '#FFFFFF' }, Object.assign(ph('mil-h'), { player: ['LEÃO', 10] }));
+  J('mil-a', T('AC Milan'), 'MIL', 'seriea', 'away', 12000, { p: 'solid', c1: '#F4EEDC', c3: '#B8913A', n: '#B8913A' }, ph('mil-a'));
+  J('juv-a', T('Juventus'), 'JUV', 'seriea', 'away', 12000, { p: 'solid', c1: '#F4B6CD', c3: '#111111', n: '#111111' }, Object.assign(ph('juv-a'), { tags: ['new'] }));
+  J('rom-h', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'home', 12000, { p: 'solid', c1: '#9E1B2A', c3: '#F2A93B', n: '#F2A93B' }, Object.assign(ph('rom-h'), { player: ['DYBALA', 21] }));
+  J('rom-a', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'away', 12000, { p: 'chest', c1: '#F4F1EC', c2: '#8B1E2E', c3: '#E9A23B', n: '#8B1E2E' }, ph('rom-a'));
 
   // ——— Bundesliga
-  J('bay-h', T('Bayern Munich'), 'FCB', 'bundes', 'home', 12000, { p: 'thin', c1: '#DC052D', c2: '#C30427', c3: '#FFFFFF' }, { player: ['KANE', 9] });
-  J('bvb-h', T('Borussia Dortmund'), 'BVB', 'bundes', 'home', 12000, { p: 'shards', c1: '#FDE100', c2: '#F2D300', c3: '#111111', n: '#111111' });
+  J('bay-a', T('Bayern Munich'), 'FCB', 'bundes', 'away', 12000, { p: 'solid', c1: '#F7F7F7', c3: '#0F2A5C', n: '#0F2A5C' }, Object.assign(ph('bay-a'), { player: ['KANE', 9] }));
+  J('bay-3', T('Bayern Munich'), 'FCB', 'bundes', 'third', 12000, { p: 'shards', c1: '#1A1A1A', c2: '#3A6B4F', c3: '#FFFFFF' }, Object.assign(ph('bay-3'), { tags: ['new'], player: ['KANE', 9] }));
 
   // ——— Ligue 1
-  J('psg-h', T('Paris Saint-Germain'), 'PSG', 'l1', 'home', 12000, { p: 'band', c1: '#0F1E44', c2: '#DA291C', c3: '#FFFFFF' }, { tags: ['best', 'featured'], player: ['DEMBÉLÉ', 10] });
-  J('om-h', T('Olympique de Marseille'), 'OM', 'l1', 'home', 12000, { p: 'solid', c1: '#FFFFFF', c3: '#2FAEE0', n: '#2FAEE0' });
-  J('asm-h', T('AS Monaco'), 'ASM', 'l1', 'home', 12000, { p: 'diag', c1: '#E7262C', c2: '#FFFFFF', c3: '#111111', n: '#111111' }, { tags: ['new'] });
+  J('psg-a', T('Paris Saint-Germain'), 'PSG', 'l1', 'away', 12000, { p: 'band', c1: '#F7F7F7', c2: '#DA291C', c3: '#0F1E44', n: '#0F1E44' }, Object.assign(ph('psg-a'), { tags: ['best', 'featured'], player: ['DEMBÉLÉ', 10] }));
+  J('psg-3', T('Paris Saint-Germain'), 'PSG', 'l1', 'third', 12000, { p: 'band', c1: '#1F2A44', c2: '#3E8E5A', c3: '#FFFFFF' }, Object.assign(ph('psg-3'), { player: ['DEMBÉLÉ', 10] }));
+  J('om-h', T('Olympique de Marseille'), 'OM', 'l1', 'home', 12000, { p: 'solid', c1: '#FFFFFF', c3: '#2FAEE0', n: '#2FAEE0' }, Object.assign(ph('om-h', true), { player: ['GREENWOOD', 10] }));
+  J('om-a', T('Olympique de Marseille'), 'OM', 'l1', 'away', 12000, { p: 'solid', c1: '#1F3561', c3: '#7CC8F0' }, ph('om-a'));
+  J('rcl-h', T('RC Lens'), 'RCL', 'l1', 'home', 12000, { p: 'solid', c1: '#FFD400', c3: '#D4202A', n: '#D4202A' }, ph('rcl-h'));
+  J('rcl-a', T('RC Lens'), 'RCL', 'l1', 'away', 12000, { p: 'shards', c1: '#2C3138', c2: '#3B424B', c3: '#F2C14E' }, ph('rcl-a'));
+  J('ol-a', T('Olympique Lyonnais'), 'OL', 'l1', 'away', 12000, { p: 'solid', c1: '#D3212E', c3: '#FFFFFF' }, ph('ol-a'));
+  J('pfc-h', T('Paris FC'), 'PFC', 'l1', 'home', 12000, { p: 'solid', c1: '#7CC2EC', c3: '#1E2A5A', n: '#1E2A5A' }, ph('pfc-h'));
+  J('pfc-a', T('Paris FC'), 'PFC', 'l1', 'away', 12000, { p: 'solid', c1: '#23439A', c3: '#7CC2EC' }, ph('pfc-a'));
+
+  // ——— Rest of the world
+  J('riv-h', T('River Plate'), 'RIV', 'world', 'home', 12000, { p: 'sash', c1: '#F7F7F7', c2: '#E1231C', c3: '#111111', n: '#111111' }, ph('riv-h'));
+  J('mia-a', T('Inter Miami'), 'MIA', 'world', 'away', 12000, { p: 'solid', c1: '#ECEDED', c3: '#F17BB5', n: '#F17BB5' }, Object.assign(ph('mia-a'), { player: ['MESSI', 10] }));
 
   // ——— National teams
-  J('cmr-h', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 12000, { p: 'shards', c1: '#0B7A3E', c2: '#0E8A47', c3: '#FCD116', n: '#FCD116', crest: '#CE1126', star: '#FCD116' }, { tags: ['best', 'featured'], player: ['MBEUMO', 10], region: 'afr' });
-  J('cmr-a', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 12000, { p: 'solid', c1: '#CE1126', c3: '#FCD116', n: '#FCD116', crest: '#0B7A3E', star: '#FCD116' }, { player: ['ABOUBAKAR', 10], region: 'afr' });
-  J('sen-h', T('Sénégal', 'Senegal'), 'SEN', 'nat', 'home', 12000, { p: 'solid', c1: '#FFFFFF', c3: '#00853F', n: '#00853F', star: '#FDEF42' }, { player: ['MANÉ', 10], region: 'afr' });
-  J('civ-h', T("Côte d'Ivoire", 'Ivory Coast'), 'CIV', 'nat', 'home', 12000, { p: 'shards', c1: '#F77F00', c2: '#FF922B', c3: '#009E60', n: '#FFFFFF', star: '#FFFFFF' }, { tags: ['new'], region: 'afr' });
-  J('nga-h', T('Nigeria'), 'NGA', 'nat', 'home', 12000, { p: 'waves', c1: '#008751', c2: '#16A266', c3: '#FFFFFF' }, { region: 'afr' });
-  J('mar-h', T('Maroc', 'Morocco'), 'MAR', 'nat', 'home', 12000, { p: 'solid', c1: '#C1272D', c3: '#006233', n: '#FFFFFF' }, { player: ['HAKIMI', 2], region: 'afr' });
-  J('bra-h', T('Brésil', 'Brazil'), 'BRA', 'nat', 'home', 12000, { p: 'solid', c1: '#FEDD00', c3: '#009C3B', n: '#009C3B', crest: '#0A3D91', star: '#009C3B' }, { tags: ['best', 'featured'], player: ['VINI JR', 10], region: 'ame' });
-  J('arg-h', T('Argentine', 'Argentina'), 'ARG', 'nat', 'home', 12000, { p: 'stripes', c1: '#FFFFFF', c2: '#75AADB', w: 32, c3: '#111111', n: '#111111', star: '#F2C14E' }, { player: ['MESSI', 10], region: 'ame' });
-  J('fra-h', T('France'), 'FRA', 'nat', 'home', 12000, { p: 'solid', c1: '#1E2A5A', c3: '#FFFFFF', crest: '#C9A227', star: '#C9A227' }, { player: ['MBAPPÉ', 10], region: 'eur' });
-  J('ger-h', T('Allemagne', 'Germany'), 'GER', 'nat', 'home', 12000, { p: 'chest', c1: '#FFFFFF', c2: '#F1F1F1', c3: '#111111', n: '#111111' }, { region: 'eur' });
-  J('por-h', T('Portugal'), 'POR', 'nat', 'home', 12000, { p: 'solid', c1: '#C8102E', c3: '#046A38', n: '#F2C14E' }, { player: ['RONALDO', 7], region: 'eur' });
-  J('esp-h', T('Espagne', 'Spain'), 'ESP', 'nat', 'home', 12000, { p: 'solid', c1: '#C60B1E', c3: '#FFC400', n: '#FFC400' }, { region: 'eur' });
-  J('cro-h', T('Croatie', 'Croatia'), 'CRO', 'nat', 'home', 12000, { p: 'checker', c1: '#FFFFFF', c2: '#D52B1E', c3: '#1E2A5A', n: '#1E2A5A' }, { region: 'eur' });
-  J('eng-h', T('Angleterre', 'England'), 'ENG', 'nat', 'home', 12000, { p: 'solid', c1: '#FFFFFF', c3: '#1E2A5A', n: '#1E2A5A' }, { player: ['BELLINGHAM', 10], region: 'eur' });
-
-  // ——— Retro
-  R('cmr-02', T('Cameroun', 'Cameroon'), 'CMR', '2002', 15000, { p: 'chest', sl: true, c1: '#0B7A3E', c2: '#0B7A3E', c3: '#FCD116', n: '#FCD116', crest: '#CE1126' }, { tags: ['best', 'featured'], player: ["ETO'O", 9], note: T('Le maillot sans manches légendaire.', 'The legendary sleeveless shirt.') });
-  R('bra-70', T('Brésil', 'Brazil'), 'BRA', '1970', 15000, { p: 'solid', c1: '#FFDF00', c3: '#009C3B', n: '#009C3B', crest: '#0A3D91' }, { player: ['PELÉ', 10] });
-  R('mil-90', T('AC Milan'), 'MIL', '1990', 15000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 22, c3: '#FFFFFF' }, { player: ['VAN BASTEN', 9] });
-  R('mun-99', T('Manchester United'), 'MUN', '1999', 15000, { p: 'solid', c1: '#D8101A', c3: '#FFFFFF' }, { player: ['BECKHAM', 7] });
-  R('ned-88', T('Pays-Bas', 'Netherlands'), 'NED', '1988', 15000, { p: 'shards', c1: '#F36C21', c2: '#E2560E', c3: '#FFFFFF' }, { tags: ['new'], player: ['GULLIT', 10] });
-  R('cmr-90', T('Cameroun', 'Cameroon'), 'CMR', '1990', 15000, { p: 'sides', c1: '#0B7A3E', c2: '#CE1126', c3: '#FCD116', n: '#FCD116' }, { player: ['MILLA', 9] });
+  J('cmr-26', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 12000, { p: 'solid', c1: '#0B7A3E', c3: '#FCD116', n: '#FCD116' },
+    Object.assign(ph('cmr-26'), {
+      name: T('Cameroun — Maillots 26/27', 'Cameroon — 26/27 shirts'),
+      tags: ['best', 'featured'], player: ['MBEUMO', 10],
+      variants: [T('Vert', 'Green'), T('Blanc', 'White'), T('Rouge', 'Red')],
+      variantArt: [
+        { p: 'solid', c1: '#0B7A3E', c3: '#FCD116', n: '#FCD116' },
+        { p: 'solid', c1: '#F4F4F2', c3: '#0B7A3E', n: '#0B7A3E' },
+        { p: 'solid', c1: '#B3121F', c3: '#FCD116', n: '#FCD116' }
+      ],
+      note: T('Les Lions Indomptables : choisis ton coloris.', 'The Indomitable Lions: pick your colour.')
+    }));
 
   // ——— Boots
   const B = (id, name, price, art, extra = {}) => P.push(Object.assign({ id, type: 'boots', name, price, art, sizes: 'boots', cat: 'boots' }, extra));

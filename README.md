@@ -23,7 +23,7 @@ No build step. Deploy the folder as-is (Vercel, Netlify, GitHub Pages).
 - **Printing / player-version surcharge:** `store.flocagePrice`, `store.playerUpcharge`
 - **Delivery fees:** `store.zones[].fee` (`null` = "to confirm on WhatsApp", `0` = free)
 - **Badges:** `tags: ['new' | 'best' | 'promo' | 'featured']`. `featured` puts the item in the "Top du vestiaire" carousel.
-- **Real photos:** add `img: 'img/products/arsenal-home.jpg'` (and optionally `imgBack`) to a product. The photo replaces the drawing.
+- **Real photos:** jerseys use `img/products/<id>.webp`, transparent cut-outs shown hanging on a wardrobe rail. To add one, shoot the shirt on a hanger against a plain wall, remove the background (any remover that outputs transparent PNG/WebP works), trim it to the shirt, and save it as `img/products/<id>.webp`. Then add a `J(...)` line with `ph('<id>')`. A back photo named `<id>-back.webp` plus `ph('<id>', true)` makes the card flip to it on hover.
 - **New jersey:** copy a `J(...)` line and change the id, team, league, kit, price and colours.
 
 After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch the new files.

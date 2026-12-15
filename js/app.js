@@ -36,11 +36,12 @@
 
   const leagueLabel = id => { const l = leagues.find(x => x.id === id); return l ? tx(l.label) : ''; };
   function pName(p) {
-    if (p.type !== 'jersey') return tx(p.name);
+    if (p.name) return tx(p.name);
     if (p.kit === 'retro') return `${tx(p.team)} ${t('kit_retro')} ${p.season}`;
     return `${tx(p.team)} ${t('kit_' + p.kit)} ${p.season}`;
   }
   function pMeta(p) {
+    if (p.type === 'jersey' && p.variants) return `${leagueLabel(p.league)} · ${t('colours', p.variants.length)}`;
     if (p.type === 'jersey') return p.kit === 'retro' ? `${t('kit_retro')} · ${p.season}` : `${leagueLabel(p.league)} · ${t('kit_' + p.kit)}`;
     if (p.type === 'boots') return `${t('boots')} · ${p.surface}${p.junior ? ' · ' + t('junior') : ''}`;
     return `${t('gear')} · ${t('cat_' + p.cat)}`;
@@ -58,8 +59,11 @@
   const ALIASES = {
     BAR: 'barca barça blaugrana barcelona', CMR: 'lions indomptables cameroun cameroon kmer', PSG: 'paris', RMA: 'real madrid merengue', MUN: 'man utd united red devils',
     MCI: 'man city citizens', BVB: 'dortmund', INT: 'inter internazionale', MIL: 'milan rossoneri', OM: 'marseille', BRA: 'selecao seleção bresil', ARG: 'albiceleste',
-    SEN: 'lions de la teranga', CIV: 'elephants éléphants ivory', NGA: 'super eagles', MAR: 'lions de l atlas', FRA: 'les bleus', FCB: 'bayern munchen', JUV: 'juve', LIV: 'reds', ARS: 'gunners', CHE: 'blues', ESP: 'la roja', NED: 'oranje holland', GER: 'mannschaft'
+    SEN: 'lions de la teranga', CIV: 'elephants éléphants ivory', NGA: 'super eagles', MAR: 'lions de l atlas', FRA: 'les bleus', FCB: 'bayern munchen', JUV: 'juve', LIV: 'reds', ARS: 'gunners', CHE: 'blues', ESP: 'la roja', NED: 'oranje holland', GER: 'mannschaft',
+    AVL: 'villa villans', WHU: 'hammers west ham', LEE: 'leeds', ROM: 'roma rome giallorossi', COM: 'como come', RCL: 'lens sang et or', OL: 'lyon ol',
+    PFC: 'paris fc', RIV: 'river plate millonarios argentine', MIA: 'inter miami messi mls', TOT: 'spurs tottenham', NEW: 'magpies newcastle'
   };
+  const artOf = (p, v) => (p.variantArt && p.variantArt[v || 0]) || p.art;
   const hay = p => norm([
     p.type === 'jersey' ? 'maillot jersey shirt kit' : '',
     p.type === 'boots' ? 'crampons chaussures boots cleats shoes' : '',
@@ -109,13 +113,14 @@
   /* ---------- hero + tiles art ---------- */
   function heroArt() {
     const P = id => byId(id);
-    $('#hjC').innerHTML = Art.jersey(P('cmr-h').art, { abbr: 'CMR' });
-    $('#hjL').innerHTML = Art.jersey(P('bra-h').art, { view: 'back', name: 'FIT WEAR', number: 10 });
-    $('#hjR').innerHTML = Art.jersey(P('bar-h').art, { abbr: 'BAR' });
+    const ph = id => Art.product(P(id));
+    $('#hjC').innerHTML = ph('bar-h');
+    $('#hjL').innerHTML = ph('ars-h');
+    $('#hjR').innerHTML = ph('rma-h');
     $('#hjB').innerHTML = Art.boot(P('vel-red').art);
-    $('#tileClubs').innerHTML = ['psg-h', 'rma-h', 'ars-h'].map(id => Art.jersey(P(id).art, { abbr: P(id).abbr })).join('');
-    $('#tileNat').innerHTML = Art.jersey(P('cmr-h').art, { view: 'back', name: "ETO'O", number: 9 });
-    $('#tileRetro').innerHTML = Art.jersey(P('cmr-02').art, { abbr: 'CMR' });
+    $('#tileClubs').innerHTML = ['psg-a', 'int-h', 'mun-h'].map(ph).join('');
+    $('#tileNat').innerHTML = ph('cmr-26');
+    $('#tileRetro').innerHTML = ph('liv-h');
     $('#tileBoots').innerHTML = Art.boot(P('vel-blk').art);
     $('#tileGear').innerHTML = Art.gear(P('shin-pro').art);
     $$('.hj').forEach(h => h.style.setProperty('--d', h.dataset.depth));
@@ -129,15 +134,16 @@
       if (x === 'promo' && p.oldPrice) return `<span class="tag promo">-${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`;
       return `<span class="tag ${x}">${t('tag_' + x)}</span>`;
     }).join('');
-    const flip = p.type === 'jersey';
+    const flip = !!p.imgBack || (p.type === 'jersey' && !p.img);
     const pl = p.player || ['FIT WEAR', 10];
     const name = pName(p);
-    return `<article class="card" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
+    const back = p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
+    return `<article class="card${p.img ? ' photo' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
       <div class="card-media" data-open role="button" tabindex="0" aria-label="${esc(name)}">
         <div class="card-tags">${tags}</div>
         <button class="fav ${fav ? 'on' : ''}" data-fav aria-pressed="${fav}" aria-label="${t('favs')}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
         <div class="face front">${Art.product(p)}</div>
-        ${flip ? `<div class="face back">${Art.jersey(p.art, { view: 'back', name: pl[0], number: pl[1] })}</div>` : ''}
+        ${flip ? `<div class="face back">${back}</div>` : ''}
       </div>
       <div class="card-body">
         <p class="card-meta">${esc(pMeta(p))}</p>
@@ -165,7 +171,7 @@
     if (filt.type === 'boots') return [['all', t('allGear')], ['FG', 'FG'], ['SG', 'SG'], ['TF', 'TF'], ['junior', t('junior')]];
     if (filt.type === 'gear') return [['all', t('allGear')], ...['shin', 'gloves', 'socks', 'balls', 'bags'].map(c => [c, t('cat_' + c)])];
     if (filt.type === 'fav') return [];
-    return [['all', t('allLeagues')], ['club', t('tileClubs')], ...leagues.map(l => [l.id, tx(l.label)])];
+    return [['all', t('allLeagues')], ['club', t('tileClubs')], ...leagues.filter(l => products.some(p => p.league === l.id)).map(l => [l.id, tx(l.label)])];
   }
   function renderChips() {
     const cur = (filt.type === 'all' || filt.type === 'jersey') ? filt.league : filt.sub;
@@ -367,9 +373,9 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-open-sizes]')) { e.preventDefault(); openLayer($('#sizeSheet')); } });
 
   /* ---------- product sheet ---------- */
-  const sheet = { p: null, view: 'front', ver: 'fan', size: null, floc: false, name: '', num: '', qty: 1 };
+  const sheet = { p: null, view: 'front', ver: 'fan', size: null, floc: false, name: '', num: '', qty: 1, variant: 0 };
   function openSheet(p, o = {}) {
-    Object.assign(sheet, { p, view: 'front', ver: 'fan', size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
+    Object.assign(sheet, { p, view: 'front', ver: 'fan', variant: 0, size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
     $('#pFlocOn').checked = false; $('#pName').value = ''; $('#pNum').value = '';
     $('#pHint').textContent = o.needSize ? t('pickSize') : '';
     renderSheet();
@@ -379,12 +385,16 @@
   }
   function sheetArt(swap) {
     const p = sheet.p, box = $('#pArt');
-    if (p.type === 'jersey' && sheet.view === 'back') {
+    let drawnBack = false;
+    if (p.type === 'jersey' && sheet.view === 'back' && !(p.imgBack && !sheet.floc)) {
       const pl = p.player || ['', ''];
       const nm = sheet.floc ? (sheet.name || '') : '';
       const nb = sheet.floc ? (sheet.num || '') : '';
-      box.innerHTML = Art.jersey(p.art, { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
-    } else box.innerHTML = Art.product(p);
+      box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
+      drawnBack = true;
+    } else box.innerHTML = Art.product(p, { view: sheet.view });
+    $('#pSheet .p-view').classList.toggle('wardrobe', !!box.querySelector('.art-photo') && !p.variants);
+    $('#pPrev').hidden = !(drawnBack && p.img);
     if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   }
   function renderSheet() {
@@ -398,6 +408,8 @@
     $('#pViews').hidden = !isJ;
     $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === sheet.view));
     $('#pVersion').hidden = !isJ;
+    $('#pVariant').hidden = !p.variants;
+    $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
     $('#vPlayerP').textContent = t('playerP', num(store.playerUpcharge));
     $$('#pVersion [data-ver]').forEach(b => b.setAttribute('aria-checked', b.dataset.ver === sheet.ver));
@@ -417,11 +429,18 @@
     $('#pPrice').textContent = money(u * sheet.qty);
     $('#pOld').textContent = p.oldPrice ? money(p.oldPrice * sheet.qty) : '';
     $('#pQty').textContent = sheet.qty;
-    const lineTxt = describe(p, { size: sheet.size, ver: sheet.ver, name: o.name, num: o.num, qty: sheet.qty });
+    const lineTxt = describe(p, { size: sheet.size, ver: sheet.ver, name: o.name, num: o.num, qty: sheet.qty, variant: p.variants ? sheet.variant : null });
     $('#pDirect').href = wa(`${t('waDirect')}\n\n${lineTxt}\n${t('waThanks')}`);
   }
   $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; sheet.view = b.dataset.view; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x === b)); sheetArt(true); });
   $('#pVersion').addEventListener('click', e => { const b = e.target.closest('[data-ver]'); if (!b) return; sheet.ver = b.dataset.ver; $$('#pVersion [data-ver]').forEach(x => x.setAttribute('aria-checked', x === b)); updateSheetPrice(); });
+  $('#pVariants').addEventListener('click', e => {
+    const b = e.target.closest('[data-variant]'); if (!b) return;
+    sheet.variant = +b.dataset.variant;
+    $$('#pVariants .size').forEach(x => x.setAttribute('aria-checked', x === b));
+    if (sheet.view === 'back') sheetArt(true);
+    updateSheetPrice();
+  });
   $('#pSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; sheet.size = b.dataset.size; $$('#pSizes .size').forEach(x => x.setAttribute('aria-checked', x === b)); $('#pHint').textContent = ''; updateSheetPrice(); });
   $('#pFlocOn').addEventListener('change', e => {
     sheet.floc = e.target.checked; $('#pFlocFields').classList.toggle('on', sheet.floc);
@@ -439,18 +458,18 @@
   $('#pAdd').addEventListener('click', () => {
     if (!sheet.size) { $('#pHint').textContent = t('pickSize'); shake($('#pSizes')); return; }
     const p = sheet.p;
-    addToCart(p, { size: sheet.size, ver: isPlayerable(p) ? sheet.ver : 'fan', name: sheet.floc ? sheet.name : '', num: sheet.floc ? sheet.num : '', qty: sheet.qty }, $('#pArt'));
+    addToCart(p, { size: sheet.size, ver: isPlayerable(p) ? sheet.ver : 'fan', name: sheet.floc ? sheet.name : '', num: sheet.floc ? sheet.num : '', qty: sheet.qty, variant: p.variants ? sheet.variant : null }, $('#pArt'));
     setTimeout(() => closeLayer($('#pSheet')), 120);
   });
   function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
   /* ---------- cart ---------- */
-  const keyOf = (id, o) => [id, o.size, o.ver, o.name || '', o.num || ''].join('|');
+  const keyOf = (id, o) => [id, o.size, o.ver, o.name || '', o.num || '', o.variant ?? ''].join('|');
   function addToCart(p, o, fromEl) {
     const key = keyOf(p.id, o);
     const ex = cart.find(l => l.key === key);
     if (ex) ex.qty = Math.min(20, ex.qty + (o.qty || 1));
-    else cart.push({ key, id: p.id, size: o.size, ver: o.ver || 'fan', name: o.name || '', num: o.num || '', qty: o.qty || 1 });
+    else cart.push({ key, id: p.id, size: o.size, ver: o.ver || 'fan', name: o.name || '', num: o.num || '', qty: o.qty || 1, variant: o.variant ?? null });
     saveCart();
     fly(fromEl, () => { updateBadges(true); });
     toast(o.name || o.num ? t('flocAdded') : t('added'), t('view'), openCart);
@@ -459,6 +478,7 @@
   function saveCart() { ls.set('fw-cart', cart); }
   function describe(p, o) {
     const bits = [];
+    if (p.variants && o.variant != null) bits.push(`${t('opts_var')} ${tx(p.variants[o.variant])}`);
     if (o.size && o.size !== 'U') bits.push(`${t('opts_size')} ${o.size}`);
     if (p.type === 'jersey') bits.push(`${t('opts_ver')} ${o.ver === 'player' ? t('opts_player') : t('opts_fan')}`);
     if (o.name || o.num) bits.push(`${t('opts_floc')} ${[o.name, o.num].filter(Boolean).join(' ')}`);
@@ -480,10 +500,11 @@
       body.innerHTML = cart.map(l => {
         const p = byId(l.id); const u = unitPrice(p, l);
         const opts = [];
+        if (p.variants && l.variant != null) opts.push(`<b>${esc(tx(p.variants[l.variant]))}</b>`);
         if (l.size && l.size !== 'U') opts.push(`${t('opts_size')} <b>${esc(l.size)}</b>`);
         if (p.type === 'jersey') opts.push(`<b>${l.ver === 'player' ? t('opts_player') : t('opts_fan')}</b>`);
         if (l.name || l.num) opts.push(`${t('opts_floc')} <b>${esc([l.name, l.num].filter(Boolean).join(' '))}</b>`);
-        const art = (l.name || l.num) && p.type === 'jersey' ? Art.jersey(p.art, { view: 'back', name: l.name, number: l.num }) : Art.product(p);
+        const art = Art.product(p);
         return `<div class="line" data-key="${esc(l.key)}">
           <div class="line-art" style="--tint:${tint(p)}">${art}</div>
           <div class="line-l"><h4>${esc(pName(p))}</h4><p class="opts">${opts.join(' · ')}</p>
@@ -581,20 +602,20 @@
   }
 
   /* ---------- studio ---------- */
-  const ST_PICKS = ['cmr-h', 'cmr-02', 'bra-h', 'bar-h', 'rma-h', 'psg-h', 'ars-h', 'liv-h', 'fra-h', 'sen-h', 'civ-h', 'mil-h'];
-  const st = { id: 'cmr-h', name: '', num: '', size: null, turned: true };
+  const ST_PICKS = ['bar-h', 'rma-h', 'ars-h', 'mun-h', 'psg-a', 'liv-h', 'int-h', 'mil-h', 'che-h', 'atm-h', 'om-h', 'cmr-26'].filter(byId);
+  const st = { id: ST_PICKS[0], name: '', num: '', size: null, turned: true };
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {
       const p = byId(id);
-      return `<button class="st-pick" data-pick="${id}" aria-pressed="${id === st.id}" title="${esc(pName(p))}">${Art.jersey(p.art, {})}<span>${p.abbr}${p.kit === 'retro' ? " '" + p.season.slice(2) : ''}</span></button>`;
+      return `<button class="st-pick" data-pick="${id}" aria-pressed="${id === st.id}" title="${esc(pName(p))}">${Art.product(p)}<span>${p.abbr}${p.variants ? '' : ' · ' + t('kit_' + p.kit).slice(0, 3)}</span></button>`;
     }).join('');
     $('#stSizes').innerHTML = SIZES.jersey.map(s => `<button class="size" role="radio" aria-checked="${s === st.size}" data-size="${s}">${s}</button>`).join('');
     studioDraw(); studioPrice();
   }
   function studioDraw() {
     const p = byId(st.id);
-    $('#stFront').innerHTML = Art.jersey(p.art, { abbr: p.abbr });
-    $('#stBack').innerHTML = Art.jersey(p.art, { view: 'back', name: st.name || t('stNamePh'), number: st.num === '' ? '10' : st.num });
+    $('#stFront').innerHTML = Art.product(p);
+    $('#stBack').innerHTML = Art.jersey(artOf(p), { view: 'back', name: st.name || t('stNamePh'), number: st.num === '' ? '10' : st.num });
     const back = $('#stBack svg');
     if (back && !st.name) back.querySelectorAll('text')[0]?.setAttribute('opacity', '.35');
     if (back && st.num === '') back.querySelectorAll('text')[1]?.setAttribute('opacity', '.35');
