@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -338,21 +338,11 @@
       <div class="zones" id="zones"></div>
       <p class="fine" data-i18n="delFine">Délais estimés, confirmés au moment de la commande.</p>
     </div>
-    <div class="globe" data-reveal aria-hidden="true">
-      <svg viewBox="0 0 400 400" class="globe-svg">
-        <defs><radialGradient id="gl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#2a2a30"/><stop offset="1" stop-color="#121215"/></radialGradient></defs>
-        <circle cx="200" cy="200" r="150" fill="url(#gl)" stroke="rgba(243,233,220,.18)"/>
-        <g fill="none" stroke="rgba(243,233,220,.10)">
-          <ellipse cx="200" cy="200" rx="150" ry="50"/><ellipse cx="200" cy="200" rx="150" ry="105"/>
-          <ellipse cx="200" cy="200" rx="50" ry="150"/><ellipse cx="200" cy="200" rx="105" ry="150"/><path d="M50 200h300M200 50v300"/>
-        </g>
-        <path class="route r1" d="M206,236 C230,150 300,120 330,140"/>
-        <path class="route r2" d="M206,236 C160,140 110,120 80,150"/>
-        <path class="route r3" d="M206,236 C250,250 290,300 300,320"/>
-        <circle cx="206" cy="236" r="7" fill="var(--ember)"/><circle class="ping" cx="206" cy="236" r="7"/>
-        <circle cx="330" cy="140" r="4" fill="var(--cream)"/><circle cx="80" cy="150" r="4" fill="var(--cream)"/><circle cx="300" cy="320" r="4" fill="var(--cream)"/>
-        <text x="216" y="262" class="globe-lbl">DOUALA</text>
-      </svg>
+    <div class="globe" data-reveal>
+      <div class="g-stage" id="globe" tabindex="0" role="img" aria-label="Globe : livraisons depuis Douala vers Paris, Montréal et New York" data-i18n-aria="globeAria">
+        <canvas class="g-earth"></canvas><canvas class="g-over"></canvas>
+      </div>
+      <p class="g-hint" data-i18n="globeHint">Fais tourner le globe</p>
     </div>
   </div>
 </section>
@@ -560,10 +550,11 @@
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2 2.2 2.2 0 00.2-1.2c-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
-<script src="js/data.js?v=13"></script>
-<script src="js/backs.js?v=13"></script>
-<script src="js/art.js?v=13"></script>
-<script src="js/i18n.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/backs.js?v=17"></script>
+<script src="js/art.js?v=17"></script>
+<script src="js/i18n.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
+<script src="js/globe.js?v=17"></script>
 </body>
 </html>
