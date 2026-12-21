@@ -787,3 +787,33 @@ html { overflow-x: hidden; }
 .add.wa { background: var(--wa); color: #062b15; box-shadow: 0 8px 20px -8px rgba(37, 211, 102, .7); }
 .add.wa:hover { transform: scale(1.1); }
 .seg button span { line-height: 1.35; }
+
+/* ---------- real boots on a lit shelf ---------- */
+.card.photo.shelf .card-media, .p-view.shelf {
+  background: radial-gradient(75% 48% at 50% 52%, color-mix(in srgb, var(--tint, #888) 38%, transparent), transparent 72%), linear-gradient(180deg, #26262b 0 74%, #17171a 74% 100%);
+}
+.card.photo.shelf .card-media::before { top: auto; bottom: 25%; left: 0; right: 0; height: 2px; border-radius: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .28), transparent); box-shadow: none; }
+.card.photo.shelf .face { inset: 16% 6% 19%; place-items: end center; }
+.card.photo.shelf .face img { object-position: 50% 100%; filter: drop-shadow(0 16px 12px rgba(0, 0, 0, .55)); transform-origin: 50% 100%; }
+.card.photo.shelf:hover .face.front img { animation: none; }
+.p-view.shelf { place-items: center; }
+.p-view.shelf .p-art > img { object-position: 50% 60%; filter: drop-shadow(0 26px 20px rgba(0, 0, 0, .6)); }
+.tile-boots .tile-art img { width: 82%; height: auto; }
+/* live print on real backs */
+.art-print { overflow: visible; }
+.art-print .pn, .art-print .pk { transition: opacity .2s; }
+.card.photo .face .art-print { filter: drop-shadow(0 22px 22px rgba(0, 0, 0, .55)); }
+.p-view.wardrobe .p-art > .art-print { height: 100%; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .6)); }
+.p-view.shelf { background: radial-gradient(70% 50% at 50% 48%, color-mix(in srgb, var(--tint, #888) 38%, transparent), transparent 74%), linear-gradient(180deg, #26262b, #161619); }
+.card.shelf.tilt .face { inset: 14% 3% 12%; place-items: center; }
+.card.shelf.tilt .face img { object-position: 50% 50%; transform-origin: 50% 50%; transform: rotate(-21deg) scale(1.1); transition: transform .7s var(--ease); }
+.card.shelf.tilt:hover .face img { transform: rotate(-12deg) scale(1.14); }
+.card.photo.shelf.tilt .card-media::before { display: none; }
+.card.photo.shelf.tilt .card-media { background: radial-gradient(75% 52% at 50% 50%, color-mix(in srgb, var(--tint, #888) 42%, transparent), transparent 74%), linear-gradient(180deg, #27272c, #161619); }
+.p-view.shelf .p-art > img { transform: rotate(-10deg) scale(1.06); }
+.tile-boots .tile-art img { transform: rotate(-14deg); }
+/* never let the hidden side bleed through while flipping */
+.flip-face { transition: visibility 0s .32s; }
+.flip:not(.turned) .flip-face.back, .flip.turned .flip-face.front { visibility: hidden; }
+.card.photo .face, .p-view.wardrobe .p-art { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.card.photo:not(.shelf) .face { inset-block-end: 5%; }

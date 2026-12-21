@@ -27,3 +27,8 @@ No build step. Deploy the folder as-is (Vercel, Netlify, GitHub Pages).
 - **New jersey:** copy a `J(...)` line and change the id, team, league, kit, price and colours.
 
 After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch the new files.
+
+## Boots and live printing
+
+- **Boots:** one `B(...)` line each in `js/data.js`; side view in `img/products/boots/<id>.webp`, sole in `<id>-back.webp`. `sizes` is the exact list in stock.
+- **Real-back printing:** jerseys listed in `js/backs.js` print the customer's name and number on `img/products/<id>-back.webp`; `<id>-shade.webp` is the fold map that makes the print follow the creases. Backs were rebuilt from the front photos (logos removed), so replace them with a real back photo of the same size whenever you have one.

@@ -249,6 +249,34 @@
     </svg>`;
   }
 
+  /** Real-photo back with a live name/number print. null when we have no photo back for this product.
+      The fold map (…-shade.webp) masks the print so it dips into the fabric's creases. */
+  const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-3', 'psg-3'];
+  function printed(p, o = {}) {
+    const m = (window.FWBacks || {})[p.id];
+    if (!m) return null;
+    const [w, h, cx, off] = m, id = ++uid, x = (w * cx).toFixed(1), body = h * (1 - off);
+    const col = p.art.n || ink(p.art.c1), y0 = h * off;
+    const edge = patterned.includes(p.id) ? ` stroke="${lum(col) > .4 ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.75)'}" stroke-width="${(h * .005).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : '';
+    const base = `img/products/${p.id}`;
+    return `<svg class="art art-photo art-print" data-print="${p.id}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs><mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
+      <image href="${base}-back.webp" width="${w}" height="${h}"/>
+      <g mask="url(#pm${id})" fill="${col}" text-anchor="middle" font-family="Anton,Impact,sans-serif"${edge}>
+        <text class="pn" x="${x}" y="${(y0 + body * .205).toFixed(1)}" data-max="${(w * .42).toFixed(1)}" font-size="${(body * .072).toFixed(1)}" letter-spacing="${(body * .006).toFixed(1)}"></text>
+        <text class="pk" x="${x}" y="${(y0 + body * .53).toFixed(1)}" font-size="${(body * .35).toFixed(1)}"></text>
+      </g></svg>`;
+  }
+  function setPrint(root, name, number) {
+    const svg = root && root.querySelector('.art-print'); if (!svg) return false;
+    const n = svg.querySelector('.pn'), k = svg.querySelector('.pk');
+    n.textContent = (name || '').toUpperCase(); k.textContent = number == null ? '' : String(number);
+    n.removeAttribute('textLength'); n.removeAttribute('lengthAdjust');
+    const max = +n.dataset.max; let len = 0; try { len = n.getComputedTextLength(); } catch (e) { /* not rendered yet */ }
+    if (len > max || (!len && n.textContent.length > 9)) { n.setAttribute('textLength', max); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    return true;
+  }
+
   /** Product art (photo if provided, otherwise drawn) */
   function product(p, o = {}) {
     const back = o.view === 'back';
@@ -259,5 +287,5 @@
     return gear(p.art);
   }
 
-  window.FWArt = { jersey, boot, gear, logoMark, product, shade, lum, ink };
+  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, shade, lum, ink };
 })();

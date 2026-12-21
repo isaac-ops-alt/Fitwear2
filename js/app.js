@@ -43,11 +43,12 @@
   function pMeta(p) {
     if (p.type === 'jersey' && p.variants) return `${leagueLabel(p.league)} · ${t('colours', p.variants.length)}`;
     if (p.type === 'jersey') return p.kit === 'retro' ? `${t('kit_retro')} · ${p.season}` : `${leagueLabel(p.league)} · ${t('kit_' + p.kit)}`;
-    if (p.type === 'boots') return `${t('boots')} · ${p.surface}${p.junior ? ' · ' + t('junior') : ''}`;
+    if (p.type === 'boots') return `${p.brand ? p.brand : t('boots')} · ${p.surface}${p.junior ? ' · ' + t('junior') : ''}`;
     return `${t('gear')} · ${t('cat_' + p.cat)}`;
   }
   const isPlayerable = p => p.type === 'jersey';
-  const sizesOf = p => SIZES[p.sizes] || SIZES.one;
+  const sizesOf = p => (Array.isArray(p.sizes) ? p.sizes : SIZES[p.sizes] || SIZES.one);
+  const hasPrint = p => p.type === 'jersey' && !!(window.FWBacks || {})[p.id];
   const onAsk = p => p.price == null;
   function unitPrice(p, o = {}) {
     if (onAsk(p)) return 0;
@@ -74,6 +75,7 @@
     p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
     p.abbr || '', ALIASES[p.abbr] || '', p.league ? leagueLabel(p.league) : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '',
+    p.brand || '', p.note ? p.note.fr + ' ' + p.note.en : '',
     p.season || '', p.surface || '', p.junior ? 'junior enfant kids' : '', (p.tags || []).join(' ')
   ].join(' '));
   products.forEach(p => { p._hay = hay(p); });
@@ -120,11 +122,10 @@
     $('#hjC').innerHTML = ph('bar-h');
     $('#hjL').innerHTML = ph('ars-h');
     $('#hjR').innerHTML = ph('rma-h');
-    $('#hjB').innerHTML = Art.boot(P('godasses-pro').art);
     $('#tileClubs').innerHTML = ['psg-a', 'int-h', 'mun-h'].map(ph).join('');
     $('#tileNat').innerHTML = ph('cmr-26');
     $('#tileRetro').innerHTML = ph('liv-h');
-    $('#tileBoots').innerHTML = Art.boot(P('godasses-pro').art);
+    $('#tileBoots').innerHTML = ph('sf11-kobe');
     $('#tileGear').innerHTML = Art.gear(P('shin').art);
     $$('.hj').forEach(h => h.style.setProperty('--d', h.dataset.depth));
     $$('.hero-tag').forEach(h => h.style.setProperty('--d', h.dataset.depth));
@@ -137,16 +138,17 @@
       if (x === 'promo' && p.oldPrice) return `<span class="tag promo">-${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`;
       return `<span class="tag ${x}">${t('tag_' + x)}</span>`;
     }).join('');
-    const flip = !!p.imgBack || (p.type === 'jersey' && !p.img);
+    const live = hasPrint(p);
+    const flip = live || !!p.imgBack || (p.type === 'jersey' && !p.img);
     const pl = p.player || ['FIT WEAR', 10];
     const name = pName(p);
-    const back = p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
-    return `<article class="card${p.img ? ' photo' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
+    const back = live ? '' : p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
+    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
       <div class="card-media" data-open role="button" tabindex="0" aria-label="${esc(name)}">
         <div class="card-tags">${tags}</div>
         <button class="fav ${fav ? 'on' : ''}" data-fav aria-pressed="${fav}" aria-label="${t('favs')}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
         <div class="face front">${Art.product(p)}</div>
-        ${flip ? `<div class="face back">${back}</div>` : ''}
+        ${flip ? `<div class="face back"${live ? ' data-live' : ''}>${back}</div>` : ''}
       </div>
       <div class="card-body">
         <p class="card-meta">${esc(pMeta(p))}</p>
@@ -161,6 +163,14 @@
     </article>`;
   }
 
+  // real backs are only fetched when someone actually points at (or focuses) the card
+  ['pointerover', 'focusin'].forEach(ev => document.addEventListener(ev, e => {
+    const card = e.target.closest && e.target.closest('.card'); const f = card && card.querySelector('.face.back[data-live]');
+    if (!f || f.firstChild) return;
+    const p = byId(card.dataset.id), pl = p.player || ['FIT WEAR', 10];
+    f.innerHTML = Art.printed(p); Art.setPrint(f, pl[0], pl[1]);
+  }, { passive: true }));
+
   /* ---------- rail ---------- */
   function renderRail() {
     const list = products.filter(p => (p.tags || []).includes('featured'));
@@ -173,7 +183,7 @@
 
   /* ---------- chips ---------- */
   function chipDefs() {
-    if (filt.type === 'boots') return [['all', t('allGear')], ['FG', 'FG'], ['SG', 'SG'], ['TF', 'TF'], ['junior', t('junior')]];
+    if (filt.type === 'boots') return [['all', t('allGear')], ...[...new Set(products.filter(p => p.brand).map(p => p.brand))].map(b => [b, b]), ...[...new Set(products.filter(p => p.type === 'boots').map(p => p.surface))].map(s => [s, s])];
     if (filt.type === 'gear') return [['all', t('allGear')], ...[...new Set(products.filter(p => p.type === 'gear').map(p => p.cat))].map(c => [c, t('cat_' + c)])];
     if (filt.type === 'fav') return [];
     return [['all', t('allLeagues')], ['club', t('tileClubs')], ...leagues.filter(l => products.some(p => p.league === l.id)).map(l => [l.id, tx(l.label)])];
@@ -217,7 +227,7 @@
         if (filt.league === 'club') { if (p.league === 'nat' || p.league === 'retro') return false; }
         else if (p.league !== filt.league) return false;
       }
-      if (filt.type === 'boots' && filt.sub !== 'all') { if (filt.sub === 'junior' ? !p.junior : p.surface !== filt.sub) return false; }
+      if (filt.type === 'boots' && filt.sub !== 'all') { if (filt.sub === 'junior' ? !p.junior : p.surface !== filt.sub && p.brand !== filt.sub) return false; }
       if (filt.type === 'gear' && filt.sub !== 'all' && p.cat !== filt.sub) return false;
       return tokens.every(tk => p._hay.includes(tk));
     });
@@ -392,14 +402,21 @@
   function sheetArt(swap) {
     const p = sheet.p, box = $('#pArt');
     let drawnBack = false;
-    if (p.type === 'jersey' && sheet.view === 'back' && !(p.imgBack && !sheet.floc)) {
+    if (hasPrint(p) && sheet.view === 'back') {
+      const pl = p.player || ['FIT WEAR', 10];
+      const cur = box.querySelector('.art-print');
+      if (!cur || cur.dataset.print !== p.id) box.innerHTML = Art.printed(p); else swap = false;
+      Art.setPrint(box, sheet.floc ? sheet.name : pl[0], sheet.floc ? sheet.num : pl[1]);
+      drawnBack = true;
+    } else if (p.type === 'jersey' && sheet.view === 'back' && !(p.imgBack && !sheet.floc)) {
       const pl = p.player || ['', ''];
       const nm = sheet.floc ? (sheet.name || '') : '';
       const nb = sheet.floc ? (sheet.num || '') : '';
       box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
       drawnBack = true;
     } else box.innerHTML = Art.product(p, { view: sheet.view });
-    $('#pSheet .p-view').classList.toggle('wardrobe', !!box.querySelector('.art-photo') && !p.variants);
+    $('#pSheet .p-view').classList.toggle('wardrobe', !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
+    $('#pSheet .p-view').classList.toggle('shelf', p.type === 'boots' && !!p.img);
     $('#pPrev').hidden = !(drawnBack && p.img);
     if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   }
@@ -411,7 +428,9 @@
     $('#pMeta').textContent = pMeta(p);
     $('#pTitle').textContent = pName(p);
     $('#pNote').textContent = p.note ? tx(p.note) : (p.type === 'boots' ? t('surf_' + p.surface) : '');
-    $('#pViews').hidden = !isJ;
+    $('#pViews').hidden = !isJ && !p.imgBack;
+    $('#pViews [data-view="front"]').textContent = t(isJ ? 'vFront' : 'vSide');
+    $('#pViews [data-view="back"]').textContent = t(isJ ? 'vBack' : 'vSole');
     $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === sheet.view));
     $('#pVersion').hidden = !isJ;
     $('#pVariant').hidden = !p.variants;
@@ -612,7 +631,7 @@
   }
 
   /* ---------- studio ---------- */
-  const ST_PICKS = ['bar-h', 'rma-h', 'ars-h', 'mun-h', 'psg-a', 'liv-h', 'int-h', 'mil-h', 'che-h', 'atm-h', 'om-h', 'cmr-26'].filter(byId);
+  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h', 'rma-a'].filter(id => byId(id) && hasPrint(byId(id)));
   const st = { id: ST_PICKS[0], name: '', num: '', size: null, turned: true };
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {
@@ -624,11 +643,10 @@
   }
   function studioDraw() {
     const p = byId(st.id);
-    $('#stFront').innerHTML = Art.product(p);
-    $('#stBack').innerHTML = Art.jersey(artOf(p), { view: 'back', name: st.name || t('stNamePh'), number: st.num === '' ? '10' : st.num });
-    const back = $('#stBack svg');
-    if (back && !st.name) back.querySelectorAll('text')[0]?.setAttribute('opacity', '.35');
-    if (back && st.num === '') back.querySelectorAll('text')[1]?.setAttribute('opacity', '.35');
+    const sb = $('#stBack'), cur = sb.querySelector('.art-print');
+    if (!cur || cur.dataset.print !== p.id) { $('#stFront').innerHTML = Art.product(p); sb.innerHTML = Art.printed(p); }
+    Art.setPrint(sb, st.name || t('stNamePh'), st.num === '' ? '10' : st.num);
+    sb.querySelector('.pn').style.opacity = st.name ? 1 : .4; sb.querySelector('.pk').style.opacity = st.num === '' ? .4 : 1;
     $('#stLabel').textContent = pName(p);
     $('#stFlip').classList.toggle('turned', st.turned);
   }
@@ -641,7 +659,7 @@
     st.id = b.dataset.pick;
     $$('#stPicks .st-pick').forEach(x => x.setAttribute('aria-pressed', x === b));
     const flip = $('#stFlip');
-    if (!reduced) flip.animate([{ transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(.9)`, opacity: .4 }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    if (!reduced) flip.animate([{ transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(.92)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
     setTimeout(() => { studioDraw(); studioPrice(); }, reduced ? 0 : 160);
   });
   $('#stName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); st.name = e.target.value.trim(); if (!st.turned) { st.turned = true; } studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
@@ -830,5 +848,5 @@
     Promise.race([Promise.all([fontsReady, new Promise(r => setTimeout(r, 1300))]), new Promise(r => setTimeout(r, 2600))]).then(start);
   }
   // fonts may change tab widths
-  if (document.fonts) document.fonts.ready.then(moveInk);
+  if (document.fonts) document.fonts.ready.then(() => { moveInk(); studioDraw(); });
 })();
