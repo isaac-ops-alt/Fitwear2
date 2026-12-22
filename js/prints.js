@@ -36,6 +36,7 @@
     'ars-3': { s: 'ars', c: '#6B1E2B', m: 'cannon' },
     'che-h': { s: 'pl', c: '#F2C14E', o: ['#0B1E6E', 16], tone: 1, m: 'crown' },
     'mun-h': { s: 'pl', c: '#FFFFFF', o: ['#3A0509', 14], tone: 1, m: 'crown' },
+    'mun-a': { s: 'pl', c: '#FFFFFF', tone: 1, m: 'crown' },
     'mci-h': { s: 'pl', c: '#FFFFFF', o: ['#1C2C5B', 20], tone: 1, m: 'crown', arch: 1 },
     'mci-a': { s: 'pl', c: '#F6E48F', tone: 1, m: 'crown', arch: 1 },
     'mci-3': { s: 'pl', c: '#1C2C5B', tone: 1, m: 'crown', arch: 1 },
