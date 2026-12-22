@@ -65,7 +65,7 @@
 
   const ALIASES = {
     BAR: 'barca barça blaugrana barcelona', CMR: 'lions indomptables cameroun cameroon kmer', PSG: 'paris', RMA: 'real madrid merengue', MUN: 'man utd united red devils',
-    MCI: 'man city citizens', BVB: 'dortmund', NAP: 'naples napoli partenopei', LOS: 'lille losc dogues', GAL: 'galatasaray gala istanbul turquie', LAZ: 'lazio rome biancocelesti', FIO: 'fiorentina florence viola', B04: 'leverkusen', RBL: 'leipzig red bull', AJA: 'ajax amsterdam', INT: 'inter internazionale', MIL: 'milan rossoneri', OM: 'marseille', BRA: 'selecao seleção bresil', ARG: 'albiceleste',
+    MCI: 'man city citizens', BVB: 'dortmund', NAP: 'naples napoli partenopei', LOS: 'lille losc dogues', GAL: 'galatasaray gala istanbul turquie', LAZ: 'lazio rome biancocelesti', FIO: 'fiorentina florence viola', B04: 'leverkusen', RBL: 'leipzig red bull', AJA: 'ajax amsterdam', BHA: 'brighton hove albion seagulls', SLB: 'benfica lisbonne lisbon', FCP: 'porto dragons', INT: 'inter internazionale', MIL: 'milan rossoneri', OM: 'marseille', BRA: 'selecao seleção bresil', ARG: 'albiceleste',
     SEN: 'lions de la teranga', CIV: 'elephants éléphants ivory', NGA: 'super eagles', MAR: 'lions de l atlas', FRA: 'les bleus', FCB: 'bayern munchen', JUV: 'juve', LIV: 'reds', ARS: 'gunners', CHE: 'blues', ESP: 'la roja', NED: 'oranje holland', GER: 'mannschaft',
     AVL: 'villa villans', WHU: 'hammers west ham', LEE: 'leeds', ROM: 'roma rome giallorossi', COM: 'como come', RCL: 'lens sang et or', OL: 'lyon ol',
     PFC: 'paris fc', RIV: 'river plate millonarios argentine', MIA: 'inter miami messi mls', TOT: 'spurs tottenham', NEW: 'magpies newcastle'
