@@ -31,7 +31,7 @@
     bay: { a: 'bay', gap: 120 },
     psg3: { a: 'sera', gap: 130, sx: .8 }
   };
-  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name, nk number size, ny number shift, mx name width limit
+  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name, nk number size, ny number shift, mx name width limit, alt redrawn digits (mx9: foot mark on the 9), sd [dx, dy] solid drop shadow in the outline colour
   const SHIRTS = {
     'ars-h': { s: 'ars', c: '#FFFFFF', o: ['#8C0D26', 78], m: 'cannon' },
     'ars-a': { s: 'ars', c: '#F2C14E', o: ['#13244F', 60], m: 'cannon' },
@@ -82,8 +82,10 @@
     'atm-h': { s: 'laliga', c: '#FFFFFF', m: 'shield' },
     'int-3': { s: 'sera', c: '#FBDD2B', m: 'none', cs: .92, dy: -.018, nk: .9, ny: -.006 },
     'int-h': { s: 'sera', c: '#F2C14E', o: ['#0A0F24', 24], tone: 1, m: 'ring' },
+    'mil-a': { s: 'sera', c: '#15120F', o: ['#D8262B', 20], tone: 1, m: 'oval', cs: 1.2, dy: .046, on: .05, nk: 1.1, ny: .058 },
     'mil-h': { s: 'sera', c: '#FFFFFF', o: ['#17100F', 22], m: 'oval', cs: 1.2, dy: .042, on: .05, nk: 1.1, ny: .068 },
     'juv-a': { s: 'sera', c: '#16130F', tone: 1, m: 'ring' },
+    'bay-3': { s: 'bay', c: '#F8F6E2', o: ['#12161A', 34], sd: [26, 14], m: 'ring', cs: 1.06, dy: -.008, nk: 1.02, ny: -.016, alt: { 9: [460, 'M377,480H148L83,415V148L148,83H312L377,148V852L312,917H148L83,852V735'] }, mx9: .5 },
     'bay-a': { s: 'bay', c: '#16254F', in: '#EEF1F6', sh: ['#D9344A', 26, 20], m: 'ring' },
     'psg-3': { s: 'psg3', c: '#F5EC68', o: ['#24452B', 34], m: 'ring' },
     'om-h': { s: 'l1', c: '#1A2FC4', tone: 1, m: 'one' },
@@ -149,16 +151,17 @@
     const s = SHIRTS[id]; if (s.nk) { y -= h * (s.nk - 1) / 2; h *= s.nk; } if (s.ny) y += h / .305 * s.ny; const set = DIGITS[s.s], line = s.s === 'bay', gap = GAP[s.s]; let at = 0; const back = [], front = [];
     const ink = lum(s.c) > .45 ? (s.o && lum(s.o[0]) < .5 ? s.o[0] : '#1B1B22') : '#FFFFFF';
     for (const c of String(num)) {
-      const d = set[c]; if (!d) continue;
+      const d = (s.alt && s.alt[c]) || set[c]; if (!d) continue;
       const put = (p, a) => `<path d="${p}" transform="translate(${at + (a && a.dx || 0)},${a && a.dy || 0})" ${a.x}/>`;
       const solid = (col, w) => line ? `fill="none" stroke="${col}" stroke-width="${166 + w}"` : `fill="${col}"${w ? ` stroke="${col}" stroke-width="${w}" stroke-linejoin="${s.s === 'ars' || s.s === 'psg3' ? 'miter' : 'round'}"` : ''}`;
       if (s.sh) back.push(put(d[1], { dx: s.sh[1], dy: s.sh[2], x: solid(s.sh[0], 0) }), put(d[1], { dx: 8, dy: 6, x: solid('#F4F5F8', 4) }));
+      if (s.sd) for (let q = .25; q <= 1; q += .25) back.push(put(d[1], { dx: s.sd[0] * q, dy: s.sd[1] * q, x: solid(s.o[0], s.o[1]) }));
       if (s.o) back.push(put(d[1], { x: solid(s.o[0], s.o[1]) }));
       front.push(put(d[1], { x: solid(s.g ? `url(#pg${uid})` : s.c, 0) }));
       if (s.tone) front.push(put(d[1], { x: `fill="url(#pt${uid})"` }));
       if (s.f && d[2]) front.push(put(d[2], { x: `fill="${s.f}"` }));
       if (s.in) front.push(put(d[1], { x: `fill="none" stroke="${s.in}" stroke-width="15"` }));
-      const mx = at + d[0] * ((MARKX[s.s] || {})[c] || .5), my = s.s === 'psg3' && !'147'.includes(c) ? 966 : s.s === 'ars' ? 938 : line ? 917 : 925, ms = s.s === 'psg3' ? .55 : s.s === 'ars' ? 1.15 : line ? 1.3 : 1;
+      const mx = at + d[0] * (s['mx' + c] || (MARKX[s.s] || {})[c] || .5), my = s.s === 'psg3' && !'147'.includes(c) ? 966 : s.s === 'ars' ? 938 : line ? 917 : 925, ms = s.s === 'psg3' ? .55 : s.s === 'ars' ? 1.15 : line ? 1.3 : 1;
       front.push(`<g transform="translate(${mx.toFixed(0)},${my}) scale(${ms})" fill="${ink}" stroke="${ink}">${line ? `<circle r="38" fill="${s.c}" stroke="none"/>` : ''}${MARK[s.m]}</g>`);
       at += d[0] + gap;
     }
