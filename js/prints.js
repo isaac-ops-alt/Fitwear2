@@ -80,6 +80,7 @@
     'atm-a': { s: 'laliga', c: '#12489C', o: ['#FFFFFF', 34], m: 'shield', cs: .92, nk: .95 },
     'atm-3': { s: 'laliga', c: '#E8FF00', m: 'shield', r: .27, cs: .82, dy: .008, nk: .88, ny: .012 },
     'atm-h': { s: 'laliga', c: '#FFFFFF', m: 'shield' },
+    'int-3': { s: 'sera', c: '#FBDD2B', m: 'none', cs: .92, dy: -.018, nk: .9, ny: -.006 },
     'int-h': { s: 'sera', c: '#F2C14E', o: ['#0A0F24', 24], tone: 1, m: 'ring' },
     'mil-h': { s: 'sera', c: '#FFFFFF', o: ['#C30B1E', 26], tone: 1, m: 'oval' },
     'juv-a': { s: 'sera', c: '#16130F', tone: 1, m: 'ring' },

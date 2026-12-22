@@ -126,7 +126,7 @@ window.FW = {
 
   // ——— Serie A
   J('int-h', T('Inter Milan'), 'INT', 'seriea', 'home', 10000, { p: 'stripes', c1: '#0A0A0A', c2: '#0068A8', w: 30, c3: '#FFFFFF', n: '#F2C14E' }, Object.assign(ph('int-h'), { gal: ['img/products/more/int-h-1.webp', 'img/products/more/int-h-2.webp', 'img/products/more/int-h-3.webp', 'img/products/more/int-h-4.webp'], tags: ['featured'], player: ['LAUTARO', 10] }));
-  J('int-3', T('Inter Milan'), 'INT', 'seriea', 'third', 10000, { p: 'solid', c1: '#5B5E45', c3: '#4AA3E8', n: '#F2C14E' }, ph('int-3'));
+  J('int-3', T('Inter Milan'), 'INT', 'seriea', 'third', 10000, { p: 'solid', c1: '#5C5C5B', c3: '#1E8FE0', n: '#FBDD2B' }, Object.assign(ph('int-3'), { gal: ['img/products/more/int-3-1.webp'], player: ['LAUTARO', 10] }));
   J('int-a', T('Inter Milan'), 'INT', 'seriea', 'away', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#8DB4E2', c3: '#1C2A5E', n: '#1C2A5E' }, Object.assign(ph('int-a'), { gal: ['img/products/more/int-a-1.webp', 'img/products/more/int-a-2.webp', 'img/products/more/int-a-3.webp'], tags: ['new'], player: ['LAUTARO', 10] }));
   J('mil-h', T('AC Milan'), 'MIL', 'seriea', 'home', 10000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 30, c3: '#FFFFFF' }, Object.assign(ph('mil-h'), { player: ['PULISIC', 11] }));
   J('mil-a', T('AC Milan'), 'MIL', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4EEDC', c3: '#B8913A', n: '#B8913A' }, ph('mil-a'));
