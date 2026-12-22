@@ -177,7 +177,7 @@ window.FW = {
   J('los-a', T('LOSC Lille'), 'LOS', 'l1', 'away', 10000, { p: 'solid', c1: '#EDEDE9', c3: '#1F3F9A', n: '#A3202F' }, Object.assign(ph('los-a'), { gal: ['img/products/more/los-a-1.webp'], tags: ['new'] }));
 
   // ——— Rest of the world
-  J('riv-h', T('River Plate'), 'RIV', 'world', 'home', 10000, { p: 'sash', c1: '#F7F7F7', c2: '#E1231C', c3: '#111111', n: '#111111' }, ph('riv-h'));
+  J('riv-h', T('River Plate'), 'RIV', 'world', 'home', 10000, { p: 'sash', c1: '#F7F7F7', c2: '#E1231C', c3: '#111111', n: '#111111' }, Object.assign(ph('riv-h'), { gal: ['img/products/more/riv-h-1.webp'], tags: ['new'], player: ['MORENO', 6] }));
   J('mia-h', T('Inter Miami'), 'MIA', 'world', 'home', 10000, { p: 'stripes', c1: '#F67FA0', c2: '#FBA9BF', c3: '#111111', n: '#111111' }, Object.assign(ph('mia-h'), { gal: ['img/products/more/mia-h-1.webp', 'img/products/more/mia-h-2.webp', 'img/products/more/mia-h-3.webp'], tags: ['new'], player: ['MESSI', 10] }));
   J('mia-a', T('Inter Miami'), 'MIA', 'world', 'away', 10000, { p: 'solid', c1: '#ECEDED', c3: '#F17BB5', n: '#F17BB5' }, Object.assign(ph('mia-a'), { player: ['MESSI', 10] }));
   J('gal-h', T('Galatasaray'), 'GAL', 'world', 'home', 10000, { p: 'solid', c1: '#C5101C', c2: '#F9A825', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('gal-h'), { gal: ['img/products/more/gal-h-1.webp', 'img/products/more/gal-h-2.webp', 'img/products/more/gal-h-3.webp', 'img/products/more/gal-h-4.webp'], tags: ['new'] }));
