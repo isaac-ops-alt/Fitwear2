@@ -65,7 +65,7 @@
 
   const ALIASES = {
     BAR: 'barca barça blaugrana barcelona', CMR: 'lions indomptables cameroun cameroon kmer', PSG: 'paris', RMA: 'real madrid merengue', MUN: 'man utd united red devils',
-    MCI: 'man city citizens', BVB: 'dortmund', NAP: 'naples napoli partenopei', LOS: 'lille losc dogues', GAL: 'galatasaray gala istanbul turquie', INT: 'inter internazionale', MIL: 'milan rossoneri', OM: 'marseille', BRA: 'selecao seleção bresil', ARG: 'albiceleste',
+    MCI: 'man city citizens', BVB: 'dortmund', NAP: 'naples napoli partenopei', LOS: 'lille losc dogues', GAL: 'galatasaray gala istanbul turquie', LAZ: 'lazio rome biancocelesti', FIO: 'fiorentina florence viola', B04: 'leverkusen', RBL: 'leipzig red bull', AJA: 'ajax amsterdam', INT: 'inter internazionale', MIL: 'milan rossoneri', OM: 'marseille', BRA: 'selecao seleção bresil', ARG: 'albiceleste',
     SEN: 'lions de la teranga', CIV: 'elephants éléphants ivory', NGA: 'super eagles', MAR: 'lions de l atlas', FRA: 'les bleus', FCB: 'bayern munchen', JUV: 'juve', LIV: 'reds', ARS: 'gunners', CHE: 'blues', ESP: 'la roja', NED: 'oranje holland', GER: 'mannschaft',
     AVL: 'villa villans', WHU: 'hammers west ham', LEE: 'leeds', ROM: 'roma rome giallorossi', COM: 'como come', RCL: 'lens sang et or', OL: 'lyon ol',
     PFC: 'paris fc', RIV: 'river plate millonarios argentine', MIA: 'inter miami messi mls', TOT: 'spurs tottenham', NEW: 'magpies newcastle'
@@ -75,7 +75,7 @@
     p.type === 'jersey' ? 'maillot jersey shirt kit' : '',
     p.type === 'boots' ? 'crampons chaussures boots cleats shoes' : '',
     p.cat === 'shin' ? 'protege tibia protège-tibias shin guards' : '',
-    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
+    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'acc' ? 'accessoires strap bande tape brassard capitaine' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
     p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
     p.abbr || '', ALIASES[p.abbr] || '', p.league ? Object.values([leagues.find(l => l.id === p.league).label].flatMap(l => (typeof l === 'string' ? [l] : Object.values(l)))).join(' ') : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '',
@@ -127,7 +127,7 @@
     $('#hjL').innerHTML = ph('ars-h');
     $('#hjR').innerHTML = ph('rma-h');
     $('#tileClubs').innerHTML = ['psg-a', 'int-h', 'mun-h'].map(ph).join('');
-    $('#tileNat').innerHTML = ph('cmr-26');
+    $('#tileNat').innerHTML = ph('cmr-g');
     $('#tileRetro').innerHTML = ph('liv-h');
     $('#tileBoots').innerHTML = ph('sf11-kobe');
     $('#tileGear').innerHTML = ['bag-adidas-box', 'sock-perf'].map(ph).join('');

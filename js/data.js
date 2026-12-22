@@ -125,13 +125,19 @@ window.FW = {
   J('mil-h', T('AC Milan'), 'MIL', 'seriea', 'home', 10000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 30, c3: '#FFFFFF' }, Object.assign(ph('mil-h'), { player: ['PULISIC', 11] }));
   J('mil-a', T('AC Milan'), 'MIL', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4EEDC', c3: '#B8913A', n: '#B8913A' }, ph('mil-a'));
   J('mil-3', T('AC Milan'), 'MIL', 'seriea', 'third', 10000, { p: 'solid', c1: '#2B2A33', c3: '#FF5A45', n: '#FF5A45' }, Object.assign(ph('mil-3'), { gal: ['img/products/more/mil-3-1.webp', 'img/products/more/mil-3-2.webp', 'img/products/more/mil-3-3.webp'], tags: ['new'], player: ['PULISIC', 11] }));
+  J('juv-h', T('Juventus'), 'JUV', 'seriea', 'home', 10000, { p: 'stripes', c1: '#FFFFFF', c2: '#151515', c3: '#C9A24A', n: '#151515' }, Object.assign(ph('juv-h'), { gal: ['img/products/more/juv-h-1.webp', 'img/products/more/juv-h-2.webp', 'img/products/more/juv-h-3.webp', 'img/products/more/juv-h-4.webp'], tags: ['new'], player: ['YILDIZ', 10] }));
   J('juv-a', T('Juventus'), 'JUV', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4B6CD', c3: '#111111', n: '#111111' }, Object.assign(ph('juv-a'), { gal: ['img/products/more/juv-a-1.webp', 'img/products/more/juv-a-2.webp', 'img/products/more/juv-a-3.webp', 'img/products/more/juv-a-4.webp'], tags: ['new'], player: ['YILDIZ', 10] }));
+  J('juv-3', T('Juventus'), 'JUV', 'seriea', 'third', 10000, { p: 'solid', c1: '#151515', c3: '#C9A24A', n: '#C9A24A' }, Object.assign(ph('juv-3'), { gal: ['img/products/more/juv-3-1.webp'], tags: ['new'], player: ['YILDIZ', 10] }));
   J('rom-h', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'home', 10000, { p: 'solid', c1: '#9E1B2A', c3: '#F2A93B', n: '#F2A93B' }, Object.assign(ph('rom-h'), { player: ['DYBALA', 21] }));
   J('rom-a', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'away', 10000, { p: 'chest', c1: '#F4F1EC', c2: '#8B1E2E', c3: '#E9A23B', n: '#8B1E2E' }, ph('rom-a'));
   J('nap-h', T('Naples', 'Napoli'), 'NAP', 'seriea', 'home', 10000, { p: 'solid', c1: '#5B96D6', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('nap-h'), { gal: ['img/products/more/nap-h-1.webp', 'img/products/more/nap-h-2.webp', 'img/products/more/nap-h-3.webp'], tags: ['new'] }));
   J('nap-a', T('Naples', 'Napoli'), 'NAP', 'seriea', 'away', 10000, { p: 'thin', c1: '#F4F4F2', c2: '#1B84C4', c3: '#1B84C4', n: '#1B84C4' }, Object.assign(ph('nap-a'), { gal: ['img/products/more/nap-a-1.webp'], tags: ['new'] }));
   J('com-h', T('Como'), 'COM', 'seriea', 'home', 10000, { p: 'thin', c1: '#1B4F80', c2: '#153F68', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('com-h'), { gal: ['img/products/more/com-h-1.webp', 'img/products/more/com-h-2.webp', 'img/products/more/com-h-3.webp', 'img/products/more/com-h-4.webp', 'img/products/more/com-h-5.webp'], tags: ['new'], player: ['NICO PAZ', 10] }));
   J('com-a', T('Como'), 'COM', 'seriea', 'away', 10000, { p: 'solid', c1: '#F6F5F8', c3: '#131B3A', n: '#131B3A' }, Object.assign(ph('com-a'), { gal: ['img/products/more/com-a-1.webp', 'img/products/more/com-a-2.webp', 'img/products/more/com-a-3.webp', 'img/products/more/com-a-4.webp'], tags: ['new'], player: ['NICO PAZ', 10] }));
+  J('laz-h', T('Lazio'), 'LAZ', 'seriea', 'home', 10000, { p: 'solid', c1: '#86B6EA', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('laz-h'), { tags: ['new'] }));
+  J('laz-a', T('Lazio'), 'LAZ', 'seriea', 'away', 10000, { p: 'thin', c1: '#F6F6F4', c2: '#8FB4E6', c3: '#5B8FD0', n: '#16233F' }, Object.assign(ph('laz-a'), { tags: ['new'] }));
+  J('fio-h', T('Fiorentina'), 'FIO', 'seriea', 'home', 10000, { p: 'solid', c1: '#4B1FA8', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('fio-h'), { gal: ['img/products/more/fio-h-1.webp', 'img/products/more/fio-h-2.webp', 'img/products/more/fio-h-3.webp'], tags: ['new'] }));
+  J('fio-a', T('Fiorentina'), 'FIO', 'seriea', 'away', 10000, { p: 'solid', c1: '#EEF1F2', c3: '#4B2A9A', n: '#4B2A9A' }, Object.assign(ph('fio-a'), { tags: ['new'] }));
 
   // ——— Bundesliga
   J('bay-h', T('Bayern Munich'), 'FCB', 'bundes', 'home', 10000, { p: 'thin', c1: '#D3101F', c2: '#A80C18', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('bay-h'), { gal: ['img/products/more/bay-h-1.webp', 'img/products/more/bay-h-2.webp', 'img/products/more/bay-h-3.webp'], tags: ['new'], player: ['KANE', 9] }));
@@ -141,6 +147,10 @@ window.FW = {
   J('bvb-h', T('Borussia Dortmund'), 'BVB', 'bundes', 'home', 10000, { p: 'solid', c1: '#FFDD3C', c3: '#111111', n: '#111111' }, Object.assign(ph('bvb-h'), { gal: ['img/products/more/bvb-h-1.webp', 'img/products/more/bvb-h-2.webp', 'img/products/more/bvb-h-3.webp'], tags: ['new'] }));
   J('bvb-a', T('Borussia Dortmund'), 'BVB', 'bundes', 'away', 10000, { p: 'solid', c1: '#1D1B19', c3: '#F5E23B', n: '#F5E23B' }, Object.assign(ph('bvb-a'), { gal: ['img/products/more/bvb-a-1.webp', 'img/products/more/bvb-a-2.webp', 'img/products/more/bvb-a-3.webp'], tags: ['new'] }));
   J('bvb-3', T('Borussia Dortmund'), 'BVB', 'bundes', 'third', 10000, { p: 'solid', c1: '#8A5FD0', c3: '#DDF23A', n: '#E6F03A' }, Object.assign(ph('bvb-3'), { tags: ['new'] }));
+  J('b04-h', T('Bayer Leverkusen'), 'B04', 'bundes', 'home', 10000, { p: 'stripes', c1: '#14151C', c2: '#B5343A', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('b04-h'), { tags: ['new'] }));
+  J('b04-a', T('Bayer Leverkusen'), 'B04', 'bundes', 'away', 10000, { p: 'solid', c1: '#A9CDE4', c3: '#173A63', n: '#14263F' }, Object.assign(ph('b04-a'), { tags: ['new'] }));
+  J('rbl-h', T('RB Leipzig'), 'RBL', 'bundes', 'home', 10000, { p: 'thin', c1: '#F6F5F2', c2: '#C23A43', c3: '#B0202B', n: '#B0202B' }, Object.assign(ph('rbl-h'), { tags: ['new'] }));
+  J('rbl-3', T('RB Leipzig'), 'RBL', 'bundes', 'third', 10000, { p: 'shards', c1: '#1B2F78', c2: '#3E9BE0', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('rbl-3'), { tags: ['new'] }));
 
   // ——— Ligue 1
   J('psg-h', T('Paris Saint-Germain'), 'PSG', 'l1', 'home', 10000, { p: 'band', c1: '#1B45B4', c2: '#E0202E', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('psg-h'), { gal: ['img/products/more/psg-h-1.webp', 'img/products/more/psg-h-2.webp', 'img/products/more/psg-h-3.webp'], tags: ['new'], player: ['O.DEMBÉLÉ', 10] }));
@@ -150,35 +160,33 @@ window.FW = {
   J('om-a', T('Olympique de Marseille'), 'OM', 'l1', 'away', 10000, { p: 'solid', c1: '#1B1A33', c3: '#8CC3E6' }, ph('om-a'));
   J('rcl-h', T('RC Lens'), 'RCL', 'l1', 'home', 10000, { p: 'solid', c1: '#FFD400', c3: '#D4202A', n: '#D4202A' }, ph('rcl-h'));
   J('rcl-a', T('RC Lens'), 'RCL', 'l1', 'away', 10000, { p: 'shards', c1: '#2C3138', c2: '#3B424B', c3: '#F2C14E' }, ph('rcl-a'));
+  J('ol-h', T('Olympique Lyonnais'), 'OL', 'l1', 'home', 10000, { p: 'band', c1: '#F5F5F5', c2: '#D3212E', c3: '#1F3FA0', n: '#1F3FA0' }, Object.assign(ph('ol-h'), { gal: ['img/products/more/ol-h-1.webp', 'img/products/more/ol-h-2.webp', 'img/products/more/ol-h-3.webp'], tags: ['new'] }));
   J('ol-a', T('Olympique Lyonnais'), 'OL', 'l1', 'away', 10000, { p: 'solid', c1: '#D3212E', c3: '#FFFFFF' }, ph('ol-a'));
-  J('pfc-h', T('Paris FC'), 'PFC', 'l1', 'home', 10000, { p: 'solid', c1: '#7CC2EC', c3: '#1E2A5A', n: '#1E2A5A' }, ph('pfc-h'));
-  J('pfc-a', T('Paris FC'), 'PFC', 'l1', 'away', 10000, { p: 'solid', c1: '#23439A', c3: '#7CC2EC' }, ph('pfc-a'));
+  J('ol-3', T('Olympique Lyonnais'), 'OL', 'l1', 'third', 10000, { p: 'solid', c1: '#17171A', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('ol-3'), { tags: ['new'] }));
+  J('pfc-h', T('Paris FC'), 'PFC', 'l1', 'home', 10000, { p: 'solid', c1: '#22386B', c3: '#8FD3E8', n: '#FFFFFF' }, Object.assign(ph('pfc-h'), { gal: ['img/products/more/pfc-h-1.webp', 'img/products/more/pfc-h-2.webp', 'img/products/more/pfc-h-3.webp'], tags: [] }));
+  J('pfc-a', T('Paris FC'), 'PFC', 'l1', 'away', 10000, { p: 'solid', c1: '#B4E0EC', c3: '#1E2A5A', n: '#1E2A5A' }, Object.assign(ph('pfc-a'), { gal: ['img/products/more/pfc-a-1.webp'], tags: [] }));
   J('los-h', T('LOSC Lille'), 'LOS', 'l1', 'home', 10000, { p: 'chest', c1: '#D71F33', c2: '#25294F', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('los-h'), { gal: ['img/products/more/los-h-1.webp', 'img/products/more/los-h-2.webp'], tags: ['new'] }));
   J('los-a', T('LOSC Lille'), 'LOS', 'l1', 'away', 10000, { p: 'solid', c1: '#EDEDE9', c3: '#1F3F9A', n: '#A3202F' }, Object.assign(ph('los-a'), { gal: ['img/products/more/los-a-1.webp'], tags: ['new'] }));
 
   // ——— Rest of the world
   J('riv-h', T('River Plate'), 'RIV', 'world', 'home', 10000, { p: 'sash', c1: '#F7F7F7', c2: '#E1231C', c3: '#111111', n: '#111111' }, ph('riv-h'));
+  J('mia-h', T('Inter Miami'), 'MIA', 'world', 'home', 10000, { p: 'stripes', c1: '#F67FA0', c2: '#FBA9BF', c3: '#111111', n: '#111111' }, Object.assign(ph('mia-h'), { gal: ['img/products/more/mia-h-1.webp', 'img/products/more/mia-h-2.webp', 'img/products/more/mia-h-3.webp'], tags: ['new'], player: ['MESSI', 10] }));
   J('mia-a', T('Inter Miami'), 'MIA', 'world', 'away', 10000, { p: 'solid', c1: '#ECEDED', c3: '#F17BB5', n: '#F17BB5' }, Object.assign(ph('mia-a'), { player: ['MESSI', 10] }));
   J('gal-h', T('Galatasaray'), 'GAL', 'world', 'home', 10000, { p: 'solid', c1: '#C5101C', c2: '#F9A825', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('gal-h'), { gal: ['img/products/more/gal-h-1.webp', 'img/products/more/gal-h-2.webp', 'img/products/more/gal-h-3.webp', 'img/products/more/gal-h-4.webp'], tags: ['new'] }));
   J('gal-a', T('Galatasaray'), 'GAL', 'world', 'away', 10000, { p: 'solid', c1: '#F7F7F7', c3: '#B0152A', n: '#B0152A' }, Object.assign(ph('gal-a'), { tags: ['new'] }));
+  J('aja-h', T('Ajax'), 'AJA', 'world', 'home', 10000, { p: 'band', c1: '#FFFFFF', c2: '#D2122E', c3: '#D2122E', n: '#FFFFFF' }, Object.assign(ph('aja-h'), { gal: ['img/products/more/aja-h-1.webp', 'img/products/more/aja-h-2.webp'], tags: ['new'] }));
+  J('aja-a', T('Ajax'), 'AJA', 'world', 'away', 10000, { p: 'solid', c1: '#232124', c3: '#F5A94A', n: '#F5A94A' }, Object.assign(ph('aja-a'), { gal: ['img/products/more/aja-a-1.webp', 'img/products/more/aja-a-2.webp'], tags: ['new'] }));
+  J('aja-3', T('Ajax'), 'AJA', 'world', 'third', 10000, { p: 'solid', c1: '#A9C3F0', c3: '#1A2450', n: '#1A2450' }, Object.assign(ph('aja-3'), { gal: ['img/products/more/aja-3-1.webp', 'img/products/more/aja-3-2.webp'], tags: ['new'] }));
 
   // ——— National teams
   J('cmr-wc-h', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#0B5A3C', c3: '#FCD116', n: '#FCD116' },
     Object.assign(ph('cmr-wc-h'), { scene: true, name: T('Cameroun Domicile Coupe du Monde 2026', 'Cameroon Home World Cup 2026'), tags: ['new', 'featured'], player: ['MBEUMO', 10] }));
   J('cmr-wc-a', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F6', c3: '#0B7A3E', n: '#0B6B3A' },
     Object.assign(ph('cmr-wc-a'), { scene: true, name: T('Cameroun Extérieur Coupe du Monde 2026', 'Cameroon Away World Cup 2026'), tags: ['new'], player: ['MBEUMO', 10] }));
-  J('cmr-26', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#0B7A3E', c3: '#FCD116', n: '#FCD116' },
-    Object.assign(ph('cmr-26'), {
-      name: T('Cameroun — Maillots 26/27', 'Cameroon — 26/27 shirts'),
-      tags: ['best', 'featured'], player: ['MBEUMO', 10],
-      variants: [T('Vert', 'Green'), T('Blanc', 'White'), T('Rouge', 'Red')],
-      variantArt: [
-        { p: 'solid', c1: '#0B7A3E', c3: '#FCD116', n: '#FCD116' },
-        { p: 'solid', c1: '#F4F4F2', c3: '#0B7A3E', n: '#0B7A3E' },
-        { p: 'solid', c1: '#B3121F', c3: '#FCD116', n: '#FCD116' }
-      ],
-      note: T('Les Lions Indomptables : choisis ton coloris.', 'The Indomitable Lions: pick your colour.')
-    }));
+  J('cmr-g', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#3F9A4B', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-g'), { name: T('Cameroun Vert 26/27', 'Cameroon Green 26/27'), tags: ['best', 'featured'], player: ['MBEUMO', 10] }));
+  J('cmr-w', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F2', c3: '#1F7A33', n: '#1F7A33' }, Object.assign(ph('cmr-w'), { name: T('Cameroun Blanc 26/27', 'Cameroon White 26/27'), tags: ['new'], player: ['MBEUMO', 10] }));
+  J('cmr-r', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#E02A33', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-r'), { name: T('Cameroun Rouge 26/27', 'Cameroon Red 26/27'), tags: ['new'], player: ['MBEUMO', 10] }));
+  J('cmr-wc-3', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#20262F', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-wc-3'), { name: T('Cameroun Noir Coupe du Monde 2026', 'Cameroon Black World Cup 2026'), tags: ['new'], player: ['MBEUMO', 10] }));
 
   // ——— Boots (from Instagram: personalised pro boots — name, number or initials)
   const B = (id, name, price, art, extra = {}) => P.push(Object.assign({ id, type: 'boots', name, price, art, sizes: 'boots', cat: 'boots' }, extra));
@@ -222,9 +230,24 @@ window.FW = {
   bag('bag-puma', 'Puma', 'Puma', 'bag-puma', {});
   bag('bag-adidas-trefoil', 'adidas Originals', 'adidas Originals', 'bag-adidas-trefoil', {});
   bag('bag-nike-pouch', 'Nike pochette', 'Nike pouch', 'bag-nike-pouch', { variants: [C.green, C.black], variantImg: [gi('bag-nike-pouch'), mi('bag-nike-group')], gal: [mi('bag-nike-group')] });
+  // photos sent by Fit Wear on WhatsApp (22 Dec 2026), no price given yet: price on request
+  const ball = (id, name, n, extra) => G(id, name, 'balls', null, 'one', Object.assign({ img: gi(id) }, n ? { gal: Array.from({ length: n }, (_, k) => mi(`${id}-${k + 1}`)) } : {}, extra));
+  ball('ball-ucl-finale', T('Ballon adidas Ligue des champions « Budapest 26 »', 'adidas Champions League ball “Budapest 26”'), 3, { tags: ['new'] });
+  ball('ball-ucl-star', T('Ballon adidas Ligue des champions — Blanc & Multicolore', 'adidas Champions League ball — White & Multicolour'), 3, { tags: ['new'] });
+  ball('ball-cwc', T('Ballon adidas Mondial des Clubs 25', 'adidas Club World Cup 25 ball'), 3, { tags: ['new'] });
+  ball('ball-puma-pl', T('Ballon Puma Premier League', 'Puma Premier League ball'), 0, { tags: ['new'] });
+  ball('ball-flight', T('Ballon Nike Flight 24/25', 'Nike Flight 24/25 ball'), 2, {});
+  ball('ball-mls', T('Ballon adidas MLS Pro', 'adidas MLS Pro ball'), 3, {});
+  ball('ball-tiro', T('Ballon adidas Tiro Pro', 'adidas Tiro Pro ball'), 2, {});
+  ball('ball-nike-star', T('Ballon Nike étoiles', 'Nike star ball'), 0, { img: gi('ball-nike-star-green'), variants: [C.green, T('Orange', 'Orange')], variantImg: [gi('ball-nike-star-green'), gi('ball-nike-star-orange')] });
+  G('bas-coupes', T('Bas coupés', 'Cut socks'), 'socks', null, 'one', {
+    tags: ['new'], img: gi('cut-blue'), variants: [C.blue, C.white, C.red, C.black, C.yellow, T('Orange', 'Orange'), T('Vert fluo', 'Neon green')],
+    variantImg: ['blue', 'white', 'red', 'black', 'yellow', 'orange', 'lime'].map(c => gi('cut-' + c)), gal: [mi('cut-group')],
+    note: T('Bas sans pied, à porter avec tes chaussettes antidérapantes.', 'Footless socks, worn over your grip socks.') });
+  G('brassard', T('Brassard de capitaine', 'Captain armband'), 'acc', null, 'one', { tags: ['new'], img: gi('armband'), gal: [mi('armband-group')], note: T('Plusieurs coloris : dis-nous le tien sur WhatsApp.', 'Several colours: tell us yours on WhatsApp.') });
+  G('strap-cohesif', T('Bande de maintien autocollante', 'Self-adhesive support bandage'), 'acc', null, 'one', { tags: ['new'], img: gi('strap'), gal: [mi('strap-colours')], note: T('Pour tenir la cheville et les protège-tibias. Plusieurs coloris.', 'Holds ankles and shin guards in place. Several colours.') });
+  G('kinesio', T('Bande de kinésiologie', 'Kinesiology tape'), 'acc', null, 'one', { tags: ['new'], img: gi('kinesio'), gal: [mi('kinesio-use')], note: T('Bande élastique pour le sport. Plusieurs coloris.', 'Elastic sports tape. Several colours.') });
   // no photo or price yet: drawn, price on request
   const D = (id, name, cat, art, sizes) => P.push({ id, type: 'gear', name, cat, price: null, art, sizes });
-  D('bas-coupes', T('Bas coupés', 'Cut socks'), 'socks', { kind: 'socks', c1: '#1A1A1A', c2: '#E4572E', c3: '#F3E9DC' }, 'one');
   D('babouches', T('Babouches Nike / Adidas', 'Nike / Adidas slides'), 'slides', { kind: 'slides', c1: '#151515', c2: '#F4F4F2', c3: '#E4572E' }, 'boots');
-  D('ballon', T('Ballon de match', 'Match ball'), 'balls', { kind: 'ball', c1: '#F4F4F2', c2: '#E4572E', c3: '#1A1A1A' }, 'one');
 })();
