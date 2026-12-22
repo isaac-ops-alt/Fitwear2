@@ -120,6 +120,7 @@
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (document.documentElement.classList.contains('locked')) { last = now; return; }
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000 || 0)); last = now;
     if (!reduced) clock += dt;
     hot += (hotT - hot) * Math.min(1, dt * 6);

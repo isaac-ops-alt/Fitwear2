@@ -9,11 +9,16 @@
 <meta property="og:title" content="Fit Wear — Gear up, go beyond">
 <meta property="og:description" content="Maillots de foot, crampons et équipement. Flocage personnalisé. Livraison Douala, Cameroun & international.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://luxing-two.vercel.app/">
+<meta property="og:image" content="https://luxing-two.vercel.app/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230C0C0E'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23F3E9DC' stroke-width='2.5'/%3E%3Cpath d='M24 18h18v6H31v6h9v6h-9v10h-7z' fill='%23E4572E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:opsz,wght@96,900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 
@@ -76,7 +81,7 @@
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="drawer-head">
       <span class="brand"><span data-logo></span><span class="brand-word">FIT WEAR</span></span>
-      <button class="icon-btn" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon-btn" data-close aria-label="Fermer" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="menu-links">
       <a href="#boutique" data-nav="jersey" data-close><span data-i18n="navJerseys">Maillots</span><i>01</i></a>
@@ -180,7 +185,7 @@
       </a>
       <a href="#boutique" class="tile tile-nat" data-go="jersey:nat" data-reveal>
         <div class="tile-art" id="tileNat"></div>
-        <div class="tile-txt"><span class="tile-n">02</span><h3 data-i18n="tileNat">Sélections</h3><p data-i18n="tileNatP">Lions Indomptables, Brésil, France, Sénégal…</p></div>
+        <div class="tile-txt"><span class="tile-n">02</span><h3 data-i18n="tileNat">Sélections</h3><p data-i18n="tileNatP">Les Lions Indomptables 26/27 : vert, blanc, rouge</p></div>
         <span class="tile-go" aria-hidden="true">→</span>
       </a>
       <a href="#boutique" class="tile tile-retro" data-go="jersey:pl" data-reveal>
@@ -190,12 +195,12 @@
       </a>
       <a href="#boutique" class="tile tile-boots" data-go="boots" data-reveal>
         <div class="tile-art" id="tileBoots"></div>
-        <div class="tile-txt"><span class="tile-n">04</span><h3 data-i18n="tileBoots">Crampons</h3><p data-i18n="tileBootsP">FG, SG, TF — adultes & juniors</p></div>
+        <div class="tile-txt"><span class="tile-n">04</span><h3 data-i18n="tileBoots">Crampons</h3><p data-i18n="tileBootsP">Nike, adidas, Puma — FG & TF, du 39 au 48</p></div>
         <span class="tile-go" aria-hidden="true">→</span>
       </a>
       <a href="#boutique" class="tile tile-gear" data-go="gear" data-reveal>
         <div class="tile-art" id="tileGear"></div>
-        <div class="tile-txt"><span class="tile-n">05</span><h3 data-i18n="tileGear">Équipement</h3><p data-i18n="tileGearP">Protège-tibias, gants, chaussettes, ballons</p></div>
+        <div class="tile-txt"><span class="tile-n">05</span><h3 data-i18n="tileGear">Équipement</h3><p data-i18n="tileGearP">Protège-tibias, chaussettes, sacs à chaussures</p></div>
         <span class="tile-go" aria-hidden="true">→</span>
       </a>
     </div>
@@ -211,8 +216,8 @@
         <h2 class="h2" data-i18n="featTitle">Top du vestiaire</h2>
       </div>
       <div class="rail-nav">
-        <button class="icon-btn round" data-rail="-1" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="icon-btn round" data-rail="1" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="icon-btn round" data-rail="-1" aria-label="Précédent" data-i18n-aria="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn round" data-rail="1" aria-label="Suivant" data-i18n-aria="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
   </div>
@@ -248,7 +253,7 @@
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="q" type="search" autocomplete="off" placeholder="Rechercher : Cameroun, Barça, crampons…" data-i18n-ph="searchPh" aria-label="Rechercher">
-        <button class="clear" id="qClear" aria-label="Effacer" hidden>×</button>
+        <button class="clear" id="qClear" aria-label="Effacer" data-i18n-aria="clear" hidden>×</button>
       </div>
       <div class="tabs" role="tablist" id="typeTabs">
         <button role="tab" data-type="all" aria-selected="true" data-i18n="tAll">Tout</button>
@@ -440,7 +445,7 @@
   <div class="sheet-scrim" data-close></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
     <div class="grab" aria-hidden="true"></div>
-    <button class="icon-btn sheet-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="icon-btn sheet-x" data-close aria-label="Fermer" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="p-view">
       <div class="p-art" id="pArt"></div>
       <div class="p-thumbs" id="pThumbs" hidden></div>
@@ -492,7 +497,7 @@
           <button data-q="-1" aria-label="−">−</button><output id="pQty">1</output><button data-q="1" aria-label="+">+</button>
         </div>
         <button class="btn btn-primary" id="pAdd" data-i18n="addCart">Ajouter au panier</button>
-        <button class="icon-btn round fav-toggle" id="pFav" aria-label="Favori"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
+        <button class="icon-btn round fav-toggle" id="pFav" aria-label="Favori" data-i18n-aria="favs"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
       </div>
       <p class="hint" id="pHint" role="status"></p>
       <a class="p-direct" id="pDirect" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="wa-ico"><use href="#i-wa"/></svg><span data-i18n="direct">Commander directement sur WhatsApp</span></a>
@@ -509,27 +514,31 @@
 <div class="drawer cart-drawer" id="cart" aria-hidden="true">
   <div class="drawer-scrim" data-close></div>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-    <div class="drawer-head">
+    <div class="drawer-head" id="cartHead">
       <h3 id="cartTitle"><span data-i18n="cartTitle">Ton panier</span> <em id="cartHeadCount"></em></h3>
-      <button class="icon-btn" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon-btn" data-close aria-label="Fermer" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="cart-body" id="cartBody"></div>
-    <div class="cart-foot" id="cartFoot">
-      <details class="checkout" id="checkout">
-        <summary data-i18n="coTitle">Infos de livraison</summary>
-        <div class="co-grid">
-          <label class="field"><span class="label" data-i18n="coName">Nom complet</span><input id="coName" autocomplete="name"></label>
-          <label class="field"><span class="label" data-i18n="coZone">Zone</span><select id="coZone"></select></label>
-          <label class="field co-wide"><span class="label" data-i18n="coAddr">Ville / quartier / pays</span><input id="coAddr" autocomplete="street-address"></label>
+    <div class="cart-scroll" id="cartScroll">
+      <div class="cart-body" id="cartBody"></div>
+      <div class="cart-more" id="cartMore">
+        <details class="checkout" id="checkout">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11.4A7 7 0 0 0 5 9.6C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.5"/></svg><span><b data-i18n="coTitle">Infos de livraison</b><i id="coSum"></i></span></summary>
+          <div class="co-grid">
+            <label class="field"><span class="label" data-i18n="coName">Nom complet</span><input id="coName" autocomplete="name" enterkeyhint="next"></label>
+            <label class="field"><span class="label" data-i18n="coZone">Zone</span><select id="coZone"></select></label>
+            <label class="field co-wide"><span class="label" data-i18n="coAddr">Ville / quartier / pays</span><input id="coAddr" autocomplete="street-address" enterkeyhint="done"></label>
+          </div>
+        </details>
+        <div class="totals">
+          <div><span data-i18n="subtotal">Sous-total</span><b id="cSub"></b></div>
+          <div><span data-i18n="shipping">Livraison</span><b id="cShip"></b></div>
         </div>
-      </details>
-      <div class="totals">
-        <div><span data-i18n="subtotal">Sous-total</span><b id="cSub"></b></div>
-        <div><span data-i18n="shipping">Livraison</span><b id="cShip"></b></div>
-        <div class="grand"><span>Total</span><b id="cTotal"></b></div>
+        <p class="fine center" data-i18n="cFine">Ton panier est envoyé à Fit Wear, déjà rédigé. Rien n'est payé en ligne.</p>
       </div>
+    </div>
+    <div class="cart-foot" id="cartFoot">
+      <div class="grand"><span>Total <small id="cExcl" data-i18n="exclShip">hors livraison</small></span><b id="cTotal"></b></div>
       <a class="btn btn-wa btn-block" id="cOrder" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="wa-ico"><use href="#i-wa"/></svg><span data-i18n="cOrder">Commander sur WhatsApp</span></a>
-      <p class="fine center" data-i18n="cFine">Ton panier est envoyé à Fit Wear, déjà rédigé. Rien n'est payé en ligne.</p>
     </div>
   </aside>
 </div>
@@ -539,7 +548,7 @@
   <div class="sheet-scrim" data-close></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sgTitle">
     <div class="grab" aria-hidden="true"></div>
-    <button class="icon-btn sheet-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="icon-btn sheet-x" data-close aria-label="Fermer" data-i18n-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sg">
       <h3 id="sgTitle" data-i18n="sizeGuide">Guide des tailles</h3>
       <p class="fine" data-i18n="sgLead">Mesures indicatives du maillot à plat (cm). La version joueur taille plus près du corps : prends une taille au-dessus si tu hésites.</p>
@@ -565,12 +574,12 @@
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2 2.2 2.2 0 00.2-1.2c-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
-<script src="js/data.js?v=25"></script>
-<script src="js/backs.js?v=25"></script>
-<script src="js/prints.js?v=25"></script>
-<script src="js/art.js?v=25"></script>
-<script src="js/i18n.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
-<script src="js/globe.js?v=25"></script>
+<script src="js/data.js?v=26"></script>
+<script src="js/backs.js?v=26"></script>
+<script src="js/prints.js?v=26"></script>
+<script src="js/art.js?v=26"></script>
+<script src="js/i18n.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
+<script src="js/globe.js?v=26"></script>
 </body>
 </html>
