@@ -880,3 +880,34 @@ html { overflow-x: hidden; }
 @media (max-width: 599px) { .tile.tile-gear { grid-column: span 1; } }
 .p-thumbs button { border: 2px solid rgba(255, 255, 255, .85); }
 .p-thumbs button[aria-pressed="true"] { border-color: var(--ember); }
+
+/* backs shown on a model (light studio) and full mannequin photos */
+.card.photo .face.back.worn { inset: 0; background: linear-gradient(180deg, #DADEE4, #BFC5CE); padding: 7% 0 0; overflow: hidden; }
+.card.photo .face.back.worn .art-print { filter: none; }
+.p-view.worn { background: radial-gradient(80% 60% at 50% 34%, #E4E8ED, #BCC3CD); padding: 0; }
+.p-view.worn .p-art { position: absolute; inset: 5% 0 0; width: 100%; height: 95%; aspect-ratio: auto; margin: 0; perspective: none; }
+.p-view.worn, .p-view.scene { overflow: hidden; }
+.p-view.worn .p-art, .p-view.scene .p-art { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.p-view.worn .p-art { place-items: start center; }
+.p-view.worn .p-art > .art-print { width: 100%; height: 132%; filter: none; }
+.scene .art-print { overflow: hidden; }
+.card.photo.scene .card-media, .p-view.scene { background: #333; }
+.card.photo.scene .card-media::before { display: none; }
+.card.photo.scene .face, .card.photo.scene .face.back.worn { inset: 0; padding: 0; background: none; }
+.card.photo.scene .face img, .card.photo.scene .face .art-print { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: none; }
+.card.photo.scene:hover .face.front img { animation: none; }
+.p-view.scene { padding: 0; }
+.p-view.scene .p-art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; perspective: none; }
+.p-view.scene .p-art > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: none; animation: none; }
+@media (max-width: 899px) { .p-view.worn, .p-view.scene { min-height: min(112vw, 480px); } }
+.card.photo.scene .face.front, .card.photo.scene .face.back, .card.photo.scene[data-flip]:hover .face { transform: none; }
+.flip.scene .flip-face > * { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; }
+.flip.worn .flip-face.back .art-print { width: 100%; height: 100%; }
+.studio-ctrls { gap: 14px; }
+.studio-label { text-align: right; line-height: 1.15; }
+@media (max-width: 699px) {
+  .studio-stage { aspect-ratio: auto; gap: 18px; padding-top: 10px; }
+  .studio-ctrls { position: static; width: 100%; }
+  .studio-label { font-size: 16px; }
+}
+#stTurn, #stTurn svg { flex: none; }

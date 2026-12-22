@@ -145,12 +145,12 @@
     const pl = p.player || ['FIT WEAR', 10];
     const name = pName(p);
     const back = live ? '' : p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
-    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}${p.type === 'gear' && p.img ? ' studio-bg' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
+    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}${p.type === 'gear' && p.img ? ' studio-bg' : ''}${p.scene ? ' scene' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
       <div class="card-media" data-open role="button" tabindex="0" aria-label="${esc(name)}">
         <div class="card-tags">${tags}</div>
         <button class="fav ${fav ? 'on' : ''}" data-fav aria-pressed="${fav}" aria-label="${t('favs')}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
         <div class="face front">${Art.product(p)}</div>
-        ${flip ? `<div class="face back"${live ? ' data-live' : ''}>${back}</div>` : ''}
+        ${flip ? `<div class="face back${live && Art.isWorn(p) ? ' worn' : ''}"${live ? ' data-live' : ''}>${back}</div>` : ''}
       </div>
       <div class="card-body">
         <p class="card-meta">${esc(pMeta(p))}</p>
@@ -425,7 +425,9 @@
       box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
       drawnBack = true;
     } else box.innerHTML = Art.product(p, { view: sheet.view, variant: sheet.variant });
-    $('#pSheet .p-view').classList.toggle('wardrobe', sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
+    const worn = sheet.gal == null && sheet.view === 'back' && drawnBack && Art.isWorn(p) && !p.scene, scene = sheet.gal == null && !!p.scene;
+    pv.classList.toggle('worn', worn); pv.classList.toggle('scene', scene);
+    $('#pSheet .p-view').classList.toggle('wardrobe', !worn && !scene && sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
     $('#pSheet .p-view').classList.toggle('shelf', p.type === 'boots' && !!p.img);
     $('#pPrev').hidden = !(drawnBack && p.img);
     if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
@@ -655,7 +657,7 @@
   }
 
   /* ---------- studio ---------- */
-  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'rma-3', 'rma-a', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h'].filter(id => byId(id) && hasPrint(byId(id)));
+  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'psg-a', 'liv-h', 'cmr-wc-h', 'cmr-wc-a', 'rma-3', 'rma-a', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h'].filter(id => byId(id) && hasPrint(byId(id)));
   const st = { id: ST_PICKS[0], name: '', num: '', size: null, turned: true };
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {
@@ -671,6 +673,7 @@
     if (!cur || cur.dataset.print !== p.id) { $('#stFront').innerHTML = Art.product(p); sb.innerHTML = Art.printed(p); }
     Art.setPrint(sb, st.name || t('stNamePh'), st.num === '' ? '10' : st.num);
     sb.querySelector('.pn').style.opacity = st.name ? 1 : .4; sb.querySelector('.pk').style.opacity = st.num === '' ? .4 : 1;
+    $('#stFlip').classList.toggle('scene', !!p.scene); $('#stFlip').classList.toggle('worn', Art.isWorn(p) && !p.scene);
     $('#stLabel').textContent = pName(p);
     $('#stFlip').classList.toggle('turned', st.turned);
   }

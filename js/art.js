@@ -251,28 +251,71 @@
 
   /** Real-photo back with a live name/number print. null when we have no photo back for this product.
       The fold map (…-shade.webp) masks the print so it dips into the fabric's creases. */
-  const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-3', 'psg-3'];
+  const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-3', 'psg-3', 'liv-h', 'cmr-wc-h', 'cmr-wc-a'];
+  // PSG 26/27 cup lettering: tall chamfered digits, navy-to-red pinstripe fade, blue edge on the right, club mark at the foot.
+  // Each digit: [width, outline, mark x, mark y] on a 1030-unit-high grid.
+  const CUP = {
+    0: [625, 'M290,0L330,0C500,5 625,265 625,530C625,610 615,690 599,748L330,1030L300,1030C130,1030 0,760 0,505C0,430 12,360 34,295ZM207,174C350,200 460,440 460,660C460,740 450,820 433,873C290,860 172,590 172,390C172,310 186,230 207,174Z', 278, 940],
+    1: [275, 'M212,0L212,892L275,1030L0,1030L62,892L62,300L0,185Z', 137, 940],
+    2: [545, 'M273,0L310,0C450,0 540,130 540,300C540,480 430,690 285,850L400,850C450,850 500,840 533,790L480,1030L0,1030C160,880 290,730 340,520C378,340 340,200 215,168C130,240 150,410 225,521L105,645C40,560 0,470 0,390C0,340 15,290 43,250Z', 245, 942],
+    3: [540, 'M250,0L300,0C440,20 505,130 480,250C465,330 420,390 350,440C470,480 540,570 540,690C540,730 535,760 525,790L290,1030L240,1030C90,1010 0,900 0,760L105,650C135,800 230,890 350,893C395,740 310,580 130,545L165,420C290,380 340,270 300,165C225,175 188,215 180,290L60,415C30,350 25,290 35,235Z', 262, 955],
+    4: [535, 'M310,0L425,0L425,590L535,590L505,760L425,760L425,892L487,1030L200,1030L262,892L262,760L0,760L0,650ZM262,290L262,590L140,590Z', 343, 940],
+    5: [590, 'M150,62C300,62 440,50 533,0L577,200C500,228 400,235 265,235L240,395C430,370 590,480 590,640C590,690 585,730 577,770L310,1030L250,1030C90,1010 0,880 0,745L105,640C140,800 260,890 400,893C435,760 360,565 200,540C140,530 90,535 50,548Z', 282, 955],
+    6: [560, 'M400,0L455,140C320,190 220,290 190,425C255,385 330,385 390,415C520,485 575,620 548,760L300,1030L260,1030C100,1010 0,840 0,620C0,500 30,390 85,290ZM195,550C330,560 405,740 362,895C245,860 178,710 195,550Z', 262, 955],
+    7: [413, 'M45,0L413,0L398,130C330,420 240,700 215,1030L55,1030C85,700 185,420 272,180L135,180C80,180 40,205 0,265Z', 137, 945],
+    8: [450, 'M285,0L345,0C430,20 455,130 440,235C425,330 390,390 335,440C420,520 450,640 450,740C450,800 440,850 425,880L285,1030L250,1030C100,1000 0,850 0,700C0,590 45,520 115,455C70,390 50,320 65,245ZM240,140C325,170 345,280 280,392C200,330 175,220 240,140ZM180,512C290,590 345,740 300,900C185,850 115,650 180,512Z', 250, 962],
+    9: [560, 'M160,1030L105,890C240,840 340,740 370,605C305,645 230,645 170,615C40,545 -15,410 12,270L260,0L300,0C460,20 560,190 560,410C560,530 530,640 475,740ZM365,480C230,470 155,290 198,135C315,170 382,320 365,480Z', 232, 890]
+  };
+  const mark = (x, y) => `<g transform="translate(${x},${y})" fill="none" stroke="#fff" stroke-width="4.5"><circle r="36"/><path d="M-3,-34C-4,-8 -12,8 -28,20M3,-34C4,-8 12,8 28,20M-14,4Q0,-6 14,4M-17,30A17,17 0 0 1 17,30"/></g>`;
+  function cupNumber(num, h, x, y, id) {
+    let at = 0; const parts = [];
+    for (const c of String(num)) {
+      const d = CUP[c]; if (!d) continue;
+      parts.push(`<g transform="translate(${at},0)" fill-rule="evenodd"><path d="${d[1]}" fill="#1F3F9E" transform="translate(18,0)"/><path d="${d[1]}" fill="#fff" transform="translate(6,0)"/><path d="${d[1]}" fill="url(#cg${id})"/><path d="${d[1]}" fill="url(#cs${id})"/>${mark(d[2], d[3])}</g>`);
+      at += d[0] + 34;
+    }
+    const s = h / 1030, w = Math.max(0, at - 34);
+    return `<g transform="translate(${(x - w * s / 2).toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(4)})">${parts.join('')}</g>`;
+  }
+  const cupDefs = id => `<linearGradient id="cg${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1030"><stop offset=".08" stop-color="#17263F"/><stop offset=".5" stop-color="#6B1B35"/><stop offset=".92" stop-color="#B4132B"/></linearGradient>
+      <pattern id="cs${id}" width="17" height="1030" patternUnits="userSpaceOnUse"><rect width="6" height="1030" fill="#17263F" opacity=".5"/></pattern>`;
+
+  const isWorn = p => !!((window.FWBacks || {})[p.id] || [])[4];
   function printed(p, o = {}) {
     const m = (window.FWBacks || {})[p.id];
     if (!m) return null;
-    const [w, h, cx, off] = m, id = ++uid, x = (w * cx).toFixed(1), body = h * (1 - off);
+    const [w, h, cx, off, k] = m, id = ++uid, x = +(w * cx).toFixed(1), body = h * (1 - off), cup = p.print === 'psg-cup';
     const col = p.art.n || ink(p.art.c1), y0 = h * off;
     const edge = patterned.includes(p.id) ? ` stroke="${lum(col) > .4 ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.75)'}" stroke-width="${(h * .005).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : '';
     const base = `img/products/${p.id}`;
-    return `<svg class="art art-photo art-print" data-print="${p.id}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-      <defs><mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
+    // where the name and number sit: measured per photo for models/mannequins (k), standard for hung shirts
+    const nh = k ? h * k.nh : body * .305, nameY = k ? h * k.nb : y0 + body * .205, numY = k ? h * k.nt : y0 + body * .225;
+    const nameFs = cup ? nh * .221 / .7 : k ? nh * .235 : body * .072, numFs = k ? nh / .862 : body * .35, numBase = k ? numY + nh : y0 + body * .53;
+    const turn = k && (k.sx || k.sk) ? ` transform="translate(${x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-x},0)"` : '';
+    if (cup && document.fonts) document.fonts.load('900 40px "Bodoni Moda"', 'É').then(() => document.querySelectorAll('.art-print[data-cup]').forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k))).catch(() => {});
+    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${cup ? cupDefs(id) : ''}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
       <image href="${base}-back.webp" width="${w}" height="${h}"/>
-      <g mask="url(#pm${id})" fill="${col}" text-anchor="middle" font-family="Anton,Impact,sans-serif"${edge}>
-        <text class="pn" x="${x}" y="${(y0 + body * .205).toFixed(1)}" data-max="${(w * .42).toFixed(1)}" font-size="${(body * .072).toFixed(1)}" letter-spacing="${(body * .006).toFixed(1)}"></text>
-        <text class="pk" x="${x}" y="${(y0 + body * .53).toFixed(1)}" font-size="${(body * .35).toFixed(1)}"></text>
-      </g></svg>`;
+      <g mask="url(#pm${id})"><g fill="${cup ? '#1B2C46' : col}" text-anchor="middle" font-family="${cup ? "'Bodoni Moda','Playfair Display',Didot,serif" : 'Anton,Impact,sans-serif'}"${cup ? ` font-weight="900" stroke="#1B2C46" stroke-width="${(nameFs * .008).toFixed(2)}"` : edge}${turn}>
+        <text class="pn" x="${cup ? 0 : x}" y="${nameY.toFixed(1)}" data-x="${x}" data-max="${(w * (k ? (k.scene ? .3 : .46) : .42)).toFixed(1)}" font-size="${nameFs.toFixed(1)}"${cup ? '' : ` letter-spacing="${(nameFs * .083).toFixed(1)}"`}></text>
+        ${cup ? `<g class="pk" stroke="none" data-h="${nh.toFixed(1)}" data-x="${x}" data-y="${numY.toFixed(1)}"></g>` : `<text class="pk" x="${x}" y="${numBase.toFixed(1)}" font-size="${numFs.toFixed(1)}"></text>`}
+      </g></g></svg>`;
   }
   function setPrint(root, name, number) {
     const svg = root && root.querySelector('.art-print'); if (!svg) return false;
-    const n = svg.querySelector('.pn'), k = svg.querySelector('.pk');
-    n.textContent = (name || '').toUpperCase(); k.textContent = number == null ? '' : String(number);
+    const n = svg.querySelector('.pn'), k = svg.querySelector('.pk'), max = +n.dataset.max;
+    n.textContent = (name || '').toUpperCase(); number = number == null ? '' : String(number);
+    let len = 0;
+    if (svg.dataset.cup) {
+      svg.dataset.n = name || ''; svg.dataset.k = number;
+      k.innerHTML = cupNumber(number, +k.dataset.h, +k.dataset.x, +k.dataset.y, svg.dataset.cup);
+      try { len = n.getComputedTextLength(); } catch (e) { /* not rendered yet */ }
+      n.setAttribute('transform', `translate(${n.dataset.x},0) scale(${Math.min(.6, len ? max / len : .6).toFixed(3)},1)`);
+      return true;
+    }
+    k.textContent = number;
     n.removeAttribute('textLength'); n.removeAttribute('lengthAdjust');
-    const max = +n.dataset.max; let len = 0; try { len = n.getComputedTextLength(); } catch (e) { /* not rendered yet */ }
+    try { len = n.getComputedTextLength(); } catch (e) { /* not rendered yet */ }
     if (len > max || (!len && n.textContent.length > 9)) { n.setAttribute('textLength', max); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
     return true;
   }
@@ -287,5 +330,5 @@
     return gear(p.art);
   }
 
-  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, shade, lum, ink };
+  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, isWorn, shade, lum, ink };
 })();
