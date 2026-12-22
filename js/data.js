@@ -93,7 +93,7 @@ window.FW = {
   J('che-3', T('Chelsea'), 'CHE', 'pl', 'third', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#E58A90', c3: '#2A3FB0', n: '#1E2A6A' }, Object.assign(ph('che-3'), { gal: ['img/products/more/che-3-1.webp', 'img/products/more/che-3-2.webp', 'img/products/more/che-3-3.webp', 'img/products/more/che-3-4.webp', 'img/products/more/che-3-5.webp'], tags: ['new'], player: ['PALMER', 10] }));
   J('mun-h', T('Manchester United'), 'MUN', 'pl', 'home', 10000, { p: 'solid', c1: '#D8101A', c3: '#FFFFFF' }, Object.assign(ph('mun-h'), { gal: ['img/products/more/mun-h-1.webp', 'img/products/more/mun-h-2.webp'], tags: ['best', 'featured'], player: ['BRUNO', 8] }));
   J('mun-a', T('Manchester United'), 'MUN', 'pl', 'away', 10000, { p: 'solid', c1: '#1E4FD0', c3: '#FFFFFF' }, Object.assign(ph('mun-a'), { gal: ['img/products/more/mun-a-1.webp', 'img/products/more/mun-a-2.webp'], player: ['MBEUMO', 19] }));
-  J('mun-3', T('Manchester United'), 'MUN', 'pl', 'third', 10000, { p: 'solid', c1: '#F4EFE6', c3: '#7A1B2B', n: '#7A1B2B' }, Object.assign(ph('mun-3'), { tags: ['new'], player: ['MBEUMO', 19] }));
+  J('mun-3', T('Manchester United'), 'MUN', 'pl', 'third', 10000, { p: 'solid', c1: '#F4EFE6', c3: '#7A1B2B', n: '#7A1B2B' }, Object.assign(ph('mun-3'), { gal: ['img/products/more/mun-3-1.webp', 'img/products/more/mun-3-2.webp'], tags: ['new'], player: ['MBEUMO', 19] }));
   J('mci-h', T('Manchester City'), 'MCI', 'pl', 'home', 10000, { p: 'solid', c1: '#8EC5F0', c3: '#FFFFFF', n: '#1C2C5B' }, Object.assign(ph('mci-h'), { gal: ['img/products/more/mci-h-1.webp', 'img/products/more/mci-h-2.webp', 'img/products/more/mci-h-3.webp'], player: ['HAALAND', 9] }));
   J('mci-a', T('Manchester City'), 'MCI', 'pl', 'away', 10000, { p: 'solid', c1: '#131313', c3: '#F6E48F', n: '#F6E48F' }, Object.assign(ph('mci-a'), { player: ['HAALAND', 9] }));
   J('mci-3', T('Manchester City'), 'MCI', 'pl', 'third', 10000, { p: 'band', c1: '#F7F7F7', c2: '#8FCDF5', c3: '#1C2C5B', n: '#1C2C5B' }, Object.assign(ph('mci-3'), { gal: ['img/products/more/mci-3-1.webp', 'img/products/more/mci-3-2.webp', 'img/products/more/mci-3-3.webp'], tags: ['new'], player: ['HAALAND', 9] }));
@@ -108,7 +108,7 @@ window.FW = {
   J('new-a', T('Newcastle'), 'NEW', 'pl', 'away', 10000, { p: 'solid', c1: '#1C2C4E', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('new-a'), { gal: ['img/products/more/new-a-1.webp', 'img/products/more/new-a-2.webp'], tags: ['new'] }));
   J('bha-h', T('Brighton'), 'BHA', 'pl', 'home', 10000, { p: 'thin', c1: '#1546C0', c2: '#5D83E0', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('bha-h'), { tags: ['new'] }));
   J('bha-a', T('Brighton'), 'BHA', 'pl', 'away', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#6F9AE6', c3: '#1F56C8', n: '#1F56C8' }, Object.assign(ph('bha-a'), { tags: ['new'] }));
-  J('avl-h', T('Aston Villa'), 'AVL', 'pl', 'home', 10000, { p: 'solid', c1: '#6B1E3A', s: '#95BFE5', c3: '#95BFE5', n: '#F2C14E' }, ph('avl-h'));
+  J('avl-h', T('Aston Villa'), 'AVL', 'pl', 'home', 10000, { p: 'solid', c1: '#6B1E3A', s: '#95BFE5', c3: '#95BFE5', n: '#FFFFFF' }, Object.assign(ph('avl-h'), { gal: ['img/products/more/avl-h-1.webp', 'img/products/more/avl-h-2.webp'] }));
   J('whu-h', T('West Ham'), 'WHU', 'pl', 'home', 10000, { p: 'solid', c1: '#7A2340', s: '#6FB7E6', c3: '#6FB7E6' }, ph('whu-h'));
   J('lee-h', T('Leeds United'), 'LEE', 'pl', 'home', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#DCEAF7', c3: '#1D428A', n: '#1D428A' }, ph('lee-h'));
 
