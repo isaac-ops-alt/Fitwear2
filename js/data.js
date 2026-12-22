@@ -121,7 +121,7 @@ window.FW = {
   J('int-3', T('Inter Milan'), 'INT', 'seriea', 'third', 10000, { p: 'solid', c1: '#5B5E45', c3: '#4AA3E8', n: '#F2C14E' }, ph('int-3'));
   J('mil-h', T('AC Milan'), 'MIL', 'seriea', 'home', 10000, { p: 'stripes', c1: '#0A0A0A', c2: '#E3051B', w: 30, c3: '#FFFFFF' }, Object.assign(ph('mil-h'), { player: ['PULISIC', 11] }));
   J('mil-a', T('AC Milan'), 'MIL', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4EEDC', c3: '#B8913A', n: '#B8913A' }, ph('mil-a'));
-  J('juv-a', T('Juventus'), 'JUV', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4B6CD', c3: '#111111', n: '#111111' }, Object.assign(ph('juv-a'), { tags: ['new'] }));
+  J('juv-a', T('Juventus'), 'JUV', 'seriea', 'away', 10000, { p: 'solid', c1: '#F4B6CD', c3: '#111111', n: '#111111' }, Object.assign(ph('juv-a'), { gal: ['img/products/more/juv-a-1.webp', 'img/products/more/juv-a-2.webp', 'img/products/more/juv-a-3.webp', 'img/products/more/juv-a-4.webp'], tags: ['new'], player: ['YILDIZ', 10] }));
   J('rom-h', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'home', 10000, { p: 'solid', c1: '#9E1B2A', c3: '#F2A93B', n: '#F2A93B' }, Object.assign(ph('rom-h'), { player: ['DYBALA', 21] }));
   J('rom-a', T('AS Rome', 'AS Roma'), 'ROM', 'seriea', 'away', 10000, { p: 'chest', c1: '#F4F1EC', c2: '#8B1E2E', c3: '#E9A23B', n: '#8B1E2E' }, ph('rom-a'));
 
