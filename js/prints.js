@@ -82,7 +82,7 @@
     'atm-h': { s: 'laliga', c: '#FFFFFF', m: 'shield' },
     'int-3': { s: 'sera', c: '#FBDD2B', m: 'none', cs: .92, dy: -.018, nk: .9, ny: -.006 },
     'int-h': { s: 'sera', c: '#F2C14E', o: ['#0A0F24', 24], tone: 1, m: 'ring' },
-    'mil-h': { s: 'sera', c: '#FFFFFF', o: ['#C30B1E', 26], tone: 1, m: 'oval' },
+    'mil-h': { s: 'sera', c: '#FFFFFF', o: ['#17100F', 22], m: 'oval', cs: 1.2, dy: .042, on: .05, nk: 1.1, ny: .068 },
     'juv-a': { s: 'sera', c: '#16130F', tone: 1, m: 'ring' },
     'bay-a': { s: 'bay', c: '#16254F', in: '#EEF1F6', sh: ['#D9344A', 26, 20], m: 'ring' },
     'psg-3': { s: 'psg3', c: '#F5EC68', o: ['#24452B', 34], m: 'ring' },
@@ -187,15 +187,16 @@
       o += `<path d="${g[1]}${odd ? odd[1] : ''}" transform="translate(${at},0)"${odd ? ' fill-rule="nonzero"' : ''}/>`; mid = at + g[0] / 2; at += g[0] + n.gap;
     }
     const w = at - n.gap, k = cap / 1000, kx = Math.min(k * (n.sx || 1), maxW / Math.max(1, w));
-    return w <= 0 ? '' : `<g fill="${s.c}" fill-rule="evenodd" transform="translate(${(x - w * kx / 2).toFixed(1)},${(y - cap).toFixed(1)}) scale(${kx.toFixed(4)},${k.toFixed(4)})">${o}</g>`;
+    return w <= 0 ? '' : `<g fill="${s.c}"${s.on ? ` stroke="${s.o[0]}" stroke-width="${s.on * 1000}" paint-order="stroke" stroke-linejoin="round"` : ''} fill-rule="evenodd" transform="translate(${(x - w * kx / 2).toFixed(1)},${(y - cap).toFixed(1)}) scale(${kx.toFixed(4)},${k.toFixed(4)})">${o}</g>`;
   }
   const ctx = document.createElement('canvas').getContext('2d');
   const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   /** Name, centred on x, baseline at y, capitals `cap` high */
   function name(id, uid, text, cap, x, y, maxW, body, num) {
     text = (text || '').toUpperCase().trim(); if (!text) return '';
-    const s = SHIRTS[id], n = NAME[s.s]; if (n.a) return drawn(id, text, cap, x, y, maxW);
+    const s = SHIRTS[id], n = NAME[s.s];
     if (s.cs) cap *= s.cs; if (s.mx) maxW *= s.mx; if (s.dy) y += body * s.dy;
+    if (n.a) return drawn(id, text, cap, x, y, maxW);
     const fam = `"${n.f}",Anton,Impact,sans-serif`;
     ctx.font = `${n.w} 200px ${fam}`;
     const fs = cap / ((ctx.measureText('H').actualBoundingBoxAscent || 150) / 200), ls = fs * n.ls, len = ctx.measureText(text).width / 200 * fs + ls * (text.length - 1);

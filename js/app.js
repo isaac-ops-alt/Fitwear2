@@ -529,7 +529,7 @@
     else sheetArt(false);
     updateSheetPrice();
   });
-  const cleanName = v => v.toUpperCase().replace(/[^A-ZÀ-ÖØ-Ý0-9 .'\-]/g, '').slice(0, 12);
+  const cleanName = v => v.toUpperCase().replace(/[^A-ZÀ-ÖØ-ÝĆČĐĞİŁŃŌŒŘŚŞŠŽŻŹ0-9 .'\-]/g, '').slice(0, 12);
   const cleanNum = v => v.replace(/\D/g, '').slice(0, 2);
   $('#pName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); sheet.name = e.target.value.trim(); if (sheet.view !== 'back') { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
   $('#pNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); sheet.num = e.target.value; if (sheet.view !== 'back') { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
