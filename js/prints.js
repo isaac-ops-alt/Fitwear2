@@ -38,6 +38,8 @@
     'mun-h': { s: 'pl', c: '#FFFFFF', o: ['#3A0509', 14], tone: 1, m: 'crown' },
     'mci-h': { s: 'pl', c: '#FFFFFF', o: ['#1C2C5B', 20], tone: 1, m: 'crown', arch: 1 },
     'mci-a': { s: 'pl', c: '#F6E48F', tone: 1, m: 'crown', arch: 1 },
+    'mci-3': { s: 'pl', c: '#1C2C5B', tone: 1, m: 'crown', arch: 1 },
+    'psg-h': { s: 'l1', c: '#FFFFFF', tone: 1, m: 'one' },
     'liv-h': { s: 'liv', c: '#FFFFFF', g: ['#FFFFFF', '#E3E1E3'], m: 'ring' },
     'liv-3': { s: 'liv', c: '#D3D7DC', g: ['#F3F5F7', '#A3A9B1'], m: 'ring' },
     'rma-h': { s: 'rma', c: '#143C33', o: ['#6E8D86', 14], m: 'ring' },
@@ -53,7 +55,18 @@
     'psg-3': { s: 'psg3', c: '#F5EC68', o: ['#24452B', 34], m: 'ring' },
     'om-h': { s: 'l1', c: '#1A2FC4', tone: 1, m: 'one' },
     'om-a': { s: 'l1', c: '#FFFFFF', tone: 1, m: 'one' },
-    'rcl-h': { s: 'l1', c: '#CE1B2C', tone: 1, m: 'one' }
+    'rcl-h': { s: 'l1', c: '#CE1B2C', tone: 1, m: 'one' },
+    'liv-w': { s: 'liv', c: '#B5172F', m: 'ring' },
+    'bar-k': { s: 'bar', c: '#D9A85B', m: 'shield' },
+    'int-a': { s: 'sera', c: '#1C2A5E', tone: 1, m: 'ring' },
+    'mil-3': { s: 'sera', c: '#FF5A45', tone: 1, m: 'oval' },
+    'nap-a': { s: 'sera', c: '#1B84C4', tone: 1, m: 'ring' },
+    'com-h': { s: 'sera', c: '#FFFFFF', tone: 1, m: 'shield' },
+    'com-a': { s: 'sera', c: '#131B3A', tone: 1, m: 'shield' },
+    'bay-h': { s: 'bay', c: '#FFFFFF', in: '#B70E1C', m: 'ring' },
+    'bay-u': { s: 'bay', c: '#FF5A4F', in: '#33243F', m: 'ring' },
+    'los-h': { s: 'l1', c: '#FFFFFF', tone: 1, m: 'one' },
+    'los-a': { s: 'l1', c: '#A3202F', tone: 1, m: 'one' }
   };
   const GAP = { pl: 48, laliga: 46, sera: 52, l1: 58, rma: 66, liv: 44, bar: 26, bar3: 54, ars: 66, psg3: 150, bay: 52 };
   // where the foot mark sits: x per digit (default: middle), y from the top
