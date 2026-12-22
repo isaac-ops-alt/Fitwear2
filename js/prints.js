@@ -31,7 +31,7 @@
     bay: { a: 'bay', gap: 120 },
     psg3: { a: 'sera', gap: 130, sx: .8 }
   };
-  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name, nk number size
+  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name, nk number size, ny number shift, mx name width limit
   const SHIRTS = {
     'ars-h': { s: 'ars', c: '#FFFFFF', o: ['#8C0D26', 78], m: 'cannon' },
     'ars-a': { s: 'ars', c: '#F2C14E', o: ['#13244F', 60], m: 'cannon' },
@@ -41,6 +41,7 @@
     'mun-a': { s: 'pl', c: '#FAFAFA', o: ['#0B0D14', 20], tone: 1, m: 'crown', arch: 1, r: .195, cs: .86, dy: -.016, on: .075 },
     'mun-3': { s: 'munc', c: '#6B2B38', m: 'ring', dy: -.012, nk: 1.07 },
     'avl-h': { s: 'pl', c: '#FFFFFF', o: ['#171018', 18], tone: 1, m: 'crown', arch: 1, r: .28, cs: .82, dy: -.022, on: .07, nk: .87 },
+    'whu-h': { s: 'pl', c: '#FFFFFF', m: 'none', arch: 1, r: .21, dy: .016, nk: .87, ny: .045, mx: .74 },
     'mci-h': { s: 'pl', c: '#FFFFFF', o: ['#1C2C5B', 20], tone: 1, m: 'crown', arch: 1 },
     'mci-a': { s: 'pl', c: '#F6E48F', tone: 1, m: 'crown', arch: 1 },
     'mci-3': { s: 'pl', c: '#1C2C5B', tone: 1, m: 'crown', arch: 1 },
@@ -104,6 +105,7 @@
     liv: { 1: .55, 2: .8, 4: .62, 7: .4 }, bar: { 1: .6, 4: .64, 7: .4 }, bar3: { 1: .68, 4: .72, 7: .32 }, munc: { 1: .74, 4: .7, 7: .4 }, ars: { 1: .67, 4: .82, 7: .38 }, psg3: { 4: .9, 7: .4 }, bay: { 1: .64, 4: .82, 7: .82, 9: .82 }
   };
   const MARK = {
+    none: '',
     ring: '<circle r="30" fill="none" stroke-width="7"/><path d="M-13,11V-11L0,4L13,-11V11" fill="none" stroke-width="6"/>',
     oval: '<ellipse rx="25" ry="33" fill="none" stroke-width="7"/><path d="M0,-31V31" stroke-width="7"/>',
     shield: '<path d="M-26,-29Q0,-20 26,-29V6Q24,28 0,36Q-24,28 -26,6ZM-26,-4H26M0,-4V34" fill="none" stroke-width="6"/>',
@@ -140,7 +142,7 @@
 
   /** Number, centred on x, top at y, h high; maxW keeps wide pairs on the shirt */
   function number(id, uid, num, h, x, y, maxW) {
-    const s = SHIRTS[id]; if (s.nk) { y -= h * (s.nk - 1) / 2; h *= s.nk; } const set = DIGITS[s.s], line = s.s === 'bay', gap = GAP[s.s]; let at = 0; const back = [], front = [];
+    const s = SHIRTS[id]; if (s.nk) { y -= h * (s.nk - 1) / 2; h *= s.nk; } if (s.ny) y += h / .305 * s.ny; const set = DIGITS[s.s], line = s.s === 'bay', gap = GAP[s.s]; let at = 0; const back = [], front = [];
     const ink = lum(s.c) > .45 ? (s.o && lum(s.o[0]) < .5 ? s.o[0] : '#1B1B22') : '#FFFFFF';
     for (const c of String(num)) {
       const d = set[c]; if (!d) continue;
@@ -189,7 +191,7 @@
   function name(id, uid, text, cap, x, y, maxW, body, num) {
     text = (text || '').toUpperCase().trim(); if (!text) return '';
     const s = SHIRTS[id], n = NAME[s.s]; if (n.a) return drawn(id, text, cap, x, y, maxW);
-    if (s.cs) cap *= s.cs; if (s.dy) y += body * s.dy;
+    if (s.cs) cap *= s.cs; if (s.mx) maxW *= s.mx; if (s.dy) y += body * s.dy;
     const fam = `"${n.f}",Anton,Impact,sans-serif`;
     ctx.font = `${n.w} 200px ${fam}`;
     const fs = cap / ((ctx.measureText('H').actualBoundingBoxAscent || 150) / 200), ls = fs * n.ls, len = ctx.measureText(text).width / 200 * fs + ls * (text.length - 1);

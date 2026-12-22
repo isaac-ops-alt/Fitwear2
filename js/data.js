@@ -109,7 +109,7 @@ window.FW = {
   J('bha-h', T('Brighton'), 'BHA', 'pl', 'home', 10000, { p: 'thin', c1: '#1546C0', c2: '#5D83E0', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('bha-h'), { tags: ['new'] }));
   J('bha-a', T('Brighton'), 'BHA', 'pl', 'away', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#6F9AE6', c3: '#1F56C8', n: '#1F56C8' }, Object.assign(ph('bha-a'), { tags: ['new'] }));
   J('avl-h', T('Aston Villa'), 'AVL', 'pl', 'home', 10000, { p: 'solid', c1: '#6B1E3A', s: '#95BFE5', c3: '#95BFE5', n: '#FFFFFF' }, Object.assign(ph('avl-h'), { gal: ['img/products/more/avl-h-1.webp', 'img/products/more/avl-h-2.webp'] }));
-  J('whu-h', T('West Ham'), 'WHU', 'pl', 'home', 10000, { p: 'solid', c1: '#7A2340', s: '#6FB7E6', c3: '#6FB7E6' }, ph('whu-h'));
+  J('whu-h', T('West Ham'), 'WHU', 'pl', 'home', 10000, { p: 'solid', c1: '#7A2340', s: '#6FB7E6', c3: '#6FB7E6' }, Object.assign(ph('whu-h'), { gal: ['img/products/more/whu-h-1.webp'] }));
   J('lee-h', T('Leeds United'), 'LEE', 'pl', 'home', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#DCEAF7', c3: '#1D428A', n: '#1D428A' }, ph('lee-h'));
 
   // ——— LaLiga
