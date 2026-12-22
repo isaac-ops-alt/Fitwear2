@@ -251,7 +251,7 @@
 
   /** Real-photo back with a live name/number print. null when we have no photo back for this product.
       The fold map (…-shade.webp) masks the print so it dips into the fabric's creases. */
-  const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-3', 'psg-3', 'liv-h', 'cmr-wc-h', 'cmr-wc-a'];
+  const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-h', 'cmr-wc-h', 'cmr-wc-a'];
   // PSG 26/27 cup lettering: tall chamfered digits, navy-to-red pinstripe fade, blue edge on the right, club mark at the foot.
   // Each digit: [width, outline, mark x, mark y] on a 1030-unit-high grid.
   const CUP = {
