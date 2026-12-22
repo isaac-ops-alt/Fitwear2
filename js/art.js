@@ -280,7 +280,7 @@
   const cupDefs = id => `<linearGradient id="cg${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1030"><stop offset=".08" stop-color="#17263F"/><stop offset=".5" stop-color="#6B1B35"/><stop offset=".92" stop-color="#B4132B"/></linearGradient>
       <pattern id="cs${id}" width="17" height="1030" patternUnits="userSpaceOnUse"><rect width="6" height="1030" fill="#17263F" opacity=".5"/></pattern>`;
 
-  const isWorn = p => !!((window.FWBacks || {})[p.id] || [])[4];
+  const isWorn = p => !!(((window.FWBacks || {})[p.id] || [])[4] || {}).worn;
   function printed(p, o = {}) {
     const m = (window.FWBacks || {})[p.id];
     if (!m) return null;
@@ -288,16 +288,16 @@
     const col = p.art.n || ink(p.art.c1), y0 = h * off;
     const edge = patterned.includes(p.id) ? ` stroke="${lum(col) > .4 ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.75)'}" stroke-width="${(h * .005).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : '';
     const base = `img/products/${p.id}`;
-    // where the name and number sit: measured per photo for models/mannequins (k), standard for hung shirts
+    // where the name and number sit: measured per photo for models/mannequins (k), standard for hung shirts (k can also put the name under the number, as Bayern does)
     const nh = k ? h * k.nh : body * .305, nameY = k ? h * k.nb : y0 + body * .205, numY = k ? h * k.nt : y0 + body * .225;
     const nameFs = cup ? nh * .221 / .7 : k ? nh * .235 : body * .072, numFs = k ? nh / .862 : body * .35, numBase = k ? numY + nh : y0 + body * .53;
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-x},0)"` : '';
     if (cup && document.fonts) document.fonts.load('900 40px "Bodoni Moda"', 'É').then(() => document.querySelectorAll('.art-print[data-cup]').forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k))).catch(() => {});
-    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
       <defs>${cup ? cupDefs(id) : ''}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
       <image href="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g fill="${cup ? '#1B2C46' : col}" text-anchor="middle" font-family="${cup ? "'Bodoni Moda','Playfair Display',Didot,serif" : 'Anton,Impact,sans-serif'}"${cup ? ` font-weight="900" stroke="#1B2C46" stroke-width="${(nameFs * .008).toFixed(2)}"` : edge}${turn}>
-        <text class="pn" x="${cup ? 0 : x}" y="${nameY.toFixed(1)}" data-x="${x}" data-max="${(w * (k ? (k.scene ? .3 : .46) : .42)).toFixed(1)}" font-size="${nameFs.toFixed(1)}"${cup ? '' : ` letter-spacing="${(nameFs * .083).toFixed(1)}"`}></text>
+        <text class="pn" x="${cup ? 0 : x}" y="${nameY.toFixed(1)}" data-x="${x}" data-max="${(w * (k && k.worn ? (k.scene ? .3 : .46) : .42)).toFixed(1)}" font-size="${nameFs.toFixed(1)}"${cup ? '' : ` letter-spacing="${(nameFs * .083).toFixed(1)}"`}></text>
         ${cup ? `<g class="pk" stroke="none" data-h="${nh.toFixed(1)}" data-x="${x}" data-y="${numY.toFixed(1)}"></g>` : `<text class="pk" x="${x}" y="${numBase.toFixed(1)}" font-size="${numFs.toFixed(1)}"></text>`}
       </g></g></svg>`;
   }

@@ -657,7 +657,7 @@
   }
 
   /* ---------- studio ---------- */
-  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'psg-a', 'liv-h', 'cmr-wc-h', 'cmr-wc-a', 'rma-3', 'rma-a', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h'].filter(id => byId(id) && hasPrint(byId(id)));
+  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'psg-a', 'liv-h', 'cmr-wc-h', 'cmr-wc-a', 'rma-3', 'rma-a', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'mci-a', 'bar-3', 'om-a', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h'].filter(id => byId(id) && hasPrint(byId(id)));
   const st = { id: ST_PICKS[0], name: '', num: '', size: null, turned: true };
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {
