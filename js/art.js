@@ -284,13 +284,14 @@
   function printed(p, o = {}) {
     const m = (window.FWBacks || {})[p.id];
     if (!m) return null;
-    const [w, h, cx, off, k] = m, id = ++uid, x = +(w * cx).toFixed(1), body = h * (1 - off), cup = p.print === 'psg-cup';
+    const [w, h, cx, off, k] = m, id = ++uid, x = +(w * cx).toFixed(1), body = h * (1 - off), cup = p.print === 'psg-cup', pro = !cup && window.FWPrint && window.FWPrint.style(p.id);
     const col = p.art.n || ink(p.art.c1), y0 = h * off;
     const edge = patterned.includes(p.id) ? ` stroke="${lum(col) > .4 ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.75)'}" stroke-width="${(h * .005).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : '';
     const base = `img/products/${p.id}`;
     // where the name and number sit: measured per photo for models/mannequins (k), standard for hung shirts (k can also put the name under the number, as Bayern does)
     const nh = k ? h * k.nh : body * .305, nameY = k ? h * k.nb : y0 + body * .205, numY = k ? h * k.nt : y0 + body * .225;
     const nameFs = cup ? nh * .221 / .7 : k ? nh * .235 : body * .072, numFs = k ? nh / .862 : body * .35, numBase = k ? numY + nh : y0 + body * .53;
+    if (pro) return proPrint(p, m, id, { x, y0, body, nh, nameY: k ? nameY : y0 + body * .192, numY: k ? numY : y0 + body * .232, cap: k ? nh * .2 : body * .062 });
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-x},0)"` : '';
     if (cup && document.fonts) document.fonts.load('900 40px "Bodoni Moda"', 'É').then(() => document.querySelectorAll('.art-print[data-cup]').forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k))).catch(() => {});
     return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
@@ -301,8 +302,26 @@
         ${cup ? `<g class="pk" stroke="none" data-h="${nh.toFixed(1)}" data-x="${x}" data-y="${numY.toFixed(1)}"></g>` : `<text class="pk" x="${x}" y="${numBase.toFixed(1)}" font-size="${numFs.toFixed(1)}"></text>`}
       </g></g></svg>`;
   }
+  /** Back with the season's own lettering (js/prints.js); redrawn on each change and once its font has arrived */
+  function proPrint(p, m, id, t) {
+    const [w, h, , , k] = m, base = `img/products/${p.id}`;
+    const turn = k && (k.sx || k.sk) ? ` transform="translate(${t.x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-t.x},0)"` : '';
+    const max = w * (k && k.worn ? .46 : .5);
+    window.FWPrint.loadFont(p.id, () => document.querySelectorAll(`.art-print[data-pro="${p.id}"]`).forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k)));
+    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? 'xMidYMax meet' : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${window.FWPrint.defs(p.id, id)}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
+      <image href="${base}-back.webp" width="${w}" height="${h}"/>
+      <g mask="url(#pm${id})"><g${turn}><g class="pn"></g><g class="pk"></g></g></g></svg>`;
+  }
   function setPrint(root, name, number) {
     const svg = root && root.querySelector('.art-print'); if (!svg) return false;
+    if (svg.dataset.pro) {
+      const id = svg.dataset.pro, u = svg.dataset.uid, [x, nameY, cap, numY, nh, max, body] = svg.dataset.t.split(' ').map(Number);
+      svg.dataset.n = name || ''; svg.dataset.k = number = number == null ? '' : String(number);
+      svg.querySelector('.pn').innerHTML = window.FWPrint.name(id, u, name, cap, x, nameY, max, body);
+      svg.querySelector('.pk').innerHTML = window.FWPrint.number(id, u, number, nh, x, numY, max * 1.12);
+      return true;
+    }
     const n = svg.querySelector('.pn'), k = svg.querySelector('.pk'), max = +n.dataset.max;
     n.textContent = (name || '').toUpperCase(); number = number == null ? '' : String(number);
     let len = 0;

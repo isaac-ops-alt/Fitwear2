@@ -481,6 +481,7 @@ html { overflow-x: hidden; }
 .gallery { display: flex; gap: 14px; width: max-content; padding-left: 20px; will-change: transform; cursor: grab; touch-action: pan-y; }
 .gallery.dragging { cursor: grabbing; }
 .shot { position: relative; flex: none; width: clamp(170px, 20vw, 260px); aspect-ratio: 176 / 216; border-radius: var(--r); overflow: hidden; background: var(--bg3); }
+.shot.wide { width: calc(clamp(170px, 20vw, 260px) * 1.2273); aspect-ratio: 1; }
 .shot:nth-child(odd) { margin-top: 34px; }
 .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), filter .4s; filter: saturate(.92); pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .shot:hover img { transform: scale(1.06); filter: saturate(1.1); }
@@ -662,8 +663,8 @@ html { overflow-x: hidden; }
 /* ---------- reveal ---------- */
 [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--rd, 0s); }
 [data-reveal].in { opacity: 1; transform: none; }
-.h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
-.h2 .w > span { display: inline-block; transform: translateY(105%); transition: transform 1s var(--ease); transition-delay: calc(var(--wi) * 50ms + .1s); }
+.h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .22em 0 .06em; margin: -.22em 0 -.06em; }
+.h2 .w > span { display: inline-block; transform: translateY(140%); transition: transform 1s var(--ease); transition-delay: calc(var(--wi) * 50ms + .1s); }
 .in .h2 .w > span, .h2.in .w > span { transform: none; }
 
 .magnetic { will-change: transform; }

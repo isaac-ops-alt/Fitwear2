@@ -739,7 +739,7 @@
   }
   function renderGallery() {
     const g = $('#gallery');
-    g.innerHTML = Array.from({ length: 12 }, (_, i) => `<a class="shot" href="${store.instagram}" target="_blank" rel="noopener" draggable="false" aria-label="Instagram ${store.instagramHandle}"><img src="img/community/cmty-${String(i + 1).padStart(2, '0')}.jpg" alt="" loading="lazy" decoding="async"></a>`).join('');
+    g.innerHTML = Array.from({ length: 19 }, (_, i) => `<a class="shot${i ? '' : ' wide'}" href="${store.instagram}" target="_blank" rel="noopener" draggable="false" aria-label="Instagram ${store.instagramHandle}"><img src="img/community/team-${String(i + 1).padStart(2, '0')}.webp" width="${i ? 720 : 900}" height="${i ? 884 : 900}" alt="" loading="lazy" decoding="async"></a>`).join('');
   }
 
   /* ---------- marquees (scroll-reactive, draggable) ---------- */
