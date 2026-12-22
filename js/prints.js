@@ -87,6 +87,7 @@
     'om-a': { s: 'l1', c: '#FFFFFF', tone: 1, m: 'one' },
     'rcl-h': { s: 'l1', c: '#CE1B2C', tone: 1, m: 'one' },
     'liv-w': { s: 'liv', c: '#B5172F', m: 'ring' },
+    'bar-a': { s: 'bar', c: '#1B2455', m: 'shield' },
     'bar-k': { s: 'bar', c: '#D9A85B', m: 'shield' },
     'int-a': { s: 'sera', c: '#1C2A5E', tone: 1, m: 'ring' },
     'mil-3': { s: 'sera', c: '#FF5A45', tone: 1, m: 'oval' },
