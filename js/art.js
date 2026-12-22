@@ -318,7 +318,7 @@
     if (svg.dataset.pro) {
       const id = svg.dataset.pro, u = svg.dataset.uid, [x, nameY, cap, numY, nh, max, body] = svg.dataset.t.split(' ').map(Number);
       svg.dataset.n = name || ''; svg.dataset.k = number = number == null ? '' : String(number);
-      svg.querySelector('.pn').innerHTML = window.FWPrint.name(id, u, name, cap, x, nameY, max, body);
+      svg.querySelector('.pn').innerHTML = window.FWPrint.name(id, u, name, cap, x, nameY, max, body, number);
       svg.querySelector('.pk').innerHTML = window.FWPrint.number(id, u, number, nh, x, numY, max * 1.12);
       return true;
     }

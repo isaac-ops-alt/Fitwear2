@@ -29,14 +29,14 @@
     bay: { a: 'bay', gap: 120 },
     psg3: { a: 'sera', gap: 130, sx: .8 }
   };
-  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark
+  // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name
   const SHIRTS = {
     'ars-h': { s: 'ars', c: '#FFFFFF', o: ['#8C0D26', 78], m: 'cannon' },
     'ars-a': { s: 'ars', c: '#F2C14E', o: ['#13244F', 60], m: 'cannon' },
     'ars-3': { s: 'ars', c: '#6B1E2B', m: 'cannon' },
     'che-h': { s: 'pl', c: '#F2C14E', o: ['#0B1E6E', 16], tone: 1, m: 'crown' },
     'mun-h': { s: 'pl', c: '#FFFFFF', o: ['#3A0509', 14], tone: 1, m: 'crown' },
-    'mun-a': { s: 'pl', c: '#FFFFFF', tone: 1, m: 'crown' },
+    'mun-a': { s: 'pl', c: '#FAFAFA', o: ['#0B0D14', 20], tone: 1, m: 'crown', arch: 1, r: .195, cs: .86, dy: -.016, on: .075 },
     'mci-h': { s: 'pl', c: '#FFFFFF', o: ['#1C2C5B', 20], tone: 1, m: 'crown', arch: 1 },
     'mci-a': { s: 'pl', c: '#F6E48F', tone: 1, m: 'crown', arch: 1 },
     'mci-3': { s: 'pl', c: '#1C2C5B', tone: 1, m: 'crown', arch: 1 },
@@ -182,17 +182,21 @@
   const ctx = document.createElement('canvas').getContext('2d');
   const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   /** Name, centred on x, baseline at y, capitals `cap` high */
-  function name(id, uid, text, cap, x, y, maxW, body) {
+  function name(id, uid, text, cap, x, y, maxW, body, num) {
     text = (text || '').toUpperCase().trim(); if (!text) return '';
     const s = SHIRTS[id], n = NAME[s.s]; if (n.a) return drawn(id, text, cap, x, y, maxW);
+    if (s.cs) cap *= s.cs; if (s.dy) y += body * s.dy;
     const fam = `"${n.f}",Anton,Impact,sans-serif`;
     ctx.font = `${n.w} 200px ${fam}`;
     const fs = cap / ((ctx.measureText('H').actualBoundingBoxAscent || 150) / 200), ls = fs * n.ls, len = ctx.measureText(text).width / 200 * fs + ls * (text.length - 1);
     const kx = Math.min(n.sx, maxW / len), arch = (n.arch || s.arch) && text.length > 2, paint = s.s === 'ars' && s.o;
-    const at = `fill="${s.c}" font-family="${esc(fam)}" font-weight="${n.w}" font-size="${fs.toFixed(1)}" letter-spacing="${ls.toFixed(2)}" text-anchor="middle"${n.stroke ? ` stroke="${s.c}" stroke-width="${(fs * n.stroke).toFixed(2)}"` : paint ? ` stroke="${s.o[0]}" stroke-width="${(fs * .1).toFixed(2)}" paint-order="stroke"` : s.o && s.s === 'laliga' ? ` stroke="${s.o[0]}" stroke-width="${(fs * .13).toFixed(2)}" paint-order="stroke" stroke-linejoin="round"` : ''}`;
+    const at = `fill="${s.c}" font-family="${esc(fam)}" font-weight="${n.w}" font-size="${fs.toFixed(1)}" letter-spacing="${ls.toFixed(2)}" text-anchor="middle"${n.stroke ? ` stroke="${s.c}" stroke-width="${(fs * n.stroke).toFixed(2)}"` : paint ? ` stroke="${s.o[0]}" stroke-width="${(fs * .1).toFixed(2)}" paint-order="stroke"` : s.on ? ` stroke="${s.o[0]}" stroke-width="${(fs * s.on).toFixed(2)}" paint-order="stroke" stroke-linejoin="round"` : s.o && s.s === 'laliga' ? ` stroke="${s.o[0]}" stroke-width="${(fs * .13).toFixed(2)}" paint-order="stroke" stroke-linejoin="round"` : ''}`;
     if (!arch) return `<g transform="translate(${x},${y.toFixed(1)}) scale(${kx.toFixed(3)},1)"><text x="${(ls / 2).toFixed(1)}" ${at}>${esc(text)}</text></g>`;
     // curved: letters follow a circle, so squeeze the text itself (textLength) rather than the arc
-    const R = body * (s.s === 'pl' ? .62 : .42), L = len * kx, a = Math.min(1.35, L / R / 2 + .12), px = R * Math.sin(a), py = R * (1 - Math.cos(a)), lift = Math.min(cap * .75, R * (1 - Math.cos(L / R / 2)) * .5);
+    let R = body * (s.r || (s.s === 'pl' ? .62 : .42)); const L = len * kx;
+    // a tight curve opens up when the name would run round the circle or down onto a two-digit number
+    if (s.r) while (L / R > 2.1 || (String(num || '').length > 1 && R * (1 - Math.cos(L / R / 2)) > body * .045)) R *= 1.06;
+    const a = Math.min(1.35, L / R / 2 + .12), px = R * Math.sin(a), py = R * (1 - Math.cos(a)), lift = s.r ? 0 : Math.min(cap * .75, R * (1 - Math.cos(L / R / 2)) * .5);
     return `<path id="pa${uid}" d="M${(x - px).toFixed(1)},${(y - lift + py).toFixed(1)}A${R.toFixed(1)},${R.toFixed(1)} 0 0 1 ${(x + px).toFixed(1)},${(y - lift + py).toFixed(1)}" fill="none"/><text ${at.replace(/font-size="[^"]+"/, `font-size="${(fs * Math.min(1, .5 + kx / n.sx / 2)).toFixed(1)}"`)} textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs"><textPath href="#pa${uid}" startOffset="50%" textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(text)}</textPath></text>`;
   }
   window.FWPrint = { style, defs, number, name, loadFont };
