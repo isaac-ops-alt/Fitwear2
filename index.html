@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 
@@ -148,6 +148,20 @@
     <button data-league="l1">Ligue 1</button><i>●</i>
     <button data-league="nat" data-i18n="tickNat">Sélections</button><i>●</i>
     <button data-league="world" data-i18n="tickRetro">Reste du monde</button><i>●</i>
+  </div>
+</section>
+
+<!-- ============ SPOTLIGHT ============ -->
+<section class="section spot">
+  <div class="container spot-grid">
+    <a href="#boutique" class="spot-card" data-find="Real Madrid" data-reveal style="--sp:#0F5A57">
+      <img src="img/products/more/rma-3-1.webp" alt="Maillot third du Real Madrid 26/27" loading="lazy" decoding="async">
+      <span class="spot-txt"><i data-i18n="spotK">Nouveautés 26/27</i><b data-i18n="spotRm">Trois maillots.<br>Une seule couronne.</b><em data-i18n="spotRmB">Voir le Real Madrid</em></span>
+    </a>
+    <a href="#boutique" class="spot-card" data-find="Arsenal" data-reveal style="--sp:#1B2C66">
+      <img src="img/products/more/ars-a-1.webp" alt="Maillot extérieur d'Arsenal 26/27" loading="lazy" decoding="async">
+      <span class="spot-txt"><i data-i18n="spotK">Nouveautés 26/27</i><b data-i18n="spotAr">Le bleu marine<br>qui change tout.</b><em data-i18n="spotArB">Voir Arsenal</em></span>
+    </a>
   </div>
 </section>
 
@@ -429,6 +443,7 @@
     <button class="icon-btn sheet-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="p-view">
       <div class="p-art" id="pArt"></div>
+      <div class="p-thumbs" id="pThumbs" hidden></div>
       <span class="p-prev" id="pPrev" data-i18n="backPrev" hidden>Aperçu du flocage</span>
       <div class="p-views" id="pViews">
         <button data-view="front" aria-pressed="true" data-i18n="vFront">Devant</button>
@@ -500,7 +515,7 @@
     </div>
     <div class="cart-body" id="cartBody"></div>
     <div class="cart-foot" id="cartFoot">
-      <details class="checkout" id="checkout" open>
+      <details class="checkout" id="checkout">
         <summary data-i18n="coTitle">Infos de livraison</summary>
         <div class="co-grid">
           <label class="field"><span class="label" data-i18n="coName">Nom complet</span><input id="coName" autocomplete="name"></label>
@@ -550,11 +565,11 @@
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2 2.2 2.2 0 00.2-1.2c-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
-<script src="js/data.js?v=17"></script>
-<script src="js/backs.js?v=17"></script>
-<script src="js/art.js?v=17"></script>
-<script src="js/i18n.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
-<script src="js/globe.js?v=17"></script>
+<script src="js/data.js?v=20"></script>
+<script src="js/backs.js?v=20"></script>
+<script src="js/art.js?v=20"></script>
+<script src="js/i18n.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
+<script src="js/globe.js?v=20"></script>
 </body>
 </html>

@@ -71,7 +71,7 @@
     p.type === 'jersey' ? 'maillot jersey shirt kit' : '',
     p.type === 'boots' ? 'crampons chaussures boots cleats shoes' : '',
     p.cat === 'shin' ? 'protege tibia protège-tibias shin guards' : '',
-    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac bag' : '',
+    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
     p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
     p.abbr || '', ALIASES[p.abbr] || '', p.league ? leagueLabel(p.league) : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '',
@@ -126,7 +126,7 @@
     $('#tileNat').innerHTML = ph('cmr-26');
     $('#tileRetro').innerHTML = ph('liv-h');
     $('#tileBoots').innerHTML = ph('sf11-kobe');
-    $('#tileGear').innerHTML = Art.gear(P('shin').art);
+    $('#tileGear').innerHTML = ['bag-adidas-box', 'sock-perf'].map(ph).join('');
     $$('.hj').forEach(h => h.style.setProperty('--d', h.dataset.depth));
     $$('.hero-tag').forEach(h => h.style.setProperty('--d', h.dataset.depth));
   }
@@ -143,7 +143,7 @@
     const pl = p.player || ['FIT WEAR', 10];
     const name = pName(p);
     const back = live ? '' : p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
-    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
+    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}${p.type === 'gear' && p.img ? ' studio-bg' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
       <div class="card-media" data-open role="button" tabindex="0" aria-label="${esc(name)}">
         <div class="card-tags">${tags}</div>
         <button class="fav ${fav ? 'on' : ''}" data-fav aria-pressed="${fav}" aria-label="${t('favs')}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -288,6 +288,8 @@
       goShop(() => setType(type, { league }));
       return;
     }
+    const fq = e.target.closest('[data-find]');
+    if (fq) { e.preventDefault(); $('#q').value = filt.q = fq.dataset.find; $('#qClear').hidden = false; goShop(() => setType('jersey')); return; }
     const lg = e.target.closest('[data-league]');
     if (lg) { goShop(() => setType('jersey', { league: lg.dataset.league })); }
   });
@@ -312,7 +314,7 @@
     const p = byId(card.dataset.id);
     if (e.target.closest('[data-fav]')) { e.stopPropagation(); toggleFav(p.id); return; }
     if (e.target.closest('[data-quick]')) {
-      if (sizesOf(p).length === 1) { addToCart(p, { size: sizesOf(p)[0], ver: 'fan', qty: 1 }, card.querySelector('.face.front')); }
+      if (sizesOf(p).length === 1 && !p.variants) { addToCart(p, { size: sizesOf(p)[0], ver: 'fan', qty: 1 }, card.querySelector('.face.front')); }
       else openSheet(p, { needSize: true });
       return;
     }
@@ -391,7 +393,7 @@
   /* ---------- product sheet ---------- */
   const sheet = { p: null, view: 'front', ver: 'fan', size: null, floc: false, name: '', num: '', qty: 1, variant: 0 };
   function openSheet(p, o = {}) {
-    Object.assign(sheet, { p, view: 'front', ver: 'fan', variant: 0, size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
+    Object.assign(sheet, { p, gal: null, view: 'front', ver: 'fan', variant: 0, size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
     $('#pFlocOn').checked = false; $('#pName').value = ''; $('#pNum').value = '';
     $('#pHint').textContent = o.needSize ? t('pickSize') : '';
     renderSheet();
@@ -400,9 +402,13 @@
     if (!layers.includes($('#pSheet'))) openLayer($('#pSheet'));
   }
   function sheetArt(swap) {
-    const p = sheet.p, box = $('#pArt');
+    const p = sheet.p, box = $('#pArt'), pv = $('#pSheet .p-view');
     let drawnBack = false;
-    if (hasPrint(p) && sheet.view === 'back') {
+    pv.classList.toggle('full', sheet.gal != null || /\/more\//.test((p.variantImg || [])[sheet.variant] || ''));
+    pv.classList.toggle('studio-bg', p.type === 'gear' && !!p.img);
+    $$('#pThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.gal === (sheet.gal == null ? '' : String(sheet.gal))));
+    if (sheet.gal != null) box.innerHTML = `<img class="art-full" src="${esc(p.gal[sheet.gal])}" alt="${esc(pName(p))}">`;
+    else if (hasPrint(p) && sheet.view === 'back') {
       const pl = p.player || ['FIT WEAR', 10];
       const cur = box.querySelector('.art-print');
       if (!cur || cur.dataset.print !== p.id) box.innerHTML = Art.printed(p); else swap = false;
@@ -414,8 +420,8 @@
       const nb = sheet.floc ? (sheet.num || '') : '';
       box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
       drawnBack = true;
-    } else box.innerHTML = Art.product(p, { view: sheet.view });
-    $('#pSheet .p-view').classList.toggle('wardrobe', !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
+    } else box.innerHTML = Art.product(p, { view: sheet.view, variant: sheet.variant });
+    $('#pSheet .p-view').classList.toggle('wardrobe', sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
     $('#pSheet .p-view').classList.toggle('shelf', p.type === 'boots' && !!p.img);
     $('#pPrev').hidden = !(drawnBack && p.img);
     if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
@@ -429,6 +435,8 @@
     $('#pTitle').textContent = pName(p);
     $('#pNote').textContent = p.note ? tx(p.note) : (p.type === 'boots' ? t('surf_' + p.surface) : '');
     $('#pViews').hidden = !isJ && !p.imgBack;
+    $('#pThumbs').hidden = !p.gal;
+    $('#pThumbs').innerHTML = p.gal ? `<button data-gal="" aria-label="1">${Art.product(p)}</button>` + p.gal.map((g, i) => `<button data-gal="${i}" aria-label="${i + 2}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('') : '';
     $('#pViews [data-view="front"]').textContent = t(isJ ? 'vFront' : 'vSide');
     $('#pViews [data-view="back"]').textContent = t(isJ ? 'vBack' : 'vSole');
     $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === sheet.view));
@@ -460,18 +468,21 @@
     const lineTxt = describe(p, { size: sheet.size, ver: sheet.ver, name: o.name, num: o.num, qty: sheet.qty, variant: p.variants ? sheet.variant : null });
     $('#pDirect').href = wa(`${t('waDirect')}\n\n${lineTxt}\n${t('waThanks')}`);
   }
-  $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; sheet.view = b.dataset.view; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x === b)); sheetArt(true); });
+  const p_ = () => sheet.p || {};
+  $('#pThumbs').addEventListener('click', e => { const b = e.target.closest('[data-gal]'); if (!b) return; sheet.gal = b.dataset.gal === '' ? null : +b.dataset.gal; sheetArt(true); });
+  $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; sheet.gal = null; sheet.view = b.dataset.view; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x === b)); sheetArt(true); });
   $('#pVersion').addEventListener('click', e => { const b = e.target.closest('[data-ver]'); if (!b) return; sheet.ver = b.dataset.ver; $$('#pVersion [data-ver]').forEach(x => x.setAttribute('aria-checked', x === b)); updateSheetPrice(); });
   $('#pVariants').addEventListener('click', e => {
     const b = e.target.closest('[data-variant]'); if (!b) return;
     sheet.variant = +b.dataset.variant;
     $$('#pVariants .size').forEach(x => x.setAttribute('aria-checked', x === b));
-    if (sheet.view === 'back') sheetArt(true);
+    sheet.gal = null;
+    if (sheet.view === 'back' || p_().variantImg) sheetArt(true);
     updateSheetPrice();
   });
   $('#pSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; sheet.size = b.dataset.size; $$('#pSizes .size').forEach(x => x.setAttribute('aria-checked', x === b)); $('#pHint').textContent = ''; updateSheetPrice(); });
   $('#pFlocOn').addEventListener('change', e => {
-    sheet.floc = e.target.checked; $('#pFlocFields').classList.toggle('on', sheet.floc);
+    sheet.gal = null; sheet.floc = e.target.checked; $('#pFlocFields').classList.toggle('on', sheet.floc);
     if (sheet.floc) { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); sheetArt(true); setTimeout(() => $('#pName').focus({ preventScroll: true }), 250); }
     else sheetArt(false);
     updateSheetPrice();
@@ -517,6 +528,13 @@
   const subtotal = () => cart.reduce((s, l) => s + unitPrice(byId(l.id), l) * l.qty, 0);
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   const co = ls.get('fw-checkout', { name: '', addr: '', zone: 'dla' });
+  // "complete your kit": cheap add-ons that are not in the cart yet
+  function crossSell() {
+    const has = c => cart.some(l => (byId(l.id) || {}).cat === c);
+    const list = ['sock-perf', 'shin', 'bag-adidas-box'].map(byId).filter(p => p && !has(p.cat));
+    if (!list.length) return '';
+    return `<div class="cross"><h4>${t('cross')}</h4><div>${list.map(p => `<button data-cross="${p.id}"><span class="cross-art">${Art.product(p)}</span><b>${esc(pName(p))}</b><i>${money(p.price)}</i></button>`).join('')}</div></div>`;
+  }
   function renderCart() {
     const body = $('#cartBody');
     $('#cartHeadCount').textContent = count() ? `(${count()})` : '';
@@ -533,14 +551,14 @@
         if (l.size && l.size !== 'U') opts.push(`${t('opts_size')} <b>${esc(l.size)}</b>`);
         if (p.type === 'jersey') opts.push(`<b>${l.ver === 'player' ? t('opts_player') : t('opts_fan')}</b>`);
         if (l.name || l.num) opts.push(`${t('opts_floc')} <b>${esc([l.name, l.num].filter(Boolean).join(' '))}</b>`);
-        const art = Art.product(p);
+        const art = Art.product(p, { variant: l.variant });
         return `<div class="line" data-key="${esc(l.key)}">
           <div class="line-art" style="--tint:${tint(p)}">${art}</div>
           <div class="line-l"><h4>${esc(pName(p))}</h4><p class="opts">${opts.join(' · ')}</p>
             <div class="qty sm"><button data-lq="-1" aria-label="−">−</button><output>${l.qty}</output><button data-lq="1" aria-label="+">+</button></div></div>
           <div class="line-r"><span class="price">${num(u * l.qty)}<small>FCFA</small></span><button class="rm" data-rm>${lang === 'fr' ? 'Retirer' : 'Remove'}</button></div>
         </div>`;
-      }).join('');
+      }).join('') + crossSell();
     }
     // checkout
     const zs = $('#coZone');
@@ -562,6 +580,8 @@
       co.name ? `${t('waName')} : ${co.name}` : '', co.addr ? `${t('waAddr')} : ${co.addr}` : '', '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   $('#cartBody').addEventListener('click', e => {
+    const x = e.target.closest('[data-cross]');
+    if (x) { closeLayer($('#cart')); openSheet(byId(x.dataset.cross), { needSize: sizesOf(byId(x.dataset.cross)).length > 1 }); return; }
     if (e.target.closest('[data-close-cart]')) { e.preventDefault(); closeLayer($('#cart')); goShop(); return; }
     const line = e.target.closest('.line'); if (!line) return;
     const l = cart.find(x => x.key === line.dataset.key); if (!l) return;
@@ -631,7 +651,7 @@
   }
 
   /* ---------- studio ---------- */
-  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h', 'rma-a'].filter(id => byId(id) && hasPrint(byId(id)));
+  const ST_PICKS = ['ars-h', 'mun-h', 'bar-h', 'rma-h', 'rma-3', 'rma-a', 'ars-a', 'ars-3', 'mil-h', 'int-h', 'che-h', 'psg-3', 'mci-h', 'liv-3', 'bay-a', 'atm-h', 'om-h', 'rcl-h'].filter(id => byId(id) && hasPrint(byId(id)));
   const st = { id: ST_PICKS[0], name: '', num: '', size: null, turned: true };
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {

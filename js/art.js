@@ -280,7 +280,7 @@
   /** Product art (photo if provided, otherwise drawn) */
   function product(p, o = {}) {
     const back = o.view === 'back';
-    const photo = back ? p.imgBack : p.img;
+    const photo = back ? p.imgBack : (p.variantImg && p.variantImg[o.variant || 0]) || p.img;
     if (photo) return `<img class="art art-photo" src="${esc(photo)}" alt="" loading="lazy" decoding="async">`;
     if (p.type === 'jersey') return jersey(p.art, { view: o.view, name: o.name, number: o.number, abbr: p.abbr });
     if (p.type === 'boots') return boot(p.art, o);

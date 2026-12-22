@@ -85,8 +85,8 @@ window.FW = {
   const ph = (id, back) => Object.assign({ img: `img/products/${id}.webp` }, back ? { imgBack: `img/products/${id}-back.webp` } : {});
 
   // ——— Premier League
-  J('ars-h', T('Arsenal'), 'ARS', 'pl', 'home', 10000, { p: 'solid', c1: '#D5001C', s: '#FFFFFF', c3: '#FFFFFF' }, Object.assign(ph('ars-h'), { tags: ['best', 'featured'], player: ['SAKA', 7] }));
-  J('ars-a', T('Arsenal'), 'ARS', 'pl', 'away', 10000, { p: 'solid', c1: '#1F3FA8', c3: '#F2C14E', n: '#F2C14E' }, Object.assign(ph('ars-a'), { player: ['ØDEGAARD', 8] }));
+  J('ars-h', T('Arsenal'), 'ARS', 'pl', 'home', 10000, { p: 'solid', c1: '#D5001C', s: '#FFFFFF', c3: '#FFFFFF' }, Object.assign(ph('ars-h'), { gal: ['img/products/more/ars-h-1.webp', 'img/products/more/ars-h-2.webp', 'img/products/more/ars-h-3.webp'], tags: ['best', 'featured'], player: ['SAKA', 7] }));
+  J('ars-a', T('Arsenal'), 'ARS', 'pl', 'away', 10000, { p: 'solid', c1: '#1F3FA8', c3: '#F2C14E', n: '#F2C14E' }, Object.assign(ph('ars-a'), { gal: ['img/products/more/ars-a-1.webp', 'img/products/more/ars-a-2.webp', 'img/products/more/ars-a-3.webp'], player: ['ØDEGAARD', 8] }));
   J('ars-3', T('Arsenal'), 'ARS', 'pl', 'third', 10000, { p: 'solid', c1: '#F3E9B5', c3: '#6B1E2B', n: '#6B1E2B' }, Object.assign(ph('ars-3'), { tags: ['new'], player: ['RICE', 41] }));
   J('che-h', T('Chelsea'), 'CHE', 'pl', 'home', 10000, { p: 'solid', c1: '#0A4AA0', c3: '#F2C14E', n: '#F7E24A' }, Object.assign(ph('che-h'), { tags: ['best'], player: ['PALMER', 10] }));
   J('che-a', T('Chelsea'), 'CHE', 'pl', 'away', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#F1C9CC', c3: '#3B3BB8', n: '#1E2A5A' }, Object.assign(ph('che-a'), { player: ['PALMER', 10] }));
@@ -106,8 +106,9 @@ window.FW = {
   J('lee-h', T('Leeds United'), 'LEE', 'pl', 'home', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#DCEAF7', c3: '#1D428A', n: '#1D428A' }, ph('lee-h'));
 
   // ——— LaLiga
-  J('rma-h', T('Real Madrid'), 'RMA', 'liga', 'home', 10000, { p: 'solid', c1: '#F6F6F4', c3: '#1B1B1B', n: '#1B1B1B' }, Object.assign(ph('rma-h'), { tags: ['best', 'featured'], player: ['MBAPPÉ', 10] }));
-  J('rma-a', T('Real Madrid'), 'RMA', 'liga', 'away', 10000, { p: 'solid', c1: '#B0306A', c3: '#FFFFFF' }, Object.assign(ph('rma-a'), { tags: ['new'], player: ['VINI JR', 7] }));
+  J('rma-h', T('Real Madrid'), 'RMA', 'liga', 'home', 10000, { p: 'solid', c1: '#F6F6F4', c3: '#143C3B', n: '#143C3B' }, Object.assign(ph('rma-h'), { gal: ['img/products/more/rma-h-1.webp', 'img/products/more/rma-h-2.webp', 'img/products/more/rma-h-3.webp'], tags: ['best', 'featured'], player: ['MBAPPÉ', 10] }));
+  J('rma-a', T('Real Madrid'), 'RMA', 'liga', 'away', 10000, { p: 'solid', c1: '#B0306A', c3: '#FFFFFF', n: '#FBF3E6' }, Object.assign(ph('rma-a'), { gal: ['img/products/more/rma-a-1.webp', 'img/products/more/rma-a-2.webp'], tags: ['new'], player: ['VINI JR', 7] }));
+  J('rma-3', T('Real Madrid'), 'RMA', 'liga', 'third', 10000, { p: 'solid', c1: '#0F5A57', c3: '#F3E9DC', n: '#F3EBDD' }, Object.assign(ph('rma-3'), { gal: ['img/products/more/rma-3-1.webp', 'img/products/more/rma-3-2.webp', 'img/products/more/rma-3-3.webp'], tags: ['new', 'featured'], player: ['BELLINGHAM', 5], note: T('Photos : version joueur.', 'Photos: player version.') }));
   J('bar-h', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'home', 10000, { p: 'stripes', c1: '#A50044', c2: '#004D98', w: 34, c3: '#EDBB00', n: '#EDBB00' }, Object.assign(ph('bar-h'), { tags: ['best', 'featured'], player: ['YAMAL', 10] }));
   J('bar-a', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'away', 10000, { p: 'band', c1: '#F1E6CF', c2: '#7A1F3D', c3: '#7A1F3D', n: '#7A1F3D' }, Object.assign(ph('bar-a'), { player: ['YAMAL', 10] }));
   J('bar-3', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'third', 10000, { p: 'solid', c1: '#3FC6D9', c3: '#1B2F7A', n: '#1B2F7A' }, Object.assign(ph('bar-3'), { tags: ['new'], player: ['RAPHINHA', 11] }));
@@ -179,11 +180,29 @@ window.FW = {
   B('vapor17-tf', T("Nike Mercurial Vapor 17 TF — Rose & Blanc", "Nike Mercurial Vapor 17 TF — Pink & White"), 30000, { c1: '#FF2FA0' }, { tags: ['new'], brand: 'Nike', surface: 'TF', sizes: ['41', '42', '43', '44', '45', '46', '47', '48'], img: 'img/products/boots/vapor17-tf.webp', imgBack: 'img/products/boots/vapor17-tf-back.webp', note: T("Pour synthétique et five. Tige Atomknit, jusqu’au 48." + ' ' + PK.fr, "For turf and five-a-side. Atomknit upper, up to size 48." + ' ' + PK.en) });
   B('predator-tf', T("adidas Predator sans lacets TF — Rose & Noir", "adidas Predator Laceless TF — Pink & Black"), 30000, { c1: '#FF5A72' }, { brand: 'adidas', surface: 'TF', sizes: ['41', '42', '43', '44', '45'], img: 'img/products/boots/predator-tf.webp', imgBack: 'img/products/boots/predator-tf-back.webp', note: T("Pour synthétique et five. Zone Nanostrike, semelle blanche." + ' ' + PK.fr, "For turf and five-a-side. Nanostrike zone, white sole." + ' ' + PK.en) });
 
-  // ——— Gear seen on Fit Wear's Instagram — price on request (null)
-  const G = (id, name, cat, art, sizes, extra = {}) => P.push(Object.assign({ id, type: 'gear', name, cat, price: null, art, sizes }, extra));
-  G('sock-perf', T('Chaussettes de performance', 'Performance socks'), 'socks', { kind: 'socks', c1: '#F4F4F2', c2: '#E4572E', c3: '#1A1A1A', grip: true }, 'one');
-  G('shin', T('Protège-tibia', 'Shin guards'), 'shin', { kind: 'shin', c1: '#E4572E', c2: '#1A1A1A', c3: '#F3E9DC' }, 'shin');
-  G('bas-coupes', T('Bas coupés', 'Cut socks'), 'socks', { kind: 'socks', c1: '#1A1A1A', c2: '#E4572E', c3: '#F3E9DC' }, 'one');
-  G('babouches', T('Babouches Nike / Adidas', 'Nike / Adidas slides'), 'slides', { kind: 'slides', c1: '#151515', c2: '#F4F4F2', c3: '#E4572E' }, 'boots');
-  G('ballon', T('Ballon de match', 'Match ball'), 'balls', { kind: 'ball', c1: '#F4F4F2', c2: '#E4572E', c3: '#1A1A1A' }, 'one');
+  // ——— Gear: photos and prices sent by Fit Wear (WhatsApp, 22 Dec 2026)
+  const G = (id, name, cat, price, sizes, extra = {}) => P.push(Object.assign({ id, type: 'gear', name, cat, price, art: { c1: '#C9BCA8' }, sizes }, extra));
+  const gi = n => `img/products/gear/${n}.webp`, mi = n => `img/products/more/${n}.webp`;
+  const C = { black: T('Noir', 'Black'), white: T('Blanc', 'White'), red: T('Rouge', 'Red'), blue: T('Bleu', 'Blue'), green: T('Vert', 'Green'), yellow: T('Jaune', 'Yellow') };
+  G('sock-perf', T('Chaussettes antidérapantes', 'Grip socks'), 'socks', 2000, 'one', {
+    tags: ['best', 'featured'], img: gi('sock-white'), variants: [C.white, C.black, C.red, C.yellow, C.blue],
+    variantImg: [gi('sock-white'), gi('sock-black'), mi('sock-colours'), mi('sock-colours'), mi('sock-colours')], gal: [mi('sock-colours')],
+    note: T('Picots en caoutchouc sous le pied : zéro glisse dans la chaussure.', 'Rubber grips under the foot: no slipping inside the boot.') });
+  G('shin', T('Protège-tibias', 'Shin guards'), 'shin', 3000, 'shin', {
+    tags: ['best', 'featured'], img: gi('shin-adidas-black'), variants: [T('adidas noir', 'adidas black'), T('adidas blanc', 'adidas white'), T('Nike noir', 'Nike black'), T('Nike blanc', 'Nike white')],
+    variantImg: [gi('shin-adidas-black'), gi('shin-adidas-white'), gi('shin-nike-black'), gi('shin-nike-white')], gal: [mi('shin-group')],
+    note: T('Mini protège-tibias légers, vendus par paire. Tailles S, M, L.', 'Light mini shin guards, sold as a pair. Sizes S, M, L.') });
+  const bag = (id, fr, en, img, extra) => G(id, T('Sac à chaussures ' + fr, en + ' boot bag'), 'bags', 6000, 'one', Object.assign({ img: gi(img), note: T('Garde tes crampons à part, propres et prêts pour le match.', 'Keeps your boots apart, clean and match-ready.') }, extra));
+  bag('bag-adidas-box', 'adidas 3 bandes', 'adidas 3-stripes', 'bag-adidas-box', { tags: ['new', 'featured'], variants: [C.blue, C.black, C.red], variantImg: [gi('bag-adidas-box'), mi('bag-mix-group'), mi('bag-mix-group')], gal: [mi('bag-mix-group')] });
+  bag('bag-nike-zip', 'Nike à poignée', 'Nike handle', 'bag-nike-zip-blue', { variants: [C.blue, C.black, C.red, C.green], variantImg: [gi('bag-nike-zip-blue'), gi('bag-nike-zip-black'), mi('bag-nike-group'), mi('bag-nike-group')], gal: [mi('bag-nike-group')] });
+  bag('bag-adidas-mesh', 'adidas mesh', 'adidas mesh', 'bag-adidas-mesh-green', { variants: [C.green, C.black], variantImg: [gi('bag-adidas-mesh-green'), gi('bag-adidas-mesh-black')] });
+  bag('bag-nike-box', 'Nike boîte', 'Nike shoebox', 'bag-nike-box', { tags: ['best'], variants: [C.black, C.red], variantImg: [gi('bag-nike-box'), mi('bag-mix-group')], gal: [mi('bag-mix-group')] });
+  bag('bag-puma', 'Puma', 'Puma', 'bag-puma', {});
+  bag('bag-adidas-trefoil', 'adidas Originals', 'adidas Originals', 'bag-adidas-trefoil', {});
+  bag('bag-nike-pouch', 'Nike pochette', 'Nike pouch', 'bag-nike-pouch', { variants: [C.green, C.black], variantImg: [gi('bag-nike-pouch'), mi('bag-nike-group')], gal: [mi('bag-nike-group')] });
+  // no photo or price yet: drawn, price on request
+  const D = (id, name, cat, art, sizes) => P.push({ id, type: 'gear', name, cat, price: null, art, sizes });
+  D('bas-coupes', T('Bas coupés', 'Cut socks'), 'socks', { kind: 'socks', c1: '#1A1A1A', c2: '#E4572E', c3: '#F3E9DC' }, 'one');
+  D('babouches', T('Babouches Nike / Adidas', 'Nike / Adidas slides'), 'slides', { kind: 'slides', c1: '#151515', c2: '#F4F4F2', c3: '#E4572E' }, 'boots');
+  D('ballon', T('Ballon de match', 'Match ball'), 'balls', { kind: 'ball', c1: '#F4F4F2', c2: '#E4572E', c3: '#1A1A1A' }, 'one');
 })();
