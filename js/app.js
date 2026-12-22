@@ -49,6 +49,8 @@
   const isPlayerable = p => p.type === 'jersey';
   const sizesOf = p => (Array.isArray(p.sizes) ? p.sizes : SIZES[p.sizes] || SIZES.one);
   const hasPrint = p => p.type === 'jersey' && !!(window.FWBacks || {})[p.id];
+  // how complete an item's photo set is: front, real back, then every gallery shot
+  const rich = p => (p.img ? 1 : 0) + (hasPrint(p) || p.imgBack ? 1 : 0) + (p.gal || []).length;
   const onAsk = p => p.price == null;
   function unitPrice(p, o = {}) {
     if (onAsk(p)) return 0;
@@ -173,7 +175,9 @@
 
   /* ---------- rail ---------- */
   function renderRail() {
-    const list = products.filter(p => (p.tags || []).includes('featured'));
+    const first = ['rma-h', 'bar-h', 'ars-h', 'int-h'];   // Fit Wear's chosen order, the rest follow
+    const list = [...first.map(byId), ...products.filter(p => (p.tags || []).includes('featured') && !first.includes(p.id))
+      .sort((a, b) => (b.type === 'jersey') - (a.type === 'jersey') || rich(b) - rich(a))].filter(Boolean);
     $('#rail').innerHTML = list.map(cardHTML).join('');
   }
   $$('[data-rail]').forEach(b => b.addEventListener('click', () => {
@@ -234,7 +238,7 @@
     const idx = p => products.indexOf(p);
     const pop = p => ((p.tags || []).includes('best') ? 0 : 1) * 1000 + idx(p);
     const fresh = p => ((p.tags || []).includes('new') ? 0 : 1) * 1000 + idx(p);
-    if (filt.sort === 'pop') list.sort((a, b) => pop(a) - pop(b));
+    if (filt.sort === 'pop') list.sort((a, b) => rich(b) - rich(a) || pop(a) - pop(b));
     if (filt.sort === 'new') list.sort((a, b) => fresh(a) - fresh(b));
     const pr = (p, d) => (onAsk(p) ? d : p.price);
     if (filt.sort === 'asc') list.sort((a, b) => pr(a, 1e9) - pr(b, 1e9) || idx(a) - idx(b));

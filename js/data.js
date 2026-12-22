@@ -87,10 +87,10 @@ window.FW = {
   // ——— Premier League
   J('ars-h', T('Arsenal'), 'ARS', 'pl', 'home', 10000, { p: 'solid', c1: '#D5001C', s: '#FFFFFF', c3: '#FFFFFF' }, Object.assign(ph('ars-h'), { gal: ['img/products/more/ars-h-1.webp', 'img/products/more/ars-h-2.webp', 'img/products/more/ars-h-3.webp'], tags: ['best', 'featured'], player: ['SAKA', 7] }));
   J('ars-a', T('Arsenal'), 'ARS', 'pl', 'away', 10000, { p: 'solid', c1: '#1F3FA8', c3: '#F2C14E', n: '#F2C14E' }, Object.assign(ph('ars-a'), { gal: ['img/products/more/ars-a-1.webp', 'img/products/more/ars-a-2.webp', 'img/products/more/ars-a-3.webp'], player: ['ØDEGAARD', 8] }));
-  J('ars-3', T('Arsenal'), 'ARS', 'pl', 'third', 10000, { p: 'solid', c1: '#F3E9B5', c3: '#6B1E2B', n: '#6B1E2B' }, Object.assign(ph('ars-3'), { tags: ['new'], player: ['RICE', 41] }));
+  J('ars-3', T('Arsenal'), 'ARS', 'pl', 'third', 10000, { p: 'solid', c1: '#F3E9B5', c3: '#6B1E2B', n: '#6B1E2B' }, Object.assign(ph('ars-3'), { gal: ['img/products/more/ars-3-1.webp'], tags: ['new'], player: ['RICE', 41] }));
   J('che-h', T('Chelsea'), 'CHE', 'pl', 'home', 10000, { p: 'solid', c1: '#0A4AA0', c3: '#F2C14E', n: '#F7E24A' }, Object.assign(ph('che-h'), { tags: ['best'], player: ['PALMER', 10] }));
   J('che-a', T('Chelsea'), 'CHE', 'pl', 'away', 10000, { p: 'thin', c1: '#FFFFFF', c2: '#F1C9CC', c3: '#3B3BB8', n: '#1E2A5A' }, Object.assign(ph('che-a'), { player: ['PALMER', 10] }));
-  J('mun-h', T('Manchester United'), 'MUN', 'pl', 'home', 10000, { p: 'solid', c1: '#D8101A', c3: '#FFFFFF' }, Object.assign(ph('mun-h'), { tags: ['best', 'featured'], player: ['BRUNO', 8] }));
+  J('mun-h', T('Manchester United'), 'MUN', 'pl', 'home', 10000, { p: 'solid', c1: '#D8101A', c3: '#FFFFFF' }, Object.assign(ph('mun-h'), { gal: ['img/products/more/mun-h-1.webp', 'img/products/more/mun-h-2.webp'], tags: ['best', 'featured'], player: ['BRUNO', 8] }));
   J('mun-a', T('Manchester United'), 'MUN', 'pl', 'away', 10000, { p: 'solid', c1: '#1E4FD0', c3: '#FFFFFF' }, Object.assign(ph('mun-a'), { player: ['MBEUMO', 19] }));
   J('mun-3', T('Manchester United'), 'MUN', 'pl', 'third', 10000, { p: 'solid', c1: '#F4EFE6', c3: '#7A1B2B', n: '#7A1B2B' }, Object.assign(ph('mun-3'), { tags: ['new'], player: ['MBEUMO', 19] }));
   J('mci-h', T('Manchester City'), 'MCI', 'pl', 'home', 10000, { p: 'solid', c1: '#8EC5F0', c3: '#FFFFFF', n: '#1C2C5B' }, Object.assign(ph('mci-h'), { player: ['HAALAND', 9] }));
