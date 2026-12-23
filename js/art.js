@@ -280,6 +280,10 @@
   const cupDefs = id => `<linearGradient id="cg${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1030"><stop offset=".08" stop-color="#17263F"/><stop offset=".5" stop-color="#6B1B35"/><stop offset=".92" stop-color="#B4132B"/></linearGradient>
       <pattern id="cs${id}" width="17" height="1030" patternUnits="userSpaceOnUse"><rect width="6" height="1030" fill="#17263F" opacity=".5"/></pattern>`;
 
+  /* a few backs were photographed bigger or smaller than their front: shown at this size, both sides are the same shirt */
+  const BACK_SIZE = { 'bvb-3': .85, 'tot-a': .92, 'bha-h': 1.08, 'bha-a': 1.08, 'whu-h': 1.05, 'gal-a': 1.03 };
+  const backSize = p => BACK_SIZE[p.id] || 1;
+  const frameOf = (p, w, h) => { const z = backSize(p); return z === 1 ? `0 0 ${w} ${h}` : `${(w * (1 - 1 / z) / 2).toFixed(1)} 0 ${(w / z).toFixed(1)} ${(h / z).toFixed(1)}`; };
   const isWorn = p => !!(((window.FWBacks || {})[p.id] || [])[4] || {}).worn;
   function printed(p, o = {}) {
     const m = (window.FWBacks || {})[p.id];
@@ -294,7 +298,7 @@
     if (pro) return proPrint(p, m, id, { x, y0, body, nh, nameY: k ? nameY : y0 + body * .192, numY: k ? numY : y0 + body * .232, cap: k ? nh * .2 : body * .062 });
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-x},0)"` : '';
     if (cup && document.fonts) document.fonts.load('900 40px "Bodoni Moda"', 'É').then(() => document.querySelectorAll('.art-print[data-cup]').forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k))).catch(() => {});
-    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
       <defs>${cup ? cupDefs(id) : ''}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
       <image href="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g fill="${cup ? '#1B2C46' : col}" text-anchor="middle" font-family="${cup ? "'Bodoni Moda','Playfair Display',Didot,serif" : 'Anton,Impact,sans-serif'}"${cup ? ` font-weight="900" stroke="#1B2C46" stroke-width="${(nameFs * .008).toFixed(2)}"` : edge}${turn}>
@@ -308,7 +312,7 @@
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${t.x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-t.x},0)"` : '';
     const max = w * (k && k.worn ? (k.scene ? .3 : .46) : .5);
     window.FWPrint.loadFont(p.id, () => document.querySelectorAll(`.art-print[data-pro="${p.id}"]`).forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k)));
-    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
       <defs>${window.FWPrint.defs(p.id, id)}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
       <image href="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g${turn}><g class="pn"></g><g class="pk"></g></g></g></svg>`;
@@ -365,5 +369,5 @@
     return gear(p.art);
   }
 
-  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, frontOf, front, setFront, isWorn, shade, lum, ink };
+  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, frontOf, front, setFront, backSize, isWorn, shade, lum, ink };
 })();

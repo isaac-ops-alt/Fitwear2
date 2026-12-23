@@ -177,6 +177,7 @@
 
   // web fonts are only fetched for the lettering on screen, and only the characters a name can contain
   const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝĆČĐĞİŁŃŌŒŘŚŞŠŽŻŹ0123456789 .-'’";
+  const fontURL = n => `https://fonts.googleapis.com/css2?family=${n.f.replace(/ /g, '+')}:wght@${n.w}&text=${encodeURIComponent(CHARS)}&display=swap`;
   const asked = {};
   function loadFont(id, done) {
     const n = font(id); if (!n) return;
@@ -185,7 +186,7 @@
       const go = () => document.fonts ? document.fonts.load(`${n.w} 40px "${n.f}"`, 'AÉ').then(ok, ok) : ok();
       if (n.f === 'Anton') return go();
       const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = go; l.onerror = ok;
-      l.href = `https://fonts.googleapis.com/css2?family=${n.f.replace(/ /g, '+')}:wght@${n.w}&text=${encodeURIComponent(CHARS)}&display=swap`;
+      l.href = fontURL(n);
       document.head.appendChild(l);
     });
     asked[k].then(done);
@@ -271,5 +272,5 @@
     const a = Math.min(1.35, L / R / 2 + .12), px = R * Math.sin(a), py = R * (1 - Math.cos(a)), lift = s.r ? 0 : Math.min(cap * .75, R * (1 - Math.cos(L / R / 2)) * .5);
     return `<path id="pa${uid}" d="M${(x - px).toFixed(1)},${(y - lift + py).toFixed(1)}A${R.toFixed(1)},${R.toFixed(1)} 0 0 1 ${(x + px).toFixed(1)},${(y - lift + py).toFixed(1)}" fill="none"/><text ${at.replace(/font-size="[^"]+"/, `font-size="${(fs * Math.min(1, .5 + kx / n.sx / 2)).toFixed(1)}"`)} textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs"><textPath href="#pa${uid}" startOffset="50%" textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(text)}</textPath></text>`;
   }
-  window.FWPrint = { style, defs, number, name, loadFont };
+  window.FWPrint = { style, defs, number, name, loadFont, fontOf: font, fontURL, CHARS };
 })();

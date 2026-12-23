@@ -1007,7 +1007,7 @@ html { overflow-x: hidden; }
 .card.photo.scene:hover .face.front img { animation: none; }
 .p-view.scene { padding: 0; }
 .p-view.scene .p-art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; perspective: none; }
-.p-view.scene .p-art > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: none; animation: none; }
+.p-view.scene .p-art > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: none; animation: none; }
 @media (max-width: 899px) { .p-view.worn, .p-view.scene { min-height: min(112vw, 480px); } }
 .card.photo.scene .face.front, .card.photo.scene .face.back, .card.photo.scene[data-flip]:hover .face { transform: none; }
 .flip.scene .flip-face > * { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; }
@@ -1020,3 +1020,29 @@ html { overflow-x: hidden; }
   .studio-label { font-size: 16px; }
 }
 #stTurn, #stTurn svg { flex: none; }
+
+/* ---------- jerseys that turn in 3D (js/turn3d.js) ---------- */
+.t3d { position: absolute; z-index: 2; pointer-events: none; max-width: none; background-size: cover; background-position: 50% 50%; filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .5)); transition: opacity .16s linear; }
+.t3d.lite { filter: none; }
+.t3d.bye { opacity: 0; }
+.t3d.scene { filter: none; }
+.t3d-on > .p-art > *, .t3d-on > .face, .t3d-on > .flip { opacity: 0 !important; transition: none !important; animation: none !important; }
+.p-view > .p-views, .p-view > .p-thumbs, .p-view > .p-prev { z-index: 3; }
+.p-view.can3 { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.p-view.can3.spinning { cursor: grabbing; }
+.p-view.can3 img { -webkit-user-drag: none; pointer-events: none; }
+.p-view.can3 .p-thumbs img { pointer-events: auto; }
+.p-view.can3.wardrobe .p-art > img { animation: none; }
+.p-hint3 { position: absolute; bottom: 76px; left: 50%; translate: -50% 0; z-index: 3; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 9px; border-radius: 999px; background: rgba(12, 12, 14, .6); backdrop-filter: blur(8px); color: var(--cream); font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; animation: hint3 2.6s var(--ease-io) .9s 3; }
+.p-hint3[hidden] { display: none; }
+.p-hint3 svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes hint3 { 0%, 100% { transform: none; } 30% { transform: translateX(-7px); } 65% { transform: translateX(7px); } }
+.studio-stage { touch-action: pan-y; cursor: grab; }
+.studio-stage .t3d.scene { border-radius: 22px; }
+.flip.still, .flip.still .flip-face { transition: none; }
+.flip-face .art-photo { object-position: 50% 0; }
+.card.turns:hover .face.front { opacity: 1; transform: none; }
+.card.turns:hover .face.front img { animation: none; }
+.card.turns .face.back { display: none; }
+.card-media .t3d { filter: drop-shadow(0 20px 20px rgba(0, 0, 0, .5)); }
+.card-media .t3d.scene { filter: none; }

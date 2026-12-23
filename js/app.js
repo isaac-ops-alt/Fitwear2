@@ -167,9 +167,26 @@
     </article>`;
   }
 
+  // with a mouse, a jersey card turns round in 3D under the pointer and comes back when it leaves
+  if (window.FW3D && window.FW3D.ok && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let on = null, wait = 0;
+    const off = () => { clearTimeout(wait); const c = on; on = null; if (c && card3.active && c.contains(card3.host)) { if (card3.shown) card3.leave(); else card3.end(); } };
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse') return; const c = (e.target.closest && e.target.closest('.card[data-flip]')) || null; if (c === on) return;
+      off(); on = c; const p = c && byId(c.dataset.id); if (!p || !turns(p)) return;
+      c.classList.add('turns'); D3.assets(p).catch(() => c.classList.remove('turns'));
+      wait = setTimeout(async () => {
+        const pl = p.player || ['FIT WEAR', 10], ok = await card3.start({ host: c.querySelector('.card-media'), box: c.querySelector('.face.front'), p, side: 0, name: pl[0], num: String(pl[1]), stay: true, ...backdrop(p) });
+        if (on !== c) { if (ok) card3.leave(); return; }
+        if (ok) card3.turn(1); else c.classList.remove('turns');
+      }, 110);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', off);
+  }
+
   // real backs are only fetched when someone actually points at (or focuses) the card
   ['pointerover', 'focusin'].forEach(ev => document.addEventListener(ev, e => {
-    const card = e.target.closest && e.target.closest('.card'); const f = card && card.querySelector('.face.back[data-live]');
+    const card = e.target.closest && e.target.closest('.card'); if (card && card.classList.contains('turns')) return; const f = card && card.querySelector('.face.back[data-live]');
     if (!f || f.firstChild) return;
     const p = byId(card.dataset.id), pl = p.player || ['FIT WEAR', 10];
     f.innerHTML = Art.printed(p); Art.setPrint(f, pl[0], pl[1]);
@@ -389,7 +406,7 @@
     const panel = el.querySelector('.sheet-panel'); if (panel) panel.style.removeProperty('--drag');
     const i = layers.indexOf(el); if (i > -1) layers.splice(i, 1);
     if (!layers.length) { restBackground(false); staleEntry = onLayerEntry(history.state); document.documentElement.classList.remove('locked'); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); }
-    if (el.id === 'pSheet') { sheet.p = null; sheet.busy = false; }
+    if (el.id === 'pSheet') { sheet.p = null; sheet.busy = false; if (main3) main3.end(); }
     updateTabbar();
   }
   function closeAll() { [...layers].forEach(closeLayer); }
@@ -413,7 +430,7 @@
     panel.addEventListener('touchstart', e => { if (panel.scrollTop <= 0 && innerWidth < 900) { y0 = e.touches[0].clientY; dy = 0; } }, { passive: true });
     panel.addEventListener('touchmove', e => {
       if (y0 == null) return;
-      dy = e.touches[0].clientY - y0;
+      dy = panel.querySelector('.spinning') ? 0 : e.touches[0].clientY - y0;   // turning the jersey sideways is not a swipe down
       if (dy > 0 && panel.scrollTop <= 0) { panel.classList.add('dragging'); panel.style.setProperty('--drag', dy + 'px'); }
       else { panel.classList.remove('dragging'); panel.style.removeProperty('--drag'); }
     }, { passive: true });
@@ -428,9 +445,70 @@
   $('#menuDrawer').addEventListener('click', e => { if (e.target.closest('.menu-links a')) closeLayer($('#menuDrawer')); });
   document.addEventListener('click', e => { if (e.target.closest('[data-open-sizes]')) { e.preventDefault(); openLayer($('#sizeSheet')); } });
 
+  /* ---------- jerseys turn in 3D (js/turn3d.js) ---------- */
+  const D3 = window.FW3D && window.FW3D.ok ? window.FW3D : null;
+  const main3 = D3 && D3.stage(), card3 = D3 && D3.stage();        // one for the product page and the studio, one for the cards
+  const turns = p => !!(D3 && p && p.img && D3.can(p));
+  const backdrop = p => (p.scene ? { cover: true, cls: 'scene', bg: `img/products/3d/${p.id}-bg.webp` } : {});
+  const press = v => $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v));
+  const sheetPrint = () => { const p = sheet.p, pl = p.player || ['FIT WEAR', 10], f = sheet.floc; return { name: f ? sheet.name : pl[0], num: String(f ? sheet.num : pl[1]), fnum: f && Art.frontOf(p) ? String(sheet.num) : '' }; };
+  const inTime = (job, ms) => Promise.race([job, new Promise(r => setTimeout(() => r(false), ms))]);
+  /** put the 3D jersey in place of the picture, showing the same side */
+  async function lift() {
+    const p = sheet.p, host = $('#pSheet .p-view'); if (!turns(p) || sheet.gal != null) return false;
+    if (main3.shown && main3.host === host) return true;
+    const side = sheet.shown === 'back' ? 1 : 0;
+    const up = await inTime(main3.start({ host, box: $('#pArt'), p, side, ...sheetPrint(), ...backdrop(p),
+      onrest: s => { if (sheet.p !== p) return; sheet.view = s ? 'back' : 'front'; press(sheet.view); sheetArt(false, true); } }), 2500);
+    if (!up || sheet.p !== p) { if (!up) main3.end(); return false; }
+    return true;
+  }
+  async function showSide(v) {
+    const p = sheet.p; if (!p) return; const photo = sheet.gal != null; sheet.gal = null; press(v);
+    if (sheet.view === v && !photo && !(main3 && main3.active)) { sheetArt(false); return; }
+    sheet.view = v;
+    if (photo || !turns(p)) { sheetArt(!photo || !turns(p)); return; }
+    if (await lift()) { if (sheet.p === p) main3.turn(sheet.view === 'back' ? 1 : 0); }
+    else if (sheet.p === p) sheetArt(true);
+  }
+  /** name or number changed: the print follows, also while the jersey is turning */
+  function typed(v) {
+    const busy = main3 && main3.active && main3.host === $('#pSheet .p-view');
+    if (sheet.gal != null || (sheet.view !== v && !turns(sheet.p))) { sheet.gal = null; sheet.view = v; press(v); sheetArt(false); return; }
+    if (busy) { const k = sheetPrint(); main3.text(k.name, k.num, k.fnum); }
+    if (sheet.view !== v) showSide(v); else if (!busy) sheetArt(false);
+  }
+  /** first look: the shirt swings a little, so people see it can turn */
+  let spun = false; try { spun = !!localStorage.getItem('fw_spun'); } catch (e) { /* private mode */ }
+  function hello(p) {
+    setTimeout(async () => { if (sheet.p !== p || sheet.gal != null || sheet.view !== 'front' || sheet.floc || main3.active) return; if (await lift()) main3.nudge(1.05); }, 620);
+  }
+  /** drag sideways to turn; up and down still scrolls the page */
+  function draggable(area, o) {
+    let d = null; const go = (x, now) => { main3.by((x - d.last) / o.width() * Math.PI * 1.1, (now - d.t) / 1000); d.last = x; d.t = now; };
+    area.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button,a,.p-thumbs') || !o.can()) return; d = { x: e.clientX, y: e.clientY, last: e.clientX, id: e.pointerId, t: performance.now() }; });
+    addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+        if (Math.abs(dx) < 6) return;
+        d.on = true; const me = d; o.start(); area.classList.add('spinning');
+        o.lift().then(ok => {
+          if (!ok) { if (d === me) d = null; area.classList.remove('spinning'); return; }
+          if (d !== me) { if (Math.abs(me.now - me.x) > 40) o.flick(); else main3.drop(); return; }
+          me.live = true; main3.hold(); me.t = performance.now(); me.last = me.now;
+        });
+      }
+      d.now = e.clientX; if (d.live) go(e.clientX, performance.now());
+    }, { passive: true });
+    const up = e => { if (!d || e.pointerId !== d.id) return; const me = d; d = null; area.classList.remove('spinning'); if (me.live) { if (performance.now() - me.t > 90) main3.hold(); main3.drop(); o.end(); } };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+
   /* ---------- product sheet ---------- */
   const sheet = { p: null, view: 'front', ver: 'fan', size: null, floc: false, name: '', num: '', qty: 1, variant: 0 };
   function openSheet(p, o = {}) {
+    if (main3) { main3.end(); if (turns(p)) { main3.prepare(p); hello(p); } }
     Object.assign(sheet, { p, busy: false, gal: null, view: 'front', ver: 'fan', variant: 0, size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
     $('#pFlocOn').checked = false; $('#pName').value = ''; $('#pNum').value = '';
     $('#pHint').textContent = o.needSize ? t('pickSize') : '';
@@ -439,8 +517,9 @@
     $('#pSheet .p-info').scrollTop = 0;
     if (!layers.includes($('#pSheet'))) openLayer($('#pSheet'));
   }
-  function sheetArt(swap) {
+  function sheetArt(swap, landed) {
     if (!sheet.p) return;
+    if (main3 && !landed && main3.host === $('#pSheet .p-view')) main3.end();
     const p = sheet.p, box = $('#pArt'), pv = $('#pSheet .p-view');
     let drawnBack = false, drawnFront = false;
     pv.classList.toggle('full', sheet.gal != null || /\/more\//.test((p.variantImg || [])[sheet.variant] || ''));
@@ -465,6 +544,7 @@
       Art.setFront(box, sheet.num);
       drawnFront = true;
     } else box.innerHTML = Art.product(p, { view: sheet.view, variant: sheet.variant });
+    sheet.shown = sheet.view; const can3 = turns(p) && sheet.gal == null; pv.classList.toggle('can3', can3); $('#pHint3').hidden = !can3 || spun;
     const worn = sheet.gal == null && sheet.view === 'back' && drawnBack && Art.isWorn(p) && !p.scene, scene = sheet.gal == null && !!p.scene;
     pv.classList.toggle('worn', worn); pv.classList.toggle('scene', scene);
     $('#pSheet .p-view').classList.toggle('wardrobe', !worn && !scene && sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
@@ -515,9 +595,14 @@
     const lineTxt = describe(p, { size: sheet.size, ver: sheet.ver, name: o.name, num: o.num, qty: sheet.qty, variant: p.variants ? sheet.variant : null });
     $('#pDirect').href = wa(`${t('waDirect')}\n\n${lineTxt}\n${t('waThanks')}`);
   }
+  if (D3) draggable($('#pSheet .p-view'), {
+    can: () => turns(sheet.p) && sheet.gal == null, width: () => $('#pArt').offsetWidth || 320, lift,
+    start: () => { spun = true; $('#pHint3').hidden = true; try { localStorage.setItem('fw_spun', '1'); } catch (e) { /* private mode */ } },
+    flick: () => showSide(sheet.view === 'back' ? 'front' : 'back'), end: () => { }
+  });
   const p_ = () => sheet.p || {};
   $('#pThumbs').addEventListener('click', e => { const b = e.target.closest('[data-gal]'); if (!b) return; sheet.gal = b.dataset.gal === '' ? null : +b.dataset.gal; sheetArt(true); });
-  $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; sheet.gal = null; sheet.view = b.dataset.view; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x === b)); sheetArt(true); });
+  $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; showSide(b.dataset.view); });
   $('#pVersion').addEventListener('click', e => { const b = e.target.closest('[data-ver]'); if (!b) return; sheet.ver = b.dataset.ver; $$('#pVersion [data-ver]').forEach(x => x.setAttribute('aria-checked', x === b)); updateSheetPrice(); });
   $('#pVariants').addEventListener('click', e => {
     const b = e.target.closest('[data-variant]'); if (!b) return;
@@ -530,14 +615,14 @@
   $('#pSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; sheet.size = b.dataset.size; $$('#pSizes .size').forEach(x => x.setAttribute('aria-checked', x === b)); $('#pHint').textContent = ''; updateSheetPrice(); });
   $('#pFlocOn').addEventListener('change', e => {
     sheet.gal = null; sheet.floc = e.target.checked; $('#pFlocFields').classList.toggle('on', sheet.floc);
-    if (sheet.floc) { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); sheetArt(true); setTimeout(() => $('#pName').focus({ preventScroll: true }), 250); }
+    if (sheet.floc) { showSide('back'); setTimeout(() => $('#pName').focus({ preventScroll: true }), 250); }
     else sheetArt(false);
     updateSheetPrice();
   });
   const cleanName = v => v.toUpperCase().replace(/[^A-ZÀ-ÖØ-ÝĆČĐĞİŁŃŌŒŘŚŞŠŽŻŹ0-9 .'\-]/g, '').slice(0, 12);
   const cleanNum = v => v.replace(/\D/g, '').slice(0, 2);
-  $('#pName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); sheet.name = e.target.value.trim(); if (sheet.view !== 'back') { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
-  $('#pNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); sheet.num = e.target.value; if (sheet.gal != null) sheet.gal = null; if (sheet.view !== 'back' && !Art.frontOf(sheet.p)) { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
+  $('#pName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); sheet.name = e.target.value.trim(); typed('back'); updateSheetPrice(); });
+  $('#pNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); sheet.num = e.target.value; typed(Art.frontOf(sheet.p) ? sheet.view : 'back'); updateSheetPrice(); });
   $('#pStar').addEventListener('click', () => { const pl = p_().player; if (!pl) return; $('#pHint').textContent = ''; $('#pName').value = pl[0]; $('#pNum').value = pl[1]; sheet.name = pl[0]; sheet.num = String(pl[1]); sheetArt(true); updateSheetPrice(); });
   $('#pSheet .qty').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; sheet.qty = Math.max(1, Math.min(20, sheet.qty + +b.dataset.q)); updateSheetPrice(); });
   $('#pFav').addEventListener('click', () => sheet.p && toggleFav(sheet.p.id));
@@ -849,7 +934,23 @@
     sb.querySelector('.pn').style.opacity = st.name ? 1 : .4; sb.querySelector('.pk').style.opacity = st.num === '' ? .4 : 1;
     $('#stFlip').classList.toggle('scene', !!p.scene); $('#stFlip').classList.toggle('worn', Art.isWorn(p) && !p.scene);
     $('#stLabel').textContent = pName(p);
-    $('#stFlip').classList.toggle('turned', st.turned);
+    const on3 = main3 && main3.active && main3.host === stage3();
+    if (on3) { const k = studioPrint(); main3.text(k.name, k.num, k.fnum, k.fade); }
+    if (st.was !== st.turned && turns(p) && st.was != null) studioTurn(); else if (!on3) $('#stFlip').classList.toggle('turned', st.turned);
+    st.was = st.turned;
+  }
+  const stage3 = () => $('.studio-stage');
+  const studioPrint = () => { const p = byId(st.id), k = st.num === '' ? '10' : st.num; return { name: st.name || t('stNamePh'), num: k, fnum: Art.frontOf(p) ? k : '', fade: [st.name ? 1 : .4, st.num === '' ? .4 : 1] }; };
+  async function studioLift() {
+    const p = byId(st.id), flip = $('#stFlip'); if (!turns(p)) return false;
+    if (main3.shown && main3.host === stage3()) return true;
+    const up = await inTime(main3.start({ host: stage3(), box: flip, p, side: flip.classList.contains('turned') ? 1 : 0, ...studioPrint(), ...backdrop(p), at: b => ({ x: b.offsetLeft, y: b.offsetTop }),
+      onrest: s => { st.turned = st.was = !!s; flip.classList.toggle('turned', st.turned); } }), 2500);
+    if (!up) main3.end(); return up && byId(st.id) === p;
+  }
+  async function studioTurn() {
+    st.was = st.turned;
+    if (await studioLift()) main3.turn(st.turned ? 1 : 0); else $('#stFlip').classList.toggle('turned', st.turned);
   }
   function studioPrice() {
     const p = byId(st.id);
@@ -857,7 +958,7 @@
   }
   $('#stPicks').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
-    st.id = b.dataset.pick;
+    st.id = b.dataset.pick; if (main3) { main3.end(); $('#stFlip').classList.toggle('turned', st.turned); main3.prepare(byId(st.id)); }
     $$('#stPicks .st-pick').forEach(x => x.setAttribute('aria-pressed', x === b));
     const flip = $('#stFlip');
     if (!reduced) flip.animate([{ transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(.92)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -865,7 +966,7 @@
   });
   $('#stName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); st.name = e.target.value.trim(); if (!st.turned) { st.turned = true; } studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
   $('#stNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); st.num = e.target.value; if (!st.turned && !Art.frontOf(byId(st.id))) st.turned = true; studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
-  $('#stTurn').addEventListener('click', () => { st.turned = !st.turned; $('#stFlip').classList.toggle('turned', st.turned); });
+  $('#stTurn').addEventListener('click', () => { st.turned = !st.turned; studioTurn(); });
   $('#stSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; st.size = b.dataset.size; $$('#stSizes .size').forEach(x => x.setAttribute('aria-checked', x === b)); $('#stHint').textContent = ''; });
   $('#stAdd').addEventListener('click', () => {
     if (!st.size) { $('#stHint').textContent = t('pickSize'); shake($('#stSizes')); return; }
@@ -874,6 +975,12 @@
   // drag to rotate the studio shirt
   (function () {
     const stage = $('.studio-stage'); let x0 = null;
+    if (D3) {
+      $('#stFlip').classList.add('still');
+      draggable(stage, { can: () => turns(byId(st.id)), width: () => $('#stFlip').offsetWidth || 320, lift: studioLift, start: () => { }, end: () => { }, flick: () => { st.turned = !st.turned; studioTurn(); } });
+      new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); main3.prepare(byId(st.id)); } }, { rootMargin: '300px' }).observe(stage);
+      return;
+    }
     stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; });
     addEventListener('pointerup', e => {
       if (x0 == null) return;
