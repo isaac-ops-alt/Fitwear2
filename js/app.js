@@ -442,7 +442,7 @@
   function sheetArt(swap) {
     if (!sheet.p) return;
     const p = sheet.p, box = $('#pArt'), pv = $('#pSheet .p-view');
-    let drawnBack = false;
+    let drawnBack = false, drawnFront = false;
     pv.classList.toggle('full', sheet.gal != null || /\/more\//.test((p.variantImg || [])[sheet.variant] || ''));
     pv.classList.toggle('studio-bg', p.type === 'gear' && !!p.img);
     $$('#pThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.gal === (sheet.gal == null ? '' : String(sheet.gal))));
@@ -459,12 +459,17 @@
       const nb = sheet.floc ? (sheet.num || '') : '';
       box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
       drawnBack = true;
+    } else if (sheet.floc && Art.frontOf(p)) {
+      const cur = box.querySelector('.art-front');
+      if (!cur || cur.dataset.front !== p.id) box.innerHTML = Art.front(p); else swap = false;
+      Art.setFront(box, sheet.num);
+      drawnFront = true;
     } else box.innerHTML = Art.product(p, { view: sheet.view, variant: sheet.variant });
     const worn = sheet.gal == null && sheet.view === 'back' && drawnBack && Art.isWorn(p) && !p.scene, scene = sheet.gal == null && !!p.scene;
     pv.classList.toggle('worn', worn); pv.classList.toggle('scene', scene);
     $('#pSheet .p-view').classList.toggle('wardrobe', !worn && !scene && sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
     $('#pSheet .p-view').classList.toggle('shelf', p.type === 'boots' && !!p.img);
-    $('#pPrev').hidden = !(drawnBack && p.img);
+    $('#pPrev').hidden = !((drawnBack || drawnFront) && p.img);
     if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   }
   function renderSheet() {
@@ -532,7 +537,7 @@
   const cleanName = v => v.toUpperCase().replace(/[^A-ZÀ-ÖØ-ÝĆČĐĞİŁŃŌŒŘŚŞŠŽŻŹ0-9 .'\-]/g, '').slice(0, 12);
   const cleanNum = v => v.replace(/\D/g, '').slice(0, 2);
   $('#pName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); sheet.name = e.target.value.trim(); if (sheet.view !== 'back') { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
-  $('#pNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); sheet.num = e.target.value; if (sheet.view !== 'back') { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
+  $('#pNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); sheet.num = e.target.value; if (sheet.gal != null) sheet.gal = null; if (sheet.view !== 'back' && !Art.frontOf(sheet.p)) { sheet.view = 'back'; $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'back')); } sheetArt(false); updateSheetPrice(); });
   $('#pStar').addEventListener('click', () => { const pl = p_().player; if (!pl) return; $('#pHint').textContent = ''; $('#pName').value = pl[0]; $('#pNum').value = pl[1]; sheet.name = pl[0]; sheet.num = String(pl[1]); sheetArt(true); updateSheetPrice(); });
   $('#pSheet .qty').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; sheet.qty = Math.max(1, Math.min(20, sheet.qty + +b.dataset.q)); updateSheetPrice(); });
   $('#pFav').addEventListener('click', () => sheet.p && toggleFav(sheet.p.id));
@@ -838,7 +843,8 @@
   function studioDraw() {
     const p = byId(st.id);
     const sb = $('#stBack'), cur = sb.querySelector('.art-print');
-    if (!cur || cur.dataset.print !== p.id) { $('#stFront').innerHTML = Art.product(p); sb.innerHTML = Art.printed(p); }
+    if (!cur || cur.dataset.print !== p.id) { $('#stFront').innerHTML = Art.front(p) || Art.product(p); sb.innerHTML = Art.printed(p); }
+    if (Art.setFront($('#stFront'), st.num === '' ? '10' : st.num)) $('#stFront .pk').style.opacity = st.num === '' ? .4 : 1;
     Art.setPrint(sb, st.name || t('stNamePh'), st.num === '' ? '10' : st.num);
     sb.querySelector('.pn').style.opacity = st.name ? 1 : .4; sb.querySelector('.pk').style.opacity = st.num === '' ? .4 : 1;
     $('#stFlip').classList.toggle('scene', !!p.scene); $('#stFlip').classList.toggle('worn', Art.isWorn(p) && !p.scene);
@@ -858,7 +864,7 @@
     setTimeout(() => { studioDraw(); studioPrice(); }, reduced ? 0 : 160);
   });
   $('#stName').addEventListener('input', e => { e.target.value = cleanName(e.target.value); st.name = e.target.value.trim(); if (!st.turned) { st.turned = true; } studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
-  $('#stNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); st.num = e.target.value; if (!st.turned) st.turned = true; studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
+  $('#stNum').addEventListener('input', e => { e.target.value = cleanNum(e.target.value); st.num = e.target.value; if (!st.turned && !Art.frontOf(byId(st.id))) st.turned = true; studioDraw(); studioPrice(); $('#stHint').textContent = ''; });
   $('#stTurn').addEventListener('click', () => { st.turned = !st.turned; $('#stFlip').classList.toggle('turned', st.turned); });
   $('#stSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b) return; st.size = b.dataset.size; $$('#stSizes .size').forEach(x => x.setAttribute('aria-checked', x === b)); $('#stHint').textContent = ''; });
   $('#stAdd').addEventListener('click', () => {

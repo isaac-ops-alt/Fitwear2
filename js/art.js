@@ -306,12 +306,28 @@
   function proPrint(p, m, id, t) {
     const [w, h, , , k] = m, base = `img/products/${p.id}`;
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${t.x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-t.x},0)"` : '';
-    const max = w * (k && k.worn ? .46 : .5);
+    const max = w * (k && k.worn ? (k.scene ? .3 : .46) : .5);
     window.FWPrint.loadFont(p.id, () => document.querySelectorAll(`.art-print[data-pro="${p.id}"]`).forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k)));
-    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? 'xMidYMax meet' : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
       <defs>${window.FWPrint.defs(p.id, id)}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
       <image href="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g${turn}><g class="pn"></g><g class="pk"></g></g></g></svg>`;
+  }
+  /** Shirts that also carry the number on the chest (national teams): front photo with a live number */
+  const frontOf = p => { const s = p && window.FWPrint && window.FWPrint.style(p.id); return (s && s.fr) || null; };
+  function front(p) {
+    const f = frontOf(p); if (!f) return null;
+    const id = ++uid;
+    return `<svg class="art art-photo art-print art-front" data-print="${p.id}:front" data-front="${p.id}" data-uid="${id}" viewBox="0 0 ${f[0]} ${f[1]}" preserveAspectRatio="${p.scene ? 'xMidYMid slice' : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${window.FWPrint.defs(p.id, id)}</defs><image href="${p.img}" width="${f[0]}" height="${f[1]}"/><g class="pk"></g></svg>`;
+  }
+  function setFront(root, number) {
+    const svg = root && root.querySelector('.art-front'); if (!svg) return false;
+    const id = svg.dataset.front, f = window.FWPrint.style(id).fr, n = number == null ? '' : String(number);
+    if (svg.dataset.k === n) return true;
+    svg.dataset.k = n;
+    svg.querySelector('.pk').innerHTML = window.FWPrint.number(id, svg.dataset.uid, n, f[4], f[2], f[3], f[0] * .3, true);
+    return true;
   }
   function setPrint(root, name, number) {
     const svg = root && root.querySelector('.art-print'); if (!svg) return false;
@@ -349,5 +365,5 @@
     return gear(p.art);
   }
 
-  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, isWorn, shade, lum, ink };
+  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, frontOf, front, setFront, isWorn, shade, lum, ink };
 })();

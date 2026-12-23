@@ -917,6 +917,9 @@ html { overflow-x: hidden; }
 /* live print on real backs */
 .art-print { overflow: visible; }
 .art-print .pn, .art-print .pk { transition: opacity .2s; }
+/* number on the chest: settles onto the fabric as it is typed */
+@media (prefers-reduced-motion: no-preference) { .art-front .pk > g { animation: chest .35s var(--ease); } }
+@keyframes chest { from { opacity: 0; } to { opacity: 1; } }
 .card.photo .face .art-print { filter: drop-shadow(0 22px 22px rgba(0, 0, 0, .55)); }
 .p-view.wardrobe .p-art > .art-print { height: 100%; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .6)); }
 .p-view.shelf { background: radial-gradient(70% 50% at 50% 48%, color-mix(in srgb, var(--tint, #888) 38%, transparent), transparent 74%), linear-gradient(180deg, #26262b, #161619); }

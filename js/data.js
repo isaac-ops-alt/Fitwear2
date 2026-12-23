@@ -192,13 +192,13 @@ window.FW = {
 
   // ——— National teams
   J('cmr-wc-h', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#0B5A3C', c3: '#FCD116', n: '#FCD116' },
-    Object.assign(ph('cmr-wc-h'), { scene: true, name: T('Cameroun Domicile Coupe du Monde 2026', 'Cameroon Home World Cup 2026'), tags: ['new', 'featured'], player: ['MBEUMO', 10] }));
+    Object.assign(ph('cmr-wc-h'), { scene: true, name: T('Cameroun Domicile Coupe du Monde 2026', 'Cameroon Home World Cup 2026'), tags: ['new', 'featured'], player: ['MBEUMO', 20] }));
   J('cmr-wc-a', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F6', c3: '#0B7A3E', n: '#0B6B3A' },
-    Object.assign(ph('cmr-wc-a'), { scene: true, name: T('Cameroun Extérieur Coupe du Monde 2026', 'Cameroon Away World Cup 2026'), tags: ['new'], player: ['MBEUMO', 10] }));
-  J('cmr-g', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#3F9A4B', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-g'), { name: T('Cameroun Vert 26/27', 'Cameroon Green 26/27'), tags: ['best', 'featured'], player: ['MBEUMO', 10] }));
-  J('cmr-w', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F2', c3: '#1F7A33', n: '#1F7A33' }, Object.assign(ph('cmr-w'), { name: T('Cameroun Blanc 26/27', 'Cameroon White 26/27'), tags: ['new'], player: ['MBEUMO', 10] }));
-  J('cmr-r', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#E02A33', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-r'), { name: T('Cameroun Rouge 26/27', 'Cameroon Red 26/27'), tags: ['new'], player: ['MBEUMO', 10] }));
-  J('cmr-wc-3', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#20262F', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-wc-3'), { name: T('Cameroun Noir Coupe du Monde 2026', 'Cameroon Black World Cup 2026'), tags: ['new'], player: ['MBEUMO', 10] }));
+    Object.assign(ph('cmr-wc-a'), { scene: true, name: T('Cameroun Extérieur Coupe du Monde 2026', 'Cameroon Away World Cup 2026'), tags: ['new'], player: ['MBEUMO', 20] }));
+  J('cmr-g', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#3F9A4B', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-g'), { name: T('Cameroun Vert 26/27', 'Cameroon Green 26/27'), tags: ['best', 'featured'], player: ['MBEUMO', 20] }));
+  J('cmr-w', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F2', c3: '#1F7A33', n: '#1F7A33' }, Object.assign(ph('cmr-w'), { name: T('Cameroun Blanc 26/27', 'Cameroon White 26/27'), tags: ['new'], player: ['MBEUMO', 20] }));
+  J('cmr-r', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#E02A33', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-r'), { name: T('Cameroun Rouge 26/27', 'Cameroon Red 26/27'), tags: ['new'], player: ['MBEUMO', 20] }));
+  J('cmr-wc-3', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#20262F', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-wc-3'), { name: T('Cameroun Noir Coupe du Monde 2026', 'Cameroon Black World Cup 2026'), tags: ['new'], player: ['MBEUMO', 20] }));
 
   // ——— Boots (from Instagram: personalised pro boots — name, number or initials)
   const B = (id, name, price, art, extra = {}) => P.push(Object.assign({ id, type: 'boots', name, price, art, sizes: 'boots', cat: 'boots' }, extra));
