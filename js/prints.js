@@ -69,7 +69,7 @@
     'mci-h': { s: 'pl', c: '#FFFFFF', o: ['#1C2C5B', 20], tone: 1, m: 'crown', arch: 1 },
     'mci-a': { s: 'pl', c: '#F6E48F', tone: 1, m: 'crown', arch: 1 },
     'mci-3': { s: 'pl', c: '#1C2C5B', tone: 1, m: 'crown', arch: 1 },
-    'psg-h': { s: 'l1', c: '#FFFFFF', tone: 1, m: 'one' },
+    'psg-h': { s: 'l1', c: '#FFFFFF', l: [['#DB1232', 44]], mk: '#DB1232', tone: 1, m: 'one' },
     'juv-h': { s: 'sera', c: '#151515', o: ['#C9A24A', 16], tone: 1, m: 'ring' },
     'juv-3': { s: 'sera', c: '#C9A24A', tone: 1, m: 'ring' },
     'laz-h': { s: 'sera', c: '#FFFFFF', tone: 1, m: 'ring' },
