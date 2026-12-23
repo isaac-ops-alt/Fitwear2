@@ -33,7 +33,22 @@
       for (let k = 0; k < 5; k++) v[i * 7 + k] = d.getUint16(o + k * 2, true) / 16;
       v[i * 7 + 5] = d.getInt8(o + 10) / 127; v[i * 7 + 6] = d.getInt8(o + 11) / 127;
     }
-    return { nv, nt, fw, fh, bw, bh, v, t: new Uint16Array(buf.slice(12 + nv * 12, 12 + nv * 12 + nt * 6)) };
+    return wall({ nv, nt, fw, fh, bw, bh, v, t: new Uint16Array(buf.slice(12 + nv * 12, 12 + nv * 12 + nt * 6)) });
+  }
+  /** a dark wall down the middle, inside the body: looking into one sleeve you must not see out of the other */
+  function wall(m) {
+    let top = 1e9, low = 0, x0 = 1e9, x1 = 0; const at = i => m.v.subarray(i * 7, i * 7 + 7);
+    for (let i = 0; i < m.nv; i++) { const a = at(i); top = Math.min(top, a[1]); low = Math.max(low, a[1]); }
+    for (let i = 0; i < m.nv; i++) { const a = at(i); if (a[1] > low - (low - top) * .25) { x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); } }
+    const cx = (x0 + x1) / 2, n = 22, rows = [];
+    for (let r = 0; r <= n; r++) {
+      const y = top + (low - top) * (.10 + .87 * r / n); let w = 0, s = [0, 0, 0, 0, 0];
+      for (let i = 0; i < m.nv; i++) { const a = at(i), d = ((a[0] - cx) ** 2 + (a[1] - y) ** 2) / 1600; if (d < 9) { const k = Math.exp(-d) + 1e-4; w += k; for (let j = 0; j < 5; j++) s[j] += a[j] * k; } }
+      if (w) rows.push(s.map(q => q / w));
+    }
+    const v = new Float32Array((m.nv + rows.length * 2) * 7), t = new Uint16Array((m.nt + (rows.length - 1) * 2) * 3); v.set(m.v); t.set(m.t);
+    rows.forEach((r, i) => { const o = (m.nv + i * 2) * 7; v.set([r[0], r[1], r[2], r[3], 0, 3, 0], o); v.set([r[0], r[1], r[2], r[3], r[4] * .9, 3, 0], o + 7); if (i) { const a = m.nv + i * 2; t.set([a - 2, a - 1, a, a - 1, a + 1, a], (m.nt + (i - 1) * 2) * 3); } });
+    m.nt += (rows.length - 1) * 2; m.v = v; m.t = t; return m;
   }
   // the fold map is a grey picture; the print needs it as transparency
   function shadeOf(img) {
@@ -96,12 +111,12 @@
   /* ---------- drawing ---------- */
   const VS = `attribute vec2 f,b,n; attribute float z;
   uniform vec4 F,B; uniform vec4 size; uniform vec2 res; uniform vec4 cam; uniform float side,ang,lag,w,flare,H;
-  varying vec2 uv, uo; varying vec3 N; varying float seam;
+  varying vec2 uv, uo; varying vec3 N; varying float seam, deep;
   void main(){
-    vec2 q = mix(f*F.x+F.yz, b*B.x+B.yz, w); float d = clamp((q.y-F.w)/H, 0., 1.);
+    deep = step(2., n.x); vec2 q = mix(f*F.x+F.yz, b*B.x+B.yz, w); float d = clamp((q.y-F.w)/H, 0., 1.);
     float fl = 1. + flare*d*d; q.x *= fl; float Z = z*F.x*side*fl;
     float a = ang - lag*(.12+.88*d*d) - lag*.35*smoothstep(.45,1.1,abs(q.x)/H*2.);
-    float c = cos(a), s = sin(a); vec3 m = vec3(n, side*sqrt(max(0., 1.-dot(n,n))));
+    float c = cos(a), s = sin(a); vec3 m = vec3(n*(1.-deep), side*sqrt(max(0., 1.-dot(n,n))));
     N = vec3(m.x*c + m.z*s, m.y, -m.x*s + m.z*c);
     float X = q.x*c + Z*s, D = -q.x*s + Z*c, k = 1./(1. - D*cam.x);
     vec2 o = vec2(cam.y + X*k, cam.z + (q.y-cam.z)*k);
@@ -109,9 +124,10 @@
     vec2 a1 = f/size.xy, a2 = vec2(1.-b.x/size.z, b.y/size.w); uv = side > 0. ? a1 : a2; uo = side > 0. ? a2 : a1;
     seam = 1. - smoothstep(0., .11*H*.62, z*F.x);
   }`;
-  const FS = `precision highp float; varying vec2 uv, uo; varying vec3 N; varying float seam; uniform sampler2D tex, oth; uniform float m;
+  const FS = `precision highp float; varying vec2 uv, uo; varying vec3 N; varying float seam, deep; uniform sampler2D tex, oth; uniform float m;
   void main(){
     // where the two photos meet, each one fades into the other
+    if (deep > .5) { vec3 b = texture2D(tex, uv, 7.).rgb; gl_FragColor = vec4(b*.10, 1.); return; }
     float k = seam*seam*m, inn = smoothstep(.10, .30, -N.z)*m; vec4 t = texture2D(tex, uv, k*2.6), o = texture2D(oth, uo, k*2.6); t = mix(t, o, .5*k*step(.6, o.a)); if (t.a < .04) discard;
     t = mix(t, vec4(t.rgb/max(t.a,.25), 1.), m);          // edge pixels of a cutout are half see-through: solid while it turns
     vec3 n = normalize(N), L = normalize(vec3(-.42,-.5,.76));
