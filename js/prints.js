@@ -35,6 +35,7 @@
   };
   // per shirt: s style, c colour, o [outline colour, width], sh [shadow colour, dx, dy], in inline colour, f facet colour, g [top, bottom] gradient, tone tonal pattern, m foot mark, arch curved name (r radius, dy shift: share of the shirt height; cs letter size), on outline on the name, nk number size, ny number shift, mx name width limit, alt redrawn digits (mx9: foot mark on the 9), sd [dx, dy] solid drop shadow in the outline colour
   const SHIRTS = {
+    'mia-a': { s: 'mls', c: '#8FD9DB', in: '#F4F3F8', m: 'shield', cs: 1.06, dy: .017, nk: .905, ny: .03 },
     'mia-b': { s: 'mls', c: '#F6CBD8', in: '#17161A', m: 'shield', cs: 1.12, dy: .054, nk: .95, ny: .078 },
     'riv-h': { s: 'riv', c: '#0D0D0F', o: ['#FFFFFF', 34], m: 'none', cs: .88, dy: .088, nk: .8, ny: .1 },
     'ars-h': { s: 'ars', c: '#FFFFFF', o: ['#8C0D26', 78], m: 'cannon' },
@@ -154,7 +155,7 @@
   /** Number, centred on x, top at y, h high; maxW keeps wide pairs on the shirt */
   function number(id, uid, num, h, x, y, maxW) {
     const s = SHIRTS[id]; if (s.nk) { y -= h * (s.nk - 1) / 2; h *= s.nk; } if (s.ny) y += h / .305 * s.ny; const set = DIGITS[s.s], mls = s.s === 'mls', line = s.s === 'bay' || mls, gap = GAP[s.s]; let at = 0; const back = [], front = [];
-    const ink = lum(s.c) > .45 ? (s.o && lum(s.o[0]) < .5 ? s.o[0] : '#1B1B22') : '#FFFFFF';
+    const ink = mls ? s.in : lum(s.c) > .45 ? (s.o && lum(s.o[0]) < .5 ? s.o[0] : '#1B1B22') : '#FFFFFF';
     for (const c of String(num)) {
       const d = (s.alt && s.alt[c]) || set[c]; if (!d) continue;
       const put = (p, a) => `<path d="${p}" transform="translate(${at + (a && a.dx || 0)},${a && a.dy || 0})" ${a.x}/>`;
