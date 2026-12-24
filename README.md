@@ -38,3 +38,8 @@ After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch th
 - **Small copies:** `img/products/t/` holds ~200 px versions for thumbnails. If one is missing the site uses the full photo. When you replace a photo, delete its copy in `t/` (or make a new one), otherwise the thumbnail stays old.
 - **Caching:** `vercel.json` lets browsers keep CSS/JS/fonts for a year (so always bump `?v=`) and photos for a day.
 - **Pictures arrive whole:** put printed jerseys on a page with `Art.mount()` / `Art.reveal()` (`js/art.js`), never with plain `innerHTML`, so the name never shows without its shirt.
+
+## Currency
+
+- The visitor's country picks the currency (`curOf` in `js/app.js`). `api/geo.js` runs on Vercel and returns the country; locally it does not exist, so the device's clock is used.
+- Try a country: `/?pays=CN`. Rates: `store.fx` in `js/data.js` (FCFA per unit), refresh them now and then.

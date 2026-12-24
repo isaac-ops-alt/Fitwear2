@@ -30,16 +30,28 @@
   const t = (k, ...a) => { const v = (I18N[lang] && I18N[lang][k]) ?? I18N.fr[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
   const tx = v => (v && typeof v === 'object' && !Array.isArray(v) ? (v[lang] ?? v.fr) : v);
   const money = n => (cur === 'XAF' ? fcfa(n) : foreign(n));
-  /* prices abroad: euro in Europe, pound in the UK, dollar in America. Guessed from the device's clock (nothing is sent anywhere); the visitor can change it */
-  const CUR = { XAF: 'FCFA', EUR: '€', GBP: '£', USD: '$', CAD: 'CA$' };
-  let cur = ls.get('fw-cur', '') || (() => {
+  /* currency by country: Cameroon FCFA, Schengen euro, UK pound, Canada its dollar, China yuan, everywhere else US dollar.
+     The host tells the country (/api/geo); until it answers, last visit's country or the device's clock is used. The visitor's own choice always wins.
+     To see another country's prices: ?pays=FR (two letters) at the end of the address */
+  const CUR = { XAF: 'FCFA', EUR: '€', GBP: '£', USD: '$', CAD: 'CA$', CNY: 'CN¥' };
+  // Schengen, then the other places that use the euro every day
+  const EURO = 'AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH IE CY MC AD SM VA GP MQ GF RE YT PM BL MF'.split(' ');
+  const curOf = c => (c === 'CM' ? 'XAF' : c === 'CA' ? 'CAD' : c === 'CN' ? 'CNY' : ['GB', 'GG', 'JE', 'IM'].includes(c) ? 'GBP' : EURO.includes(c) ? 'EUR' : 'USD');
+  const country2 = c => { const v = String(c || '').toUpperCase(); return /^[A-Z]{2}$/.test(v) ? v : ''; };
+  function clockCountry() {
     let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
-    if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$|^GB/.test(z)) return 'GBP';
-    if (/^Europe\/|^Atlantic\/(Canary|Madeira|Azores)$/.test(z)) return 'EUR';
-    if (/^Canada\/|^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit)$/.test(z)) return 'CAD';
-    return /^(America|US)\/|^Pacific\/Honolulu$/.test(z) ? 'USD' : 'XAF';
-  })();
-  if (!CUR[cur]) cur = 'XAF';
+    if (!z || /^(UTC|Etc\/.*|Africa\/(Douala|Lagos))$/.test(z)) return 'CM';       // some phones write Cameroon's time as Lagos
+    if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$|^GB/.test(z)) return 'GB';
+    if (/^Europe\/(Moscow|Istanbul|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Podgorica|Chisinau|Samara|Volgograd|Saratov|Kaliningrad|Kirov|Astrakhan|Ulyanovsk|Simferopol|Uzhgorod|Zaporozhye)$/.test(z)) return 'US';
+    if (/^Europe\/|^Atlantic\/(Canary|Madeira|Azores|Reykjavik)$/.test(z)) return 'FR';
+    if (/^Canada\/|^America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Thunder_Bay|Nipigon|Rainy_River|Swift_Current|Atikokan|Blanc-Sablon|Pangnirtung)$/.test(z)) return 'CA';
+    return /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(z) ? 'CN' : 'US';
+  }
+  const askedFor = country2(new URLSearchParams(location.search).get('pays'));
+  const known = askedFor || country2(ls.get('fw-geo', ''));
+  let land = known || clockCountry(), sure = !!known;                                      // sure = a real country, not a guess from the clock
+  let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
+  let cur = picked || curOf(land);
   const inCur = n => { const v = (n / store.fx[cur]).toFixed(2); return lang === 'fr' ? v.replace('.', ',') : v; };
   const foreign = n => (cur === 'EUR' ? `${inCur(n)} €` : CUR[cur] + inCur(n));
   /** price as big figures + small currency */
@@ -708,9 +720,8 @@
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   const co = (() => {
     const s = ls.get('fw-checkout', null) || {}, str = v => (typeof v === 'string' ? v : '');
-    const o = { place: s.place === 'cm' || s.place === 'intl' ? s.place : cur === 'XAF' ? 'cm' : 'intl' };
+    const o = { place: s.place === 'cm' || s.place === 'intl' ? s.place : '' };
     ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'countryOther', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); });
-    if (!o.country) o.country = { GBP: 'GB', USD: 'US', CAD: 'CA' }[cur] || '';
     return o;
   })();
   const ZICON = {
@@ -718,6 +729,14 @@
     cmr: '<svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg>',
     intl: '<svg viewBox="0 0 24 24"><path d="M2.5 14.5l19-7-3.5-1.5-6 2.2L6 4.5 4 5.5l4.2 4.5-3.7 1.4L2.8 10 1.5 10.7z"/><path d="M3 20h18"/></svg>'
   };
+  // first visit: open the form on the visitor's own country. Anything already filled in is left alone
+  let coTouched = !!co.place;
+  function coGuess() {
+    if (coTouched) return;
+    co.place = land === 'CM' ? 'cm' : 'intl';
+    co.country = land !== 'CM' && (sure || land === 'GB' || land === 'CA') && store.countries.some(c => c[0] === land) ? land : '';
+  }
+  coGuess();
   /* ---------- delivery form: Cameroon and International ask for different things ---------- */
   const OTHER = '__other';
   // [key, label, hint, options for the input]; `opt` = may stay empty
@@ -923,14 +942,14 @@
   })();
   $('#coForm').addEventListener('input', e => {
     const k = e.target.dataset.co; if (!k) return;
-    co[k] = e.target.value; ls.set('fw-checkout', co);
+    co[k] = e.target.value; coTouched = true; ls.set('fw-checkout', co);
     const f = coFields().find(x => x[0] === k); if (f && coOk(f)) e.target.parentElement.classList.remove('err');
     renderCo(); renderTotals();
     if (co[k] === OTHER) { const n = $(`#coForm [data-co="${k}Other"]`); if (n) n.focus(); }      // "other": straight to typing the name
   });
   $('#coForm').addEventListener('click', e => {
     const b = e.target.closest('[data-place]'); if (!b || co.place === b.dataset.place) return;
-    co.place = b.dataset.place; ls.set('fw-checkout', co); renderCo(); renderTotals();
+    co.place = b.dataset.place; coTouched = true; ls.set('fw-checkout', co); renderCo(); renderTotals();
   });
   $('#cOrder').addEventListener('click', e => {
     const miss = coMissing();
@@ -1230,10 +1249,19 @@
   }
 
   /* ---------- lang toggle ---------- */
-  $$('[data-cur]').forEach(s => {
-    s.innerHTML = Object.keys(CUR).map(c => `<option value="${c}">${c === 'XAF' ? 'FCFA' : `${CUR[c]} ${c}`}</option>`).join(''); s.value = cur;
-    s.addEventListener('change', () => { cur = s.value; ls.set('fw-cur', cur); $$('[data-cur]').forEach(x => { x.value = cur; }); applyLang(); });
-  });
+  const curName = c => (c === 'XAF' ? 'FCFA' : `${CUR[c]} ${c}`);
+  function curMenus() {
+    $$('[data-cur]').forEach(s => { s.innerHTML = `<option value="">Auto · ${curName(curOf(land))}</option>` + Object.keys(CUR).map(c => `<option value="${c}">${curName(c)}</option>`).join(''); s.value = picked; });
+  }
+  function setCur() { const c = picked || curOf(land), change = c !== cur; cur = c; curMenus(); if (change) applyLang(); }
+  $$('[data-cur]').forEach(s => s.addEventListener('change', () => { picked = s.value; ls.set('fw-pick', picked); setCur(); }));
+  curMenus();
+  // where the visitor really is (the clock can be wrong, or the phone may have travelled)
+  if (!askedFor) fetch('api/geo', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(g => {
+    const c = g && country2(g.country); if (!c) return;
+    ls.set('fw-geo', c); if (c === land && sure) return;
+    land = c; sure = true; coGuess(); renderCo(); renderTotals(); setCur();
+  }).catch(() => { /* offline or no answer: keep the first guess */ });
   $('#langBtn').addEventListener('click', () => {
     lang = lang === 'fr' ? 'en' : 'fr'; ls.set('fw-lang', lang);
     applyLang();
