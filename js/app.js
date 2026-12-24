@@ -708,8 +708,55 @@
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   const co = (() => {
     const s = ls.get('fw-checkout', null) || {}, str = v => (typeof v === 'string' ? v : '');
-    return { name: str(s.name), addr: str(s.addr), zone: store.zones.some(z => z.id === s.zone) ? s.zone : store.zones[0].id };
+    const o = { place: s.place === 'cm' || s.place === 'intl' ? s.place : cur === 'XAF' ? 'cm' : 'intl' };
+    ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'countryOther', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); });
+    if (!o.country) o.country = { GBP: 'GB', USD: 'US', CAD: 'CA' }[cur] || '';
+    return o;
   })();
+  const ZICON = {
+    dla: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cmr: '<svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg>',
+    intl: '<svg viewBox="0 0 24 24"><path d="M2.5 14.5l19-7-3.5-1.5-6 2.2L6 4.5 4 5.5l4.2 4.5-3.7 1.4L2.8 10 1.5 10.7z"/><path d="M3 20h18"/></svg>'
+  };
+  /* ---------- delivery form: Cameroon and International ask for different things ---------- */
+  const OTHER = '__other';
+  // [key, label, hint, options for the input]; `opt` = may stay empty
+  function coFields() {
+    const wide = { wide: 1 }, name = ['name', t('coName'), '', { auto: 'name', wide: 1 }];
+    if (co.place === 'cm') return [name,
+      ['city', t('coCity'), t('coPick'), { list: [...store.cities.map(c => [c, c]), [OTHER, t('coCityOther')]] }],
+      ...(co.city === OTHER ? [['cityOther', t('coCityName'), t('coCityHint'), {}]] : []),
+      ['area', t('coArea'), t('coAreaHint'), co.city === OTHER ? wide : {}],
+      ['spot', t('coSpot'), t('coSpotHint'), wide]];
+    const state = ['US', 'CA'].includes(co.country);
+    return [name,
+      ['country', t('coCountry'), t('coPick'), { list: [...store.countries.map(c => [c[0], lang === 'fr' ? c[1] : c[2]]), [OTHER, t('coCountryOther')]], wide: co.country !== OTHER }],
+      ...(co.country === OTHER ? [['countryOther', t('coCountryName'), '', { auto: 'country-name' }]] : []),
+      ['street', t('coStreet'), t('coStreetHint'), { auto: 'street-address', wide: 1 }],
+      ['town', t('coTown'), '', { auto: 'address-level2' }], ['zip', t('coZip'), '', { auto: 'postal-code', opt: !['FR', 'CA', 'US', 'GB', 'BE', 'DE', 'CH', 'IT', 'ES', 'PT', 'NL', 'LU'].includes(co.country) }],
+      ...(state ? [['region', t('coRegion'), '', { auto: 'address-level1', wide: 1 }]] : []),
+      ['phone', t('coPhone'), t('coPhoneHint'), { auto: 'tel', type: 'tel', wide: 1 }]];
+  }
+  const coOk = f => (f[0] === 'phone' ? co.phone.replace(/\D/g, '').length >= 7 : !!co[f[0]].trim()) || (f[3] && f[3].opt);
+  const coMissing = () => coFields().filter(f => !coOk(f));
+  const coCity = () => (co.place === 'cm' ? (co.city === OTHER ? co.cityOther.trim() : co.city) : co.town.trim());
+  const coCountry = () => { if (co.country === OTHER) return co.countryOther.trim(); const c = store.countries.find(x => x[0] === co.country); return c ? (lang === 'fr' ? c[1] : c[2]) : ''; };
+  const coZone = () => store.zones.find(z => z.id === (co.place === 'intl' ? 'intl' : co.city && co.city !== 'Douala' ? 'cmr' : 'dla'));
+  let coDrawn = '';
+  function renderCo() {
+    const key = [lang, co.place, co.city === OTHER, co.country === OTHER, ['US', 'CA'].includes(co.country)].join(), box = $('#coForm');
+    if (key !== coDrawn) {
+      const was = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.co : ''; coDrawn = key;
+      box.innerHTML = `<div class="co-place" role="radiogroup" aria-label="${esc(t('coZone'))}">${[['cm', t('coCm'), ZICON.cmr], ['intl', t('coIntl'), ZICON.intl]].map(([v, l, i]) => `<button type="button" role="radio" data-place="${v}" aria-checked="${co.place === v}">${i}<span>${esc(l)}</span></button>`).join('')}</div>
+        <div class="co-grid">${coFields().map(([k, label, hint, o]) => `<label class="field${o.wide ? ' co-wide' : ''}"><span class="label">${esc(label)}${o.opt ? ` <i>${esc(t('coOpt'))}</i>` : ''}</span>${o.list
+          ? `<select data-co="${k}"><option value="">${esc(hint)}</option>${o.list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`
+          : `<input data-co="${k}" type="${o.type || 'text'}" maxlength="120" placeholder="${esc(hint)}" autocomplete="${o.auto || 'off'}" enterkeyhint="next">`}</label>`).join('')}</div>
+        <p class="co-eta" id="coEta"></p>`;
+      const f = was && box.querySelector(`[data-co="${was}"]`); if (f) f.focus({ preventScroll: true });
+    }
+    $$('[data-co]', box).forEach(el => { if (el !== document.activeElement || el.value !== co[el.dataset.co]) el.value = co[el.dataset.co]; });
+    $('#coEta').textContent = tx(coZone().eta);
+  }
   // "complete your kit": cheap add-ons that are not in the cart yet
   function crossSell() {
     const has = c => cart.some(l => (byId(l.id) || {}).cat === c);
@@ -768,29 +815,26 @@
       if (f && layers.includes($('#cart'))) { f.classList.add('fresh'); freshKey = null; }
     }
     // checkout
-    const zs = $('#coZone');
-    zs.innerHTML = store.zones.map(z => `<option value="${z.id}">${esc(tx(z.label))}</option>`).join('');
-    zs.value = co.zone; $('#coName').value = co.name; $('#coAddr').value = co.addr;
+    renderCo();
     renderTotals();
   }
   function renderTotals() {
     const hc = $('#cartHeadCount'), n = String(count()); hc.hidden = !count();
     if (hc.textContent !== n) { hc.textContent = n; move(hc, [{ transform: 'scale(1.45)' }, { transform: 'none' }], 500); }
-    const zone = store.zones.find(z => z.id === co.zone) || store.zones[0];
-    const sub = subtotal();
+    const zone = coZone(), sub = subtotal();
     $('#cSub').textContent = money(sub);
-    $('#coSum').textContent = [co.name.trim(), tx(zone.label)].filter(Boolean).join(' · ');
+    $('#coSum').textContent = [co.name.trim(), coCity(), co.place === 'cm' ? t('coCm') : coCountry() || t('coIntl')].filter(Boolean).join(' · ');
     $('#cShip').textContent = zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
     countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF'; $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
     $('#cOrder').href = wa(orderMsg());
     updateBadges();
   }
   function orderMsg() {
-    const zone = store.zones.find(z => z.id === co.zone) || store.zones[0];
+    const zone = coZone();
     const lines = cart.map(l => describe(byId(l.id), l)).join('\n');
     const fee = zone.fee == null ? t('feeWa') : fcfa(zone.fee);
-    return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${tx(zone.label)} (${fee})`,
-      co.name ? `${t('waName')} : ${co.name}` : '', co.addr ? `${t('waAddr')} : ${co.addr}` : '', '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+    return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
+      `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther' && f[0] !== 'countryOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   // packaging photos: a tap opens one large, a second tap closes it
   $('#packRow').addEventListener('click', e => {
@@ -877,18 +921,25 @@
     };
     head.addEventListener('touchend', end); head.addEventListener('touchcancel', end);
   })();
-  ['coName', 'coAddr', 'coZone'].forEach(id => $('#' + id).addEventListener(id === 'coZone' ? 'change' : 'input', e => {
-    co[{ coName: 'name', coAddr: 'addr', coZone: 'zone' }[id]] = e.target.value;
-    ls.set('fw-checkout', co);
-    if (id === 'coName' && co.name.trim()) e.target.parentElement.classList.remove('err');
-    renderTotals();
-  }));
+  $('#coForm').addEventListener('input', e => {
+    const k = e.target.dataset.co; if (!k) return;
+    co[k] = e.target.value; ls.set('fw-checkout', co);
+    const f = coFields().find(x => x[0] === k); if (f && coOk(f)) e.target.parentElement.classList.remove('err');
+    renderCo(); renderTotals();
+    if (co[k] === OTHER) { const n = $(`#coForm [data-co="${k}Other"]`); if (n) n.focus(); }      // "other": straight to typing the name
+  });
+  $('#coForm').addEventListener('click', e => {
+    const b = e.target.closest('[data-place]'); if (!b || co.place === b.dataset.place) return;
+    co.place = b.dataset.place; ls.set('fw-checkout', co); renderCo(); renderTotals();
+  });
   $('#cOrder').addEventListener('click', e => {
-    if (!co.name.trim()) {
+    const miss = coMissing();
+    if (miss.length) {
       e.preventDefault();
       $('#checkout').open = true;
-      const f = $('#coName'); f.focus({ preventScroll: true }); f.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); f.parentElement.classList.add('err');
-      toast(t('needName'));
+      miss.forEach(f => $(`#coForm [data-co="${f[0]}"]`).parentElement.classList.add('err'));
+      const f = $(`#coForm [data-co="${miss[0][0]}"]`); f.focus({ preventScroll: true }); f.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      toast(miss.length > 1 ? t('needDel') : t('needOne', miss[0][1]));
       shake(f.parentElement);
       return;
     }
@@ -900,7 +951,7 @@
   });
   function openCart() {
     const el = $('#cart'), first = !layers.includes(el);
-    if (first) { shown.delete($('#cTotal')); $('#checkout').open = !co.name.trim(); $('#cartScroll').scrollTop = 0; }
+    if (first) { shown.delete($('#cTotal')); $('#checkout').open = coMissing().length > 0; $('#cartScroll').scrollTop = 0; }
     openLayer(el); renderCart(first); updateTabbar();
     const f = $('#cartBody .fresh'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
   }
@@ -1039,11 +1090,6 @@
   })();
 
   /* ---------- zones / faq / gallery ---------- */
-  const ZICON = {
-    dla: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-    cmr: '<svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg>',
-    intl: '<svg viewBox="0 0 24 24"><path d="M2.5 14.5l19-7-3.5-1.5-6 2.2L6 4.5 4 5.5l4.2 4.5-3.7 1.4L2.8 10 1.5 10.7z"/><path d="M3 20h18"/></svg>'
-  };
   function renderZones() {
     $('#zones').innerHTML = store.zones.map(z => `<div class="zone"><span class="zone-ico">${ZICON[z.id] || ZICON.cmr}</span>
       <div><b>${esc(tx(z.label))}</b><span>${esc(tx(z.eta))}</span></div>

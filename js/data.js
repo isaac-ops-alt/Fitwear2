@@ -30,6 +30,12 @@ window.FW = {
     payments: ['MTN MoMo', 'Orange Money'],
     // prices for visitors abroad. FCFA per unit: the euro is fixed for good; the others are the European Central Bank's rates of 24 Dec 2026, to refresh now and then
     fx: { EUR: 655.957, GBP: 783.53, USD: 613.33, CAD: 427 },
+    // delivery form. Cameroon: Douala and Yaoundé first, then the other big towns from A to Z; anything else is typed by the customer
+    cities: ['Douala', 'Yaoundé', 'Bafang', 'Bafia', 'Bafoussam', 'Bamenda', 'Bangangté', 'Batouri', 'Bertoua', 'Buea', 'Dschang', 'Ebolowa', 'Edéa', 'Eséka', 'Foumban', 'Garoua', 'Guider', 'Kousséri', 'Kribi', 'Kumba', 'Limbe', 'Loum', 'Maroua', 'Mbalmayo', 'Mbouda', 'Meiganga', 'Mokolo', 'Ngaoundéré', 'Nkongsamba', 'Obala', 'Sangmélima', 'Tiko', 'Yagoua'],
+    countries: [
+      ['FR', 'France', 'France'], ['CA', 'Canada', 'Canada'], ['US', 'États-Unis', 'United States'], ['GB', 'Royaume-Uni', 'United Kingdom'], ['BE', 'Belgique', 'Belgium'], ['DE', 'Allemagne', 'Germany'], ['CH', 'Suisse', 'Switzerland'], ['IT', 'Italie', 'Italy'], ['ES', 'Espagne', 'Spain'], ['PT', 'Portugal', 'Portugal'], ['NL', 'Pays-Bas', 'Netherlands'], ['LU', 'Luxembourg', 'Luxembourg'],
+      ['GA', 'Gabon', 'Gabon'], ['GQ', 'Guinée équatoriale', 'Equatorial Guinea'], ['TD', 'Tchad', 'Chad'], ['CG', 'Congo', 'Congo'], ['CD', 'RD Congo', 'DR Congo'], ['CF', 'Centrafrique', 'Central African Republic'], ['CI', "Côte d’Ivoire", 'Ivory Coast'], ['SN', 'Sénégal', 'Senegal'], ['NG', 'Nigeria', 'Nigeria'], ['AE', 'Émirats arabes unis', 'United Arab Emirates']
+    ],
     // fee: null  => "confirmed on WhatsApp"
     zones: [
       { id: 'dla',  fee: null, label: { fr: 'Douala', en: 'Douala' }, eta: { fr: 'Livraison en ville', en: 'Delivered across the city' } },
