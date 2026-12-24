@@ -123,6 +123,9 @@ window.FW = {
   J('atm-h', T('Atlético Madrid'), 'ATM', 'liga', 'home', 10000, { p: 'stripes', c1: '#FFFFFF', c2: '#D8202A', w: 24, c3: '#272E61', n: '#FFFFFF' }, Object.assign(ph('atm-h'), { gal: ['img/products/more/atm-h-1.webp', 'img/products/more/atm-h-2.webp'], player: ['ÁLVAREZ', 19] }));
   J('atm-a', T('Atlético Madrid'), 'ATM', 'liga', 'third', 10000, { p: 'thin', c1: '#C6CFD4', c2: '#D8203A', c3: '#1C2348', n: '#12489C' }, Object.assign(ph('atm-a'), { gal: ['img/products/more/atm-a-1.webp'], player: ['ÁLVAREZ', 19] }));
   J('atm-3', T('Atlético Madrid'), 'ATM', 'liga', 'away', 10000, { p: 'solid', c1: '#121317', c3: '#B9F53C', n: '#E8FF00' }, Object.assign(ph('atm-3'), { gal: ['img/products/more/atm-3-1.webp', 'img/products/more/atm-3-2.webp'], player: ['ÁLVAREZ', 19] }));
+  // retro shirts sent on 24 Dec 2026, no price given yet: price on request
+  J('rma-98', T('Real Madrid'), 'RMA', 'liga', 'retro', null, { p: 'solid', c1: '#F5F5F5', c3: '#14182F', n: '#14182F' }, Object.assign(ph('rma-98'), { season: '98/00', gal: ['img/products/more/rma-98-1.webp', 'img/products/more/rma-98-2.webp', 'img/products/more/rma-98-3.webp', 'img/products/more/rma-98-4.webp'], tags: ['new'], player: ['RAÚL', 7] }));
+  J('bar-99', T('FC Barcelone', 'FC Barcelona'), 'BAR', 'liga', 'retro', null, { p: 'half', c1: '#D8241F', c2: '#1B3FA8', c3: '#1B2450', n: '#F3E2A6' }, Object.assign(ph('bar-99'), { name: T('FC Barcelone Rétro Centenaire 1999', 'FC Barcelona Retro Centenary 1999'), season: '1999', gal: ['img/products/more/bar-99-1.webp', 'img/products/more/bar-99-2.webp', 'img/products/more/bar-99-3.webp'], tags: ['new'], player: ['RIVALDO', 11] }));
 
   // ——— Serie A
   J('int-h', T('Inter Milan'), 'INT', 'seriea', 'home', 10000, { p: 'stripes', c1: '#0A0A0A', c2: '#0068A8', w: 30, c3: '#FFFFFF', n: '#F2C14E' }, Object.assign(ph('int-h'), { gal: ['img/products/more/int-h-1.webp', 'img/products/more/int-h-2.webp', 'img/products/more/int-h-3.webp', 'img/products/more/int-h-4.webp'], tags: ['featured'], player: ['LAUTARO', 10] }));
@@ -158,6 +161,8 @@ window.FW = {
   J('b04-a', T('Bayer Leverkusen'), 'B04', 'bundes', 'away', 10000, { p: 'solid', c1: '#A9CDE4', c3: '#173A63', n: '#14263F' }, Object.assign(ph('b04-a'), { tags: ['new'] }));
   J('rbl-h', T('RB Leipzig'), 'RBL', 'bundes', 'home', 10000, { p: 'thin', c1: '#F6F5F2', c2: '#C23A43', c3: '#B0202B', n: '#B0202B' }, Object.assign(ph('rbl-h'), { tags: ['new'] }));
   J('rbl-3', T('RB Leipzig'), 'RBL', 'bundes', 'third', 10000, { p: 'shards', c1: '#1B2F78', c2: '#3E9BE0', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('rbl-3'), { tags: ['new'] }));
+  // retro shirts sent on 24 Dec 2026, no price given yet: price on request
+  J('bay-99', T('Bayern Munich'), 'BAY', 'bundes', 'retro', null, { p: 'solid', c1: '#AEB6BB', c3: '#6E1020', n: '#14182F' }, Object.assign(ph('bay-99'), { season: '98/99', gal: ['img/products/more/bay-99-1.webp', 'img/products/more/bay-99-2.webp', 'img/products/more/bay-99-3.webp', 'img/products/more/bay-99-4.webp'], tags: ['new'], player: ['EFFENBERG', 11] }));
 
   // ——— Ligue 1
   J('psg-h', T('Paris Saint-Germain'), 'PSG', 'l1', 'home', 10000, { p: 'band', c1: '#1B45B4', c2: '#E0202E', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('psg-h'), { gal: ['img/products/more/psg-h-1.webp', 'img/products/more/psg-h-2.webp', 'img/products/more/psg-h-3.webp'], tags: ['new'], player: ['O.DEMBÉLÉ', 10] }));
@@ -189,6 +194,8 @@ window.FW = {
   J('ben-h', T('Benfica'), 'SLB', 'world', 'home', 10000, { p: 'solid', c1: '#E3242B', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('ben-h'), { gal: ['img/products/more/ben-h-1.webp', 'img/products/more/ben-h-2.webp', 'img/products/more/ben-h-3.webp'], tags: ['new'] }));
   J('ben-a', T('Benfica'), 'SLB', 'world', 'away', 10000, { p: 'solid', c1: '#F4F2F3', c3: '#E0161E', n: '#E0161E' }, Object.assign(ph('ben-a'), { tags: ['new'] }));
   J('por-a', T('FC Porto'), 'FCP', 'world', 'away', 10000, { p: 'solid', c1: '#45203F', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('por-a'), { gal: ['img/products/more/por-a-1.webp', 'img/products/more/por-a-2.webp'], tags: ['new'] }));
+  J('nas-h', T('Al-Nassr'), 'NAS', 'world', 'home', 10000, { p: 'solid', c1: '#F4EA5B', c3: '#241F45', n: '#241F45' }, Object.assign(ph('nas-h'), { gal: ['img/products/more/nas-h-1.webp', 'img/products/more/nas-h-2.webp'], tags: ['new'], player: ['RONALDO', 7] }));
+  J('nas-3', T('Al-Nassr'), 'NAS', 'world', 'third', 10000, { p: 'solid', c1: '#F7F6F1', c3: '#B99A4E', n: '#5C4513' }, Object.assign(ph('nas-3'), { gal: ['img/products/more/nas-3-1.webp', 'img/products/more/nas-3-2.webp', 'img/products/more/nas-3-3.webp'], tags: ['new'], player: ['RONALDO', 7] }));
 
   // ——— National teams
   J('cmr-wc-h', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'home', 10000, { p: 'solid', c1: '#0B5A3C', c3: '#FCD116', n: '#FCD116' },
@@ -199,6 +206,8 @@ window.FW = {
   J('cmr-w', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'away', 10000, { p: 'solid', c1: '#F4F4F2', c3: '#1F7A33', n: '#1F7A33' }, Object.assign(ph('cmr-w'), { name: T('Cameroun Blanc 26/27', 'Cameroon White 26/27'), tags: ['new'], player: ['MBEUMO', 20] }));
   J('cmr-r', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#E02A33', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-r'), { name: T('Cameroun Rouge 26/27', 'Cameroon Red 26/27'), tags: ['new'], player: ['MBEUMO', 20] }));
   J('cmr-wc-3', T('Cameroun', 'Cameroon'), 'CMR', 'nat', 'third', 10000, { p: 'solid', c1: '#20262F', c3: '#FCD116', n: '#FCD116' }, Object.assign(ph('cmr-wc-3'), { name: T('Cameroun Noir Coupe du Monde 2026', 'Cameroon Black World Cup 2026'), tags: ['new'], player: ['MBEUMO', 20] }));
+  // retro shirts sent on 24 Dec 2026, no price given yet: price on request
+  J('fra-98', T('France'), 'FRA', 'nat', 'retro', null, { p: 'solid', c1: '#1B3FA8', c3: '#FFFFFF', n: '#FFFFFF' }, Object.assign(ph('fra-98'), { name: T('France Rétro Coupe du Monde 98', 'France Retro World Cup 98'), season: '1998', gal: ['img/products/more/fra-98-1.webp', 'img/products/more/fra-98-2.webp', 'img/products/more/fra-98-3.webp', 'img/products/more/fra-98-4.webp'], tags: ['new'], player: ['ZIDANE', 10] }));
 
   // ——— Boots (from Instagram: personalised pro boots — name, number or initials)
   const B = (id, name, price, art, extra = {}) => P.push(Object.assign({ id, type: 'boots', name, price, art, sizes: 'boots', cat: 'boots' }, extra));
@@ -242,15 +251,15 @@ window.FW = {
   bag('bag-puma', 'Puma', 'Puma', 'bag-puma', {});
   bag('bag-adidas-trefoil', 'adidas Originals', 'adidas Originals', 'bag-adidas-trefoil', {});
   bag('bag-nike-pouch', 'Nike pochette', 'Nike pouch', 'bag-nike-pouch', { variants: [C.green, C.black], variantImg: [gi('bag-nike-pouch'), mi('bag-nike-group')], gal: [mi('bag-nike-group')] });
-  // photos sent by Fit Wear on WhatsApp (22 Dec 2026), no price given yet: price on request
+  // photos sent by Fit Wear on WhatsApp (22 Dec 2026); ball prices from the chat, 23 Dec. No price = on request
   const ball = (id, name, n, extra) => G(id, name, 'balls', null, 'one', Object.assign({ img: gi(id) }, n ? { gal: Array.from({ length: n }, (_, k) => mi(`${id}-${k + 1}`)) } : {}, extra));
-  ball('ball-ucl-finale', T('Ballon adidas Ligue des champions « Budapest 26 »', 'adidas Champions League ball “Budapest 26”'), 3, { tags: ['new'] });
-  ball('ball-ucl-star', T('Ballon adidas Ligue des champions — Blanc & Multicolore', 'adidas Champions League ball — White & Multicolour'), 3, { tags: ['new'] });
-  ball('ball-cwc', T('Ballon adidas Mondial des Clubs 25', 'adidas Club World Cup 25 ball'), 3, { tags: ['new'] });
-  ball('ball-puma-pl', T('Ballon Puma Premier League', 'Puma Premier League ball'), 0, { tags: ['new'] });
-  ball('ball-flight', T('Ballon Nike Flight 24/25', 'Nike Flight 24/25 ball'), 2, {});
-  ball('ball-mls', T('Ballon adidas MLS Pro', 'adidas MLS Pro ball'), 3, {});
-  ball('ball-tiro', T('Ballon adidas Tiro Pro', 'adidas Tiro Pro ball'), 2, {});
+  ball('ball-ucl-finale', T('Ballon adidas Ligue des champions « Budapest 26 »', 'adidas Champions League ball “Budapest 26”'), 3, { price: 20000, tags: ['new'] });
+  ball('ball-ucl-star', T('Ballon adidas Ligue des champions — Blanc & Multicolore', 'adidas Champions League ball — White & Multicolour'), 3, { price: 20000, tags: ['new'] });
+  ball('ball-cwc', T('Ballon adidas Mondial des Clubs 25', 'adidas Club World Cup 25 ball'), 3, { price: 17000, tags: ['new'] });
+  ball('ball-puma-pl', T('Ballon Puma Premier League', 'Puma Premier League ball'), 0, { price: 17000, tags: ['new'] });
+  ball('ball-flight', T('Ballon Nike Flight 24/25', 'Nike Flight 24/25 ball'), 2, { price: 17000 });
+  ball('ball-mls', T('Ballon adidas MLS Pro', 'adidas MLS Pro ball'), 3, { price: 17000 });
+  ball('ball-tiro', T('Ballon adidas Tiro Pro', 'adidas Tiro Pro ball'), 2, { price: 15000 });
   ball('ball-nike-star', T('Ballon Nike étoiles', 'Nike star ball'), 0, { img: gi('ball-nike-star-green'), variants: [C.green, T('Orange', 'Orange')], variantImg: [gi('ball-nike-star-green'), gi('ball-nike-star-orange')] });
   G('bas-coupes', T('Bas coupés', 'Cut socks'), 'socks', null, 'one', {
     tags: ['new'], img: gi('cut-blue'), variants: [C.blue, C.white, C.red, C.black, C.yellow, T('Orange', 'Orange'), T('Vert fluo', 'Neon green')],
