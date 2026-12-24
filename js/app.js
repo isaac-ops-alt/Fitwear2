@@ -47,8 +47,17 @@
     if (/^Canada\/|^America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Thunder_Bay|Nipigon|Rainy_River|Swift_Current|Atikokan|Blanc-Sablon|Pangnirtung)$/.test(z)) return 'CA';
     return /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(z) ? 'CN' : 'US';
   }
+  /** A VPN or a roaming line can show another country: a phone set to China's or Cameroon's own time is believed first */
+  function trueCountry(c) {
+    if (!c) return c;
+    let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+    if (/^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(z)) return 'CN';
+    if (z === 'Africa/Douala') return 'CM';
+    if (z === 'Africa/Lagos' && !['NG', 'BJ', 'NE', 'TD', 'CF', 'GA', 'CG', 'CD', 'GQ', 'AO'].includes(c)) return 'CM';
+    return c;
+  }
   const askedFor = country2(new URLSearchParams(location.search).get('pays'));
-  const known = askedFor || country2(ls.get('fw-geo', ''));
+  const known = askedFor || trueCountry(country2(ls.get('fw-geo', '')));
   let land = known || clockCountry(), sure = !!known;                                      // sure = a real country, not a guess from the clock
   let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
   let cur = picked || curOf(land);
@@ -721,7 +730,7 @@
   const co = (() => {
     const s = ls.get('fw-checkout', null) || {}, str = v => (typeof v === 'string' ? v : '');
     const o = { place: s.place === 'cm' || s.place === 'intl' ? s.place : '' };
-    ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); });
+    ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); }); o.how = s.how === 'pick' ? 'pick' : 'home';
     return o;
   })();
   const ZICON = {
@@ -748,11 +757,12 @@
       ...(co.city === OTHER ? [['cityOther', t('coCityName'), t('coCityHint'), {}]] : []),
       ['area', t('coArea'), t('coAreaHint'), co.city === OTHER ? wide : {}],
       ['spot', t('coSpot'), t('coSpotHint'), wide]];
-    const state = ['US', 'CA'].includes(co.country);
+    const state = ['US', 'CA'].includes(co.country), pick = co.how === 'pick';      // picked up: the town is enough
     return [name,
       ['country', t('coCountry'), t('coPick'), { list: store.countries.map(c => [c[0], lang === 'fr' ? c[1] : c[2]]), wide: 1 }],
-      ['street', t('coStreet'), t('coStreetHint'), { auto: 'street-address', wide: 1 }],
-      ['town', t('coTown'), '', { auto: 'address-level2' }], ['zip', t('coZip'), '', { auto: 'postal-code' }],
+      ['how', t('coHow'), '', { list: [['home', t('coHome')], ['pick', t('coPickup')]], wide: 1 }],
+      ...(pick ? [] : [['street', t('coStreet'), t('coStreetHint'), { auto: 'street-address', wide: 1 }]]),
+      ['town', t('coTown'), '', { auto: 'address-level2', wide: pick }], ...(pick ? [] : [['zip', t('coZip'), '', { auto: 'postal-code' }]]),
       ...(state ? [['region', t('coRegion'), '', { auto: 'address-level1', wide: 1 }]] : []),
       ['phone', t('coPhone'), t('coPhoneHint'), { auto: 'tel', type: 'tel', wide: 1 }]];
   }
@@ -764,12 +774,12 @@
   const coKilo = () => { const c = co.place === 'intl' && store.countries.find(x => x[0] === co.country); return (c && c[4]) || 0; };      // delivery abroad is paid by weight
   let coDrawn = '';
   function renderCo() {
-    const key = [lang, co.place, co.city === OTHER, ['US', 'CA'].includes(co.country)].join(), box = $('#coForm');
+    const key = [lang, co.place, co.city === OTHER, ['US', 'CA'].includes(co.country), co.how].join(), box = $('#coForm');
     if (key !== coDrawn) {
       const was = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.co : ''; coDrawn = key;
       box.innerHTML = `<div class="co-place" role="radiogroup" aria-label="${esc(t('coZone'))}">${[['cm', t('coCm'), ZICON.cmr], ['intl', t('coIntl'), ZICON.intl]].map(([v, l, i]) => `<button type="button" role="radio" data-place="${v}" aria-checked="${co.place === v}">${i}<span>${esc(l)}</span></button>`).join('')}</div>
         <div class="co-grid">${coFields().map(([k, label, hint, o]) => `<label class="field${o.wide ? ' co-wide' : ''}"><span class="label">${esc(label)}${o.opt ? ` <i>${esc(t('coOpt'))}</i>` : ''}</span>${o.list
-          ? `<select data-co="${k}"><option value="">${esc(hint)}</option>${o.list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`
+          ? `<select data-co="${k}">${hint ? `<option value="">${esc(hint)}</option>` : ''}${o.list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`
           : `<input data-co="${k}" type="${o.type || 'text'}" maxlength="120" placeholder="${esc(hint)}" autocomplete="${o.auto || 'off'}" enterkeyhint="next">`}</label>`).join('')}</div>
         <p class="co-eta" id="coEta"></p>`;
       const f = was && box.querySelector(`[data-co="${was}"]`); if (f) f.focus({ preventScroll: true });
@@ -855,7 +865,7 @@
     const lines = cart.map(l => describe(byId(l.id), l)).join('\n');
     const fee = coKilo() ? `${t('perKg', fcfa(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
     return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
-      `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+      `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : k === 'how' ? t(co.how === 'pick' ? 'coPickup' : 'coHome') : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   // packaging photos: a tap opens one large, a second tap closes it
   $('#packRow').addEventListener('click', e => {
@@ -1260,7 +1270,7 @@
   curMenus();
   // where the visitor really is (the clock can be wrong, or the phone may have travelled)
   if (!askedFor) fetch('api/geo', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(g => {
-    const c = g && country2(g.country); if (!c) return;
+    const c = trueCountry(g && country2(g.country)); if (!c) return;
     ls.set('fw-geo', c); if (c === land && sure) return;
     land = c; sure = true; coGuess(); renderCo(); renderTotals(); setCur();
   }).catch(() => { /* offline or no answer: keep the first guess */ });

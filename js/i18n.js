@@ -15,7 +15,7 @@ window.FWi18n = {
     tileClubs: 'Clubs', tileClubsP: 'Premier League, LaLiga, Serie A, Bundesliga, Ligue 1',
     tileNat: 'Sélections', tileNatP: 'Les Lions Indomptables 26/27 : vert, blanc, rouge',
     tileRetro: 'Premier League', tileRetroP: 'Arsenal, United, Liverpool, Chelsea…',
-    tileBoots: 'Crampons', tileBootsP: 'Nike, adidas, Puma — FG & TF, du 39 au 48',
+    tileBoots: 'Crampons', tileBootsP: 'Nike, adidas, Puma — FG & TF, du 40 au 45',
     tileGear: 'Équipement', tileGearP: 'Protège-tibias, chaussettes, sacs à chaussures',
     featKicker: 'Les plus demandés', featTitle: 'Top du vestiaire',
     shopKicker: 'La boutique', shopTitle: 'Trouve ton maillot<br>en quelques secondes.',
@@ -47,7 +47,7 @@ window.FWi18n = {
     trust1: 'Livraison Douala, Cameroun & international', trust2: 'Paiement Mobile Money à la confirmation', trust3: 'Disponibilité confirmée sur WhatsApp avant paiement',
     cartTitle: 'Ton panier', coTitle: 'Infos de livraison', coName: 'Nom complet', coZone: 'Zone de livraison', coCm: 'Cameroun', coIntl: 'International', coPick: 'Choisis…', coOpt: '(facultatif)',
     coCity: 'Ville', coCityOther: 'Autre ville…', coCityName: 'Nom de ta ville', coCityHint: 'Écris ta ville', coArea: 'Quartier', coAreaHint: 'Ex. : Bonamoussadi', coSpot: 'Lieu précis de livraison', coSpotHint: 'Ex. : carrefour, rue, repère connu',
-    coCountry: 'Pays', coDays: d => `Livré en ${d} jours ouvrés, avec suivi.`, coDaysAsk: 'Délai confirmé sur WhatsApp, avec suivi.', coElse: 'Autre pays ? Écris-nous sur WhatsApp.', perKg: v => `${v} / kilo`, kgAsk: 'poids à confirmer', kgNote: v => `Livraison : ${v} le kilo, poids confirmé sur WhatsApp.`, coStreet: 'Adresse', coStreetHint: 'Numéro, rue, appartement', coTown: 'Ville', coZip: 'Code postal', coRegion: 'État / Province', coPhone: 'Téléphone', coPhoneHint: 'Avec l’indicatif : +33 6…',
+    coCountry: 'Pays', coHow: 'Mode de livraison', coHome: 'Livraison à domicile', coPickup: 'Retrait en point de retrait', coDays: d => `Livré en ${d} jours ouvrés, avec suivi.`, coDaysAsk: 'Délai confirmé sur WhatsApp, avec suivi.', coElse: 'Autre pays ? Écris-nous sur WhatsApp.', perKg: v => `${v} / kilo`, kgAsk: 'poids à confirmer', kgNote: v => `Livraison : ${v} le kilo, poids confirmé sur WhatsApp.`, coStreet: 'Adresse', coStreetHint: 'Numéro, rue, appartement', coTown: 'Ville', coZip: 'Code postal', coRegion: 'État / Province', coPhone: 'Téléphone', coPhoneHint: 'Avec l’indicatif : +33 6…',
     needDel: 'Complète tes infos de livraison', needOne: l => `Il manque : ${l}`,
     subtotal: 'Sous-total', shipping: 'Livraison', cOrder: 'Commander sur WhatsApp', cFine: "Ton panier est envoyé à Fit Wear, déjà rédigé. Rien n'est payé en ligne.",
     sgLead: 'Mesures indicatives du maillot à plat (cm). La version joueur taille plus près du corps : prends une taille au-dessus si tu hésites.',
@@ -83,7 +83,7 @@ window.FWi18n = {
     faq: [
       ['Comment passer commande ?', "Ajoute tes articles au panier, renseigne ton nom et ta zone, puis appuie sur « Commander sur WhatsApp ». Ton panier nous arrive déjà rédigé : on confirme la disponibilité, le total et le délai, puis tu paies."],
       ['Quels moyens de paiement acceptez-vous ?', "Mobile Money (MTN MoMo et Orange Money). Le paiement se fait après confirmation de ta commande sur WhatsApp — rien n'est débité sur le site."],
-      ['Livrez-vous hors de Douala et à l’étranger ?', "Oui. Nous livrons à Douala, nous expédions vers les autres villes du Cameroun par agence de voyage, et à l'international avec suivi de colis vers 7 pays : USA et Canada (10 à 14 jours ouvrés), France (7 à 10 jours ouvrés), Belgique, Allemagne, Espagne et Angleterre (délai confirmé sur WhatsApp). Tarif au kilo : France, Allemagne et Espagne 10 000 FCFA, Angleterre 12 000, Canada 15 000, USA 16 000. Les frais te sont confirmés avant paiement."],
+      ['Livrez-vous hors de Douala et à l’étranger ?', "Oui. Nous livrons à Douala, nous expédions vers les autres villes du Cameroun par agence de voyage, et à l'international, à domicile ou en point de retrait, avec suivi de colis vers 7 pays : USA et Canada (10 à 14 jours ouvrés), France (7 à 10 jours ouvrés), Belgique, Allemagne, Espagne et Angleterre (délai confirmé sur WhatsApp). Tarif au kilo : France, Allemagne et Espagne 10 000 FCFA, Angleterre 12 000, Canada 15 000, USA 16 000. Les frais te sont confirmés avant paiement."],
       ['Quelle différence entre version fan et version joueur ?', "La version fan a une coupe plus ample et confortable, idéale au quotidien. La version joueur est plus près du corps, en tissu plus léger et technique, comme sur le terrain. Si tu hésites, prends une taille au-dessus en version joueur."],
       ['Le flocage, comment ça marche ?', "Ajoute ton nom (12 caractères max.) et ton numéro au moment de choisir ta taille, ou utilise le Studio flocage pour voir le rendu en direct. On imprime exactement ce que tu vois."],
       ['Je ne trouve pas le maillot que je veux…', "Écris-nous sur WhatsApp avec le club, la saison et la taille : on peut commander la plupart des maillots de clubs et de sélections, même s'ils ne sont pas affichés sur le site."]
@@ -104,7 +104,7 @@ window.FWi18n = {
     tileClubs: 'Clubs', tileClubsP: 'Premier League, LaLiga, Serie A, Bundesliga, Ligue 1',
     tileNat: 'National teams', tileNatP: 'The Indomitable Lions 26/27: green, white, red',
     tileRetro: 'Premier League', tileRetroP: 'Arsenal, United, Liverpool, Chelsea…',
-    tileBoots: 'Boots', tileBootsP: 'Nike, adidas, Puma — FG & TF, sizes 39 to 48',
+    tileBoots: 'Boots', tileBootsP: 'Nike, adidas, Puma — FG & TF, sizes 40 to 45',
     tileGear: 'Gear', tileGearP: 'Shin guards, grip socks, boot bags',
     featKicker: 'Most wanted', featTitle: 'Locker room picks',
     shopKicker: 'The shop', shopTitle: 'Find your shirt<br>in seconds.',
@@ -136,7 +136,7 @@ window.FWi18n = {
     trust1: 'Delivery in Douala, Cameroon & worldwide', trust2: 'Mobile Money payment on confirmation', trust3: 'Stock confirmed on WhatsApp before you pay',
     cartTitle: 'Your cart', coTitle: 'Delivery details', coName: 'Full name', coZone: 'Delivery zone', coCm: 'Cameroon', coIntl: 'International', coPick: 'Choose…', coOpt: '(optional)',
     coCity: 'City', coCityOther: 'Other city…', coCityName: 'Your city', coCityHint: 'Type your city', coArea: 'Neighbourhood', coAreaHint: 'E.g. Bonamoussadi', coSpot: 'Exact delivery spot', coSpotHint: 'E.g. junction, street, landmark',
-    coCountry: 'Country', coDays: d => `Delivered in ${d} working days, tracked.`, coDaysAsk: 'Delivery time confirmed on WhatsApp, tracked.', coElse: 'Another country? Write to us on WhatsApp.', perKg: v => `${v} / kilo`, kgAsk: 'weight to confirm', kgNote: v => `Delivery: ${v} per kilo, weight confirmed on WhatsApp.`, coStreet: 'Address', coStreetHint: 'Number, street, apartment', coTown: 'City', coZip: 'Postcode / ZIP', coRegion: 'State / Province', coPhone: 'Phone', coPhoneHint: 'With country code: +44 7…',
+    coCountry: 'Country', coHow: 'How to receive it', coHome: 'Home delivery', coPickup: 'Pick-up point', coDays: d => `Delivered in ${d} working days, tracked.`, coDaysAsk: 'Delivery time confirmed on WhatsApp, tracked.', coElse: 'Another country? Write to us on WhatsApp.', perKg: v => `${v} / kilo`, kgAsk: 'weight to confirm', kgNote: v => `Delivery: ${v} per kilo, weight confirmed on WhatsApp.`, coStreet: 'Address', coStreetHint: 'Number, street, apartment', coTown: 'City', coZip: 'Postcode / ZIP', coRegion: 'State / Province', coPhone: 'Phone', coPhoneHint: 'With country code: +44 7…',
     needDel: 'Complete your delivery details', needOne: l => `Missing: ${l}`,
     subtotal: 'Subtotal', shipping: 'Delivery', cOrder: 'Order on WhatsApp', cFine: 'Your cart is sent to Fit Wear, already written. Nothing is paid online.',
     sgLead: 'Approximate measurements of the shirt laid flat (cm). Player version fits closer to the body: size up if unsure.',
@@ -171,7 +171,7 @@ window.FWi18n = {
     faq: [
       ['How do I order?', 'Add items to your cart, enter your name and zone, then tap "Order on WhatsApp". Your cart reaches us already written: we confirm stock, total and timing, then you pay.'],
       ['Which payment methods do you accept?', 'Mobile Money (MTN MoMo and Orange Money). You pay after we confirm your order on WhatsApp — nothing is charged on the website.'],
-      ['Do you deliver outside Douala and abroad?', 'Yes. We deliver in Douala, ship to other Cameroonian cities by coach agency, and abroad with tracking to 7 countries: USA and Canada (10–14 working days), France (7–10), Belgium, Germany, Spain and England (time confirmed on WhatsApp). Price per kilo: France, Germany and Spain 10,000 FCFA, England 12,000, Canada 15,000, USA 16,000. Fees are confirmed before you pay.'],
+      ['Do you deliver outside Douala and abroad?', 'Yes. We deliver in Douala, ship to other Cameroonian cities by coach agency, and abroad, to your home or a pick-up point, with tracking to 7 countries: USA and Canada (10–14 working days), France (7–10), Belgium, Germany, Spain and England (time confirmed on WhatsApp). Price per kilo: France, Germany and Spain 10,000 FCFA, England 12,000, Canada 15,000, USA 16,000. Fees are confirmed before you pay.'],
       ['Fan version vs player version?', 'The fan version has a looser, comfortable fit for everyday wear. The player version is slimmer, lighter and more technical, like on the pitch. If unsure, size up for the player version.'],
       ['How does printing work?', 'Add your name (12 characters max) and number when you pick your size, or use the Print studio to see it live. We print exactly what you see.'],
       ["I can't find the shirt I want…", "Message us on WhatsApp with the club, season and size: we can order most club and national team shirts, even if they're not listed on the site."]
