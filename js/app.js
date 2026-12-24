@@ -78,7 +78,7 @@
     p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'acc' ? 'accessoires strap bande tape brassard capitaine' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
     p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
-    p.abbr || '', ALIASES[p.abbr] || '', p.league ? Object.values([leagues.find(l => l.id === p.league).label].flatMap(l => (typeof l === 'string' ? [l] : Object.values(l)))).join(' ') : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '',
+    p.abbr || '', ALIASES[p.abbr] || '', p.league ? Object.values([leagues.find(l => l.id === p.league).label].flatMap(l => (typeof l === 'string' ? [l] : Object.values(l)))).join(' ') : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '', p.kit === 'retro' ? 'vintage classique classic ancien old' : '',
     p.brand || '', p.note ? p.note.fr + ' ' + p.note.en : '',
     p.season || '', p.surface || '', p.junior ? 'junior enfant kids' : '', (p.tags || []).join(' ')
   ].join(' '));
@@ -209,17 +209,18 @@
     if (filt.type === 'boots') return [['all', t('allGear')], ...[...new Set(products.filter(p => p.brand).map(p => p.brand))].map(b => [b, b]), ...[...new Set(products.filter(p => p.type === 'boots').map(p => p.surface))].map(s => [s, s])];
     if (filt.type === 'gear') return [['all', t('allGear')], ...[...new Set(products.filter(p => p.type === 'gear').map(p => p.cat))].map(c => [c, t('cat_' + c)])];
     if (filt.type === 'fav') return [];
-    return [['all', t('allLeagues')], ['club', t('tileClubs')], ...leagues.filter(l => products.some(p => p.league === l.id)).map(l => [l.id, tx(l.label)])];
+    return [['all', t('allLeagues')], ['club', t('tileClubs')], ...(products.some(p => p.kit === 'retro') ? [['retro', t('kit_retro')]] : []), ...leagues.filter(l => products.some(p => p.league === l.id)).map(l => [l.id, tx(l.label)])];
   }
   function renderChips() {
     const cur = (filt.type === 'all' || filt.type === 'jersey') ? filt.league : filt.sub;
     $('#chips').innerHTML = chipDefs().map(([v, l]) => `<button class="chip" data-chip="${v}" aria-pressed="${v === cur}">${esc(l)}</button>`).join('');
+    const row = $('#chips'), on = row.querySelector('[aria-pressed="true"]');       // keep the chosen one in sight on phones
+    if (on) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2;
   }
   $('#chips').addEventListener('click', e => {
     const b = e.target.closest('[data-chip]'); if (!b) return;
     if (filt.type === 'all' || filt.type === 'jersey') filt.league = b.dataset.chip; else filt.sub = b.dataset.chip;
     renderChips(); renderGrid(true);
-    b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   });
 
   /* ---------- tabs ---------- */
@@ -247,7 +248,8 @@
       if (['jersey', 'boots', 'gear'].includes(filt.type) && p.type !== filt.type) return false;
       if ((filt.type === 'all' || filt.type === 'jersey') && filt.league !== 'all') {
         if (p.type !== 'jersey') return false;
-        if (filt.league === 'club') { if (p.league === 'nat' || p.league === 'retro') return false; }
+        if (filt.league === 'club') { if (p.league === 'nat') return false; }
+        else if (filt.league === 'retro') { if (p.kit !== 'retro') return false; }      // retro shirts also stay in their own league
         else if (p.league !== filt.league) return false;
       }
       if (filt.type === 'boots' && filt.sub !== 'all') { if (filt.sub === 'junior' ? !p.junior : p.surface !== filt.sub && p.brand !== filt.sub) return false; }
