@@ -12,10 +12,15 @@
   const RAD = Math.PI / 180, SPHERE = 0.76;            // sphere radius as a share of the half canvas (room for the glow)
 
   const HOME = { n: 'DOUALA', lon: 9.70, lat: 4.05 };
+  // where Fit Wear ships. dx, dy: where the name sits; far names get a thin line back to their dot. lift: height of the flight, side: how far it swings out
   const CITIES = [
-    { n: 'PARIS', lon: 2.35, lat: 48.86, dx: 9, dy: -8 },
-    { n: 'MONTRÉAL', lon: -73.57, lat: 45.50, dx: 9, dy: -9 },
-    { n: 'NEW YORK', lon: -74.01, lat: 40.71, dx: -9, dy: 13, al: 'right' }
+    { n: 'CANADA', lon: -73.57, lat: 45.50, dx: -10, dy: -14, al: 'right', lift: .22, side: .05, speed: .25 },
+    { n: 'USA', lon: -74.01, lat: 40.71, dx: -12, dy: 16, al: 'right', lift: .16, side: -.05, speed: .22 },
+    { n: 'ANGLETERRE', en: 'ENGLAND', lon: -0.13, lat: 51.51, dx: -30, dy: -20, al: 'right', lift: .14, side: .16, speed: .34 },
+    { n: 'FRANCE', lon: 2.35, lat: 48.86, dx: -36, dy: 14, al: 'right', lift: .09, side: .06, speed: .37 },
+    { n: 'BELGIQUE', en: 'BELGIUM', lon: 4.35, lat: 50.85, dx: 6, dy: -44, lift: .11, side: -.05, speed: .31 },
+    { n: 'ESPAGNE', en: 'SPAIN', lon: -3.70, lat: 40.42, dx: -11, dy: 9, al: 'right', lift: .07, side: .24, speed: .40 },
+    { n: 'ALLEMAGNE', en: 'GERMANY', lon: 13.40, lat: 52.52, dx: 22, dy: -10, lift: .13, side: -.16, speed: .28 }
   ];
 
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
@@ -72,9 +77,10 @@
   const slerp = (a, b, t) => { const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), s = Math.sin(w), x = Math.sin((1 - t) * w) / s, y = Math.sin(t * w) / s; return [0, 1, 2].map(i => a[i] * x + b[i] * y); };
   const home = vec(HOME.lon, HOME.lat), N = 64;
   CITIES.forEach((c, i) => {
-    c.v = vec(c.lon, c.lat); c.t = i * .33; c.speed = [.34, .25, .22][i];
-    const lift = [.10, .20, .17][i];
-    c.arc = Array.from({ length: N + 1 }, (_, k) => { const t = k / N, h = 1 + Math.sin(Math.PI * t) * lift; return slerp(home, c.v, t).map(x => x * h); });
+    c.v = vec(c.lon, c.lat); c.t = i * .37;
+    // sideways direction: square to the route, so neighbours fan out instead of sharing one line
+    const s = [home[1] * c.v[2] - home[2] * c.v[1], home[2] * c.v[0] - home[0] * c.v[2], home[0] * c.v[1] - home[1] * c.v[0]], sl = Math.hypot(...s);
+    c.arc = Array.from({ length: N + 1 }, (_, k) => { const t = k / N, w = Math.sin(Math.PI * t), p = slerp(home, c.v, t).map((x, q) => x + s[q] / sl * w * c.side), l = Math.hypot(...p); return p.map(x => x / l * (1 + w * c.lift)); });
   });
 
   /* ---- state ---- */
@@ -98,7 +104,7 @@
     if (!S) return;
     gl.uniform2f(uRot, lon, lat); gl.uniform1f(uR, SPHERE); gl.uniform1f(uHot, hot); gl.uniform1f(uPx, 2 / S); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     ctx.clearRect(0, 0, S, S); ctx.lineCap = 'round';
-    const small = root.clientWidth < 420;
+    const small = root.clientWidth < 420, en = document.documentElement.lang === 'en', near = small ? .8 : 1;
     CITIES.forEach(c => {
       const pts = c.arc.map(project);
       [['rgba(12,12,14,.55)', 5, []], ['#FFB08F', 2.2, [6, 7]]].forEach(([col, w, dash]) => {
@@ -107,9 +113,15 @@
       });
       ctx.setLineDash([]);
       const f = (c.t % 1) * N, k = Math.floor(f), a = c.arc[k], b = c.arc[Math.min(N, k + 1)], pr = project([0, 1, 2].map(i => a[i] + (b[i] - a[i]) * (f - k)));
-      if (pr.vis) { ctx.fillStyle = '#E4572E'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6 * dpr; ctx.beginPath(); ctx.arc(pr.x, pr.y, 4.6 * dpr, 0, 7); ctx.fill(); ctx.stroke(); }
+      if (pr.vis) {      // the parcel: an arrowhead pointing where it flies
+        const q = project(b), d = Math.hypot(q.x - pr.x, q.y - pr.y) > .01 ? q : project(c.v), an = Math.atan2(d.y - pr.y, d.x - pr.x), u = 1.15 * dpr;
+        ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(8 * u, 0); ctx.lineTo(-5.5 * u, 5.6 * u); ctx.lineTo(-2.6 * u, 0); ctx.lineTo(-5.5 * u, -5.6 * u); ctx.closePath();
+        ctx.lineJoin = 'round'; ctx.fillStyle = '#E4572E'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6 * dpr; ctx.stroke(); ctx.fill(); ctx.restore();
+      }
       const e = project(c.v), al = Math.max(0, Math.min(1, e.z * 5));
-      if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#0C0C0E'; ctx.strokeStyle = '#FFB08F'; ctx.lineWidth = 2.2 * dpr; ctx.beginPath(); ctx.arc(e.x, e.y, 4.2 * dpr, 0, 7); ctx.fill(); ctx.stroke(); label(c.n, e.x + c.dx * dpr, e.y + c.dy * dpr, small ? 11 : 13, al, c.al); }
+      if (al > 0) { ctx.globalAlpha = al; ctx.fillStyle = '#0C0C0E'; ctx.strokeStyle = '#FFB08F'; ctx.lineWidth = 2.2 * dpr; ctx.beginPath(); ctx.arc(e.x, e.y, 3.6 * dpr, 0, 7); ctx.fill(); ctx.stroke();
+        const lx = e.x + c.dx * near * dpr, ly = e.y + c.dy * near * dpr; if (Math.hypot(c.dx, c.dy) > 21) { const g = 5 / Math.hypot(c.dx, c.dy); ctx.globalAlpha = al * .8; ctx.lineWidth = 1.1 * dpr; ctx.beginPath(); ctx.moveTo(e.x + (lx - e.x) * g, e.y + (ly - e.y) * g); ctx.lineTo(lx + (c.al ? 3 : -3) * dpr, ly - 4 * dpr); ctx.stroke(); }
+        label(en && c.en || c.n, lx, ly, small ? 11 : 13, al, c.al); }
     });
     const h = project(home), al = Math.max(0, Math.min(1, h.z * 5));
     if (al > 0) {

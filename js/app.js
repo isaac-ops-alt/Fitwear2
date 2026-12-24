@@ -721,7 +721,7 @@
   const co = (() => {
     const s = ls.get('fw-checkout', null) || {}, str = v => (typeof v === 'string' ? v : '');
     const o = { place: s.place === 'cm' || s.place === 'intl' ? s.place : '' };
-    ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'countryOther', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); });
+    ['name', 'city', 'cityOther', 'area', 'spot', 'country', 'town', 'street', 'zip', 'region', 'phone'].forEach(k => { o[k] = str(s[k]); });
     return o;
   })();
   const ZICON = {
@@ -730,6 +730,7 @@
     intl: '<svg viewBox="0 0 24 24"><path d="M2.5 14.5l19-7-3.5-1.5-6 2.2L6 4.5 4 5.5l4.2 4.5-3.7 1.4L2.8 10 1.5 10.7z"/><path d="M3 20h18"/></svg>'
   };
   // first visit: open the form on the visitor's own country. Anything already filled in is left alone
+  if (!store.countries.some(c => c[0] === co.country)) co.country = '';      // a country picked before the list changed
   let coTouched = !!co.place;
   function coGuess() {
     if (coTouched) return;
@@ -749,21 +750,21 @@
       ['spot', t('coSpot'), t('coSpotHint'), wide]];
     const state = ['US', 'CA'].includes(co.country);
     return [name,
-      ['country', t('coCountry'), t('coPick'), { list: [...store.countries.map(c => [c[0], lang === 'fr' ? c[1] : c[2]]), [OTHER, t('coCountryOther')]], wide: co.country !== OTHER }],
-      ...(co.country === OTHER ? [['countryOther', t('coCountryName'), '', { auto: 'country-name' }]] : []),
+      ['country', t('coCountry'), t('coPick'), { list: store.countries.map(c => [c[0], lang === 'fr' ? c[1] : c[2]]), wide: 1 }],
       ['street', t('coStreet'), t('coStreetHint'), { auto: 'street-address', wide: 1 }],
-      ['town', t('coTown'), '', { auto: 'address-level2' }], ['zip', t('coZip'), '', { auto: 'postal-code', opt: !['FR', 'CA', 'US', 'GB', 'BE', 'DE', 'CH', 'IT', 'ES', 'PT', 'NL', 'LU'].includes(co.country) }],
+      ['town', t('coTown'), '', { auto: 'address-level2' }], ['zip', t('coZip'), '', { auto: 'postal-code' }],
       ...(state ? [['region', t('coRegion'), '', { auto: 'address-level1', wide: 1 }]] : []),
       ['phone', t('coPhone'), t('coPhoneHint'), { auto: 'tel', type: 'tel', wide: 1 }]];
   }
   const coOk = f => (f[0] === 'phone' ? co.phone.replace(/\D/g, '').length >= 7 : !!co[f[0]].trim()) || (f[3] && f[3].opt);
   const coMissing = () => coFields().filter(f => !coOk(f));
   const coCity = () => (co.place === 'cm' ? (co.city === OTHER ? co.cityOther.trim() : co.city) : co.town.trim());
-  const coCountry = () => { if (co.country === OTHER) return co.countryOther.trim(); const c = store.countries.find(x => x[0] === co.country); return c ? (lang === 'fr' ? c[1] : c[2]) : ''; };
+  const coCountry = () => { const c = store.countries.find(x => x[0] === co.country); return c ? (lang === 'fr' ? c[1] : c[2]) : ''; };
   const coZone = () => store.zones.find(z => z.id === (co.place === 'intl' ? 'intl' : co.city && co.city !== 'Douala' ? 'cmr' : 'dla'));
+  const coKilo = () => { const c = co.place === 'intl' && store.countries.find(x => x[0] === co.country); return (c && c[4]) || 0; };      // delivery abroad is paid by weight
   let coDrawn = '';
   function renderCo() {
-    const key = [lang, co.place, co.city === OTHER, co.country === OTHER, ['US', 'CA'].includes(co.country)].join(), box = $('#coForm');
+    const key = [lang, co.place, co.city === OTHER, ['US', 'CA'].includes(co.country)].join(), box = $('#coForm');
     if (key !== coDrawn) {
       const was = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.co : ''; coDrawn = key;
       box.innerHTML = `<div class="co-place" role="radiogroup" aria-label="${esc(t('coZone'))}">${[['cm', t('coCm'), ZICON.cmr], ['intl', t('coIntl'), ZICON.intl]].map(([v, l, i]) => `<button type="button" role="radio" data-place="${v}" aria-checked="${co.place === v}">${i}<span>${esc(l)}</span></button>`).join('')}</div>
@@ -774,7 +775,8 @@
       const f = was && box.querySelector(`[data-co="${was}"]`); if (f) f.focus({ preventScroll: true });
     }
     $$('[data-co]', box).forEach(el => { if (el !== document.activeElement || el.value !== co[el.dataset.co]) el.value = co[el.dataset.co]; });
-    $('#coEta').textContent = tx(coZone().eta);
+    const to = co.place === 'intl' && store.countries.find(c => c[0] === co.country);
+    $('#coEta').textContent = co.place === 'cm' ? tx(coZone().eta) : `${to ? (to[3] ? t('coDays', to[3]) : t('coDaysAsk')) + ' ' : ''}${to && to[4] ? t('kgNote', money(to[4])) + ' ' : ''}${t('coElse')}`;
   }
   // "complete your kit": cheap add-ons that are not in the cart yet
   function crossSell() {
@@ -843,7 +845,7 @@
     const zone = coZone(), sub = subtotal();
     $('#cSub').textContent = money(sub);
     $('#coSum').textContent = [co.name.trim(), coCity(), co.place === 'cm' ? t('coCm') : coCountry() || t('coIntl')].filter(Boolean).join(' · ');
-    $('#cShip').textContent = zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
+    $('#cShip').textContent = coKilo() ? t('perKg', money(coKilo())) : zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
     countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF'; $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
     $('#cOrder').href = wa(orderMsg());
     updateBadges();
@@ -851,9 +853,9 @@
   function orderMsg() {
     const zone = coZone();
     const lines = cart.map(l => describe(byId(l.id), l)).join('\n');
-    const fee = zone.fee == null ? t('feeWa') : fcfa(zone.fee);
+    const fee = coKilo() ? `${t('perKg', fcfa(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
     return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
-      `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther' && f[0] !== 'countryOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+      `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   // packaging photos: a tap opens one large, a second tap closes it
   $('#packRow').addEventListener('click', e => {
