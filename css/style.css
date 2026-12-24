@@ -1067,3 +1067,16 @@ html { overflow-x: hidden; }
 
 /* phones: one shadow per card instead of two, the scroll stays light */
 @media (hover: none) { .card.photo .face img { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .5)); } }
+
+/* how the order is packed, shown before the order button */
+.packed { margin: 16px 0 4px; }
+.packed h4 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--muted); }
+.packed-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.packed-row button { padding: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; background: rgba(255, 255, 255, .05); transition: transform .3s var(--ease); }
+.packed-row button:hover { transform: translateY(-3px); }
+.packed-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.packed-big { margin: 0 0 10px; width: 100%; border-radius: 18px; display: block; }
+/* prices abroad */
+.fx { margin: -2px 0 10px; font-size: 12px; color: var(--muted); text-align: right; }
+.cur { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.cur select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line2); background: var(--bg2, #17171A); color: var(--cream); font: inherit; }

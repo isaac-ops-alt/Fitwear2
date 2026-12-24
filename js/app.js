@@ -29,7 +29,22 @@
   function byId(id) { return products.find(p => p.id === id); }
   const t = (k, ...a) => { const v = (I18N[lang] && I18N[lang][k]) ?? I18N.fr[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
   const tx = v => (v && typeof v === 'object' && !Array.isArray(v) ? (v[lang] ?? v.fr) : v);
-  const money = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' FCFA';
+  const money = n => (cur === 'XAF' ? fcfa(n) : foreign(n));
+  /* prices abroad: euro in Europe, pound in the UK, dollar in America. Guessed from the device's clock (nothing is sent anywhere); the visitor can change it */
+  const CUR = { XAF: 'FCFA', EUR: '€', GBP: '£', USD: '$', CAD: 'CA$' };
+  let cur = ls.get('fw-cur', '') || (() => {
+    let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+    if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$|^GB/.test(z)) return 'GBP';
+    if (/^Europe\/|^Atlantic\/(Canary|Madeira|Azores)$/.test(z)) return 'EUR';
+    if (/^Canada\/|^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit)$/.test(z)) return 'CAD';
+    return /^(America|US)\/|^Pacific\/Honolulu$/.test(z) ? 'USD' : 'XAF';
+  })();
+  if (!CUR[cur]) cur = 'XAF';
+  const inCur = n => { const v = (n / store.fx[cur]).toFixed(2); return lang === 'fr' ? v.replace('.', ',') : v; };
+  const foreign = n => (cur === 'EUR' ? `${inCur(n)} €` : CUR[cur] + inCur(n));
+  /** price as big figures + small currency */
+  const priceHTML = n => (cur === 'XAF' ? `${num(n)}<small>FCFA</small>` : foreign(n));
+  const fcfa = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' FCFA';
   const num = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -75,7 +90,7 @@
     p.type === 'jersey' ? 'maillot jersey shirt kit' : '',
     p.type === 'boots' ? 'crampons chaussures boots cleats shoes' : '',
     p.cat === 'shin' ? 'protege tibia protège-tibias shin guards' : '',
-    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'acc' ? 'accessoires strap bande tape brassard capitaine' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
+    p.cat === 'gloves' ? 'gants gardien gloves goalkeeper' : '', p.cat === 'balls' ? 'ballon ball' : '', p.cat === 'base' ? 'compression sous maillot legging collant caleçon cuissard baselayer' : '', p.cat === 'acc' ? 'accessoires strap bande tape brassard capitaine' : '', p.cat === 'socks' ? 'chaussettes socks bas' : '', p.cat === 'bags' ? 'sac a chaussures sacs crampons bag boot' : '',
     p.cat === 'slides' ? 'babouches sandales claquettes slides nike adidas' : '', p.type === 'boots' ? 'godasses godass predator personnalisees' : '',
     p.team ? p.team.fr + ' ' + p.team.en : '', p.name ? p.name.fr + ' ' + p.name.en : '',
     p.abbr || '', ALIASES[p.abbr] || '', p.league ? Object.values([leagues.find(l => l.id === p.league).label].flatMap(l => (typeof l === 'string' ? [l] : Object.values(l)))).join(' ') : '', p.kit ? I18N.fr['kit_' + p.kit] + ' ' + I18N.en['kit_' + p.kit] : '', p.kit === 'retro' ? 'vintage classique classic ancien old' : '',
@@ -147,7 +162,7 @@
     const pl = p.player || ['FIT WEAR', 10];
     const name = pName(p);
     const back = live ? '' : p.imgBack ? Art.product(p, { view: 'back' }) : Art.jersey(artOf(p), { view: 'back', name: pl[0], number: pl[1] });
-    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack ? ' shelf tilt' : ' shelf') : ''}${p.type === 'gear' && p.img ? ' studio-bg' : ''}${p.scene ? ' scene' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
+    return `<article class="card${p.img ? ' photo' : ''}${p.type === 'boots' && p.img ? (p.imgBack && !p.flat ? ' shelf tilt' : ' shelf') : ''}${p.type === 'gear' && p.img ? ' studio-bg' : ''}${p.scene ? ' scene' : ''}" data-id="${p.id}" style="--tint:${tint(p)};--i:${i % PAGE()}" ${flip ? 'data-flip' : ''}>
       <div class="card-media" data-open role="button" tabindex="0" aria-label="${esc(name)}">
         <div class="card-tags">${tags}</div>
         <button class="fav ${fav ? 'on' : ''}" data-fav aria-pressed="${fav}" aria-label="${t('favs')}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -160,7 +175,7 @@
         <div class="card-row">
           ${onAsk(p) ? `<span class="price ask">${t('onRequest')}</span>
           <a class="add wa" href="${wa(t('waAsk', name))}" target="_blank" rel="noopener" aria-label="${t('askPrice')} — ${esc(name)}"><svg viewBox="0 0 24 24" class="wa-ico"><use href="#i-wa"/></svg></a>` : `
-          <span class="price">${num(p.price)}<small>FCFA</small>${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
+          <span class="price">${priceHTML(p.price)}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
           <button class="add" data-quick aria-label="${t('addCart')} — ${esc(name)}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`}
         </div>
       </div>
@@ -574,7 +589,7 @@
     $('#pVariant').hidden = !p.variants;
     $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
-    $('#vPlayerP').textContent = `+${num(store.playerUpcharge)} · ${store.included ? tx(store.included.player) : ''}`;
+    $('#vPlayerP').textContent = `+${cur === 'XAF' ? num(store.playerUpcharge) : foreign(store.playerUpcharge)} · ${store.included ? tx(store.included.player) : ''}`;
     $('#pVersion [data-ver="fan"] span').textContent = store.included ? tx(store.included.fan) : t('vFanP');
     $$('#pVersion [data-ver]').forEach(b => b.setAttribute('aria-checked', b.dataset.ver === sheet.ver));
     $('#pFlocPrice').textContent = store.flocagePrice ? t('flocP', money(store.flocagePrice)) : `· ${t('included')}`;
@@ -687,7 +702,7 @@
     if (o.name || o.num) bits.push(`${t('opts_floc')} ${[o.name, o.num].filter(Boolean).join(' ')}`);
     const u = unitPrice(p, o);
     if (onAsk(p)) return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × (${t('onRequest')})`;
-    return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${money(u)} = ${money(u * o.qty)}`;
+    return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${fcfa(u)} = ${fcfa(u * o.qty)}`;
   }
   const subtotal = () => cart.reduce((s, l) => s + unitPrice(byId(l.id), l) * l.qty, 0);
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
@@ -707,7 +722,7 @@
   const shown = new WeakMap();
   function countTo(el, to, suffix = '') {
     const from = shown.get(el) || 0, id = {}; el._run = id; shown.set(el, to);
-    const put = v => { el.textContent = num(Math.round(v)) + suffix; };
+    const put = v => { el.textContent = cur === 'XAF' ? num(Math.round(v)) + suffix : foreign(v); };
     if (from === to || reduced || document.hidden || !layers.includes($('#cart'))) { put(to); return; }
     const t0 = performance.now(), D = 520;
     const step = now => {
@@ -744,7 +759,7 @@
             <div class="line-top"><h4>${esc(pName(p))}</h4><button class="rm" data-rm aria-label="${esc(t('remove') + ' : ' + pName(p))}">${BIN}</button></div>
             <p class="opts">${opts.join('')}</p>
             <div class="line-end"><div class="qty sm"><button data-lq="-1" aria-label="−"${l.qty <= 1 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button data-lq="1" aria-label="+"${l.qty >= 20 ? ' disabled' : ''}>+</button></div>
-              <span class="price"><b>${num(u * l.qty)}</b><small>FCFA</small></span></div>
+              <span class="price"><b>${cur === 'XAF' ? num(u * l.qty) : foreign(u * l.qty)}</b>${cur === 'XAF' ? '<small>FCFA</small>' : ''}</span></div>
           </div>
         </div>`;
       }).join('') + crossSell();
@@ -766,17 +781,24 @@
     $('#cSub').textContent = money(sub);
     $('#coSum').textContent = [co.name.trim(), tx(zone.label)].filter(Boolean).join(' · ');
     $('#cShip').textContent = zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
-    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null;
+    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF'; $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
     $('#cOrder').href = wa(orderMsg());
     updateBadges();
   }
   function orderMsg() {
     const zone = store.zones.find(z => z.id === co.zone) || store.zones[0];
     const lines = cart.map(l => describe(byId(l.id), l)).join('\n');
-    const fee = zone.fee == null ? t('feeWa') : money(zone.fee);
-    return [t('waHello'), '', lines, '', `${t('waSub')} : ${money(subtotal())}`, `${t('waShip')} : ${tx(zone.label)} (${fee})`,
+    const fee = zone.fee == null ? t('feeWa') : fcfa(zone.fee);
+    return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${tx(zone.label)} (${fee})`,
       co.name ? `${t('waName')} : ${co.name}` : '', co.addr ? `${t('waAddr')} : ${co.addr}` : '', '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
+  // packaging photos: a tap opens one large, a second tap closes it
+  $('#packRow').addEventListener('click', e => {
+    const b = e.target.closest('[data-pack]'); if (!b) return; const box = b.closest('.packed'), old = box.querySelector('.packed-big'), src = `img/packaging/${b.dataset.pack}.webp`, same = old && old.getAttribute('src') === src;
+    if (old) old.remove(); if (same) return;
+    $('#packRow').insertAdjacentHTML('beforebegin', `<img class="packed-big" src="${src}" width="810" height="1080" alt="${esc(t('packAlt'))}">`);
+  });
+  $('#cartMore').addEventListener('click', e => { if (e.target.matches('.packed-big')) e.target.remove(); });
   $('#cartBody').addEventListener('click', e => {
     const x = e.target.closest('[data-cross]');
     if (x) { closeLayer($('#cart')); openSheet(byId(x.dataset.cross), { needSize: sizesOf(byId(x.dataset.cross)).length > 1 }); return; }
@@ -1031,11 +1053,11 @@
     const grid = $('#packGrid'); if (!grid || !window.FW.packs) return;
     grid.innerHTML = window.FW.packs.map((pk, i) => {
       const items = tx(pk.items);
-      const msg = `${t('waHi')}\n${t('waPack', money(pk.price))}\n${items.map(x => '• ' + x).join('\n')}\n\n${t('waPackMore')}`;
+      const msg = `${t('waHi')}\n${t('waPack', fcfa(pk.price))}\n${items.map(x => '• ' + x).join('\n')}\n\n${t('waPackMore')}`;
       return `<article class="pack${pk.hot ? ' hot' : ''}" data-reveal style="--rd:${(i % 4) * 0.07}s">
         ${pk.hot ? `<span class="pack-badge">${t('packHot')}</span>` : ''}
         ${pk.opt ? `<span class="pack-opt">${t('packOpt')} ${pk.opt}</span>` : ''}
-        <p class="pack-price">${num(pk.price)}<small>FCFA</small></p>
+        <p class="pack-price">${priceHTML(pk.price)}</p>
         <ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <a class="btn ${pk.hot ? 'btn-primary' : 'btn-ghost'} btn-block" href="${wa(msg)}" target="_blank" rel="noopener">${t('packCta')}</a>
       </article>`;
@@ -1162,6 +1184,10 @@
   }
 
   /* ---------- lang toggle ---------- */
+  $$('[data-cur]').forEach(s => {
+    s.innerHTML = Object.keys(CUR).map(c => `<option value="${c}">${c === 'XAF' ? 'FCFA' : `${CUR[c]} ${c}`}</option>`).join(''); s.value = cur;
+    s.addEventListener('change', () => { cur = s.value; ls.set('fw-cur', cur); $$('[data-cur]').forEach(x => { x.value = cur; }); applyLang(); });
+  });
   $('#langBtn').addEventListener('click', () => {
     lang = lang === 'fr' ? 'en' : 'fr'; ls.set('fw-lang', lang);
     applyLang();
