@@ -205,6 +205,7 @@
     });
     asked[k].then(done);
   }
+  const fontReady = id => new Promise(ok => { if (font(id)) loadFont(id, ok); else ok(); });
 
   function defs(id, uid) {
     const s = SHIRTS[id];
@@ -286,5 +287,5 @@
     const a = Math.min(1.35, L / R / 2 + .12), px = R * Math.sin(a), py = R * (1 - Math.cos(a)), lift = s.r ? 0 : Math.min(cap * .75, R * (1 - Math.cos(L / R / 2)) * .5);
     return `<path id="pa${uid}" d="M${(x - px).toFixed(1)},${(y - lift + py).toFixed(1)}A${R.toFixed(1)},${R.toFixed(1)} 0 0 1 ${(x + px).toFixed(1)},${(y - lift + py).toFixed(1)}" fill="none"/><text ${at.replace(/font-size="[^"]+"/, `font-size="${(fs * Math.min(1, .5 + kx / n.sx / 2)).toFixed(1)}"`)} textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs"><textPath href="#pa${uid}" startOffset="50%" textLength="${L.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(text)}</textPath></text>`;
   }
-  window.FWPrint = { style, defs, number, name, loadFont, fontOf: font, fontURL, CHARS };
+  window.FWPrint = { style, defs, number, name, loadFont, fontReady, fontOf: font, fontURL, CHARS };
 })();

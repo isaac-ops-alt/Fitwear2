@@ -122,10 +122,10 @@
   /* ---------- hero + tiles art ---------- */
   function heroArt() {
     const P = id => byId(id);
-    const ph = id => Art.product(P(id));
-    $('#hjC').innerHTML = ph('bar-h');
-    $('#hjL').innerHTML = ph('ars-h');
-    $('#hjR').innerHTML = ph('rma-h');
+    const ph = id => Art.product(P(id)), hi = id => Art.product(P(id), { eager: true });
+    $('#hjC').innerHTML = hi('bar-h');
+    $('#hjL').innerHTML = hi('ars-h');
+    $('#hjR').innerHTML = hi('rma-h');
     $('#tileClubs').innerHTML = ['psg-a', 'int-h', 'mun-h'].map(ph).join('');
     $('#tileNat').innerHTML = ph('cmr-g');
     $('#tileRetro').innerHTML = ph('liv-h');
@@ -176,7 +176,7 @@
       off(); on = c; const p = c && byId(c.dataset.id); if (!p || !turns(p)) return;
       c.classList.add('turns'); D3.assets(p).catch(() => c.classList.remove('turns'));
       wait = setTimeout(async () => {
-        const pl = p.player || ['FIT WEAR', 10], ok = await card3.start({ host: c.querySelector('.card-media'), box: c.querySelector('.face.front'), p, side: 0, name: pl[0], num: String(pl[1]), stay: true, ...backdrop(p) });
+        const pl = p.player || ['FIT WEAR', 10], ok = await card3.start({ host: c.querySelector('.card-media'), box: c.querySelector('.face.front'), p, side: 0, name: pl[0], num: String(pl[1]), stay: true, at: b => ({ x: b.offsetLeft, y: b.offsetTop }), ...backdrop(p) });
         if (on !== c) { if (ok) card3.leave(); return; }
         if (ok) card3.turn(1); else c.classList.remove('turns');
       }, 110);
@@ -186,10 +186,10 @@
 
   // real backs are only fetched when someone actually points at (or focuses) the card
   ['pointerover', 'focusin'].forEach(ev => document.addEventListener(ev, e => {
-    const card = e.target.closest && e.target.closest('.card'); if (card && card.classList.contains('turns')) return; const f = card && card.querySelector('.face.back[data-live]');
+    if (e.pointerType === 'touch') return; const card = e.target.closest && e.target.closest('.card'); if (card && card.classList.contains('turns')) return; const f = card && card.querySelector('.face.back[data-live]');
     if (!f || f.firstChild) return;
     const p = byId(card.dataset.id), pl = p.player || ['FIT WEAR', 10];
-    f.innerHTML = Art.printed(p); Art.setPrint(f, pl[0], pl[1]);
+    Art.mount(f, p.id, () => Art.printed(p), { set: el => Art.setPrint(el, pl[0], pl[1]) });
   }, { passive: true }));
 
   /* ---------- rail ---------- */
@@ -358,16 +358,18 @@
 
   /* ---------- card tilt ---------- */
   if (finePointer && !reduced) {
-    document.addEventListener('pointermove', e => {
-      const c = e.target.closest && e.target.closest('.card');
-      $$('.card.tilting').forEach(x => { if (x !== c) { x.classList.remove('tilting'); x.style.transform = ''; } });
-      if (!c) return;
+    let was = null, at = null, due = 0;      // at most once per frame
+    document.addEventListener('pointermove', e => { at = e; if (!due) due = requestAnimationFrame(tilt); }, { passive: true });
+    const tilt = () => {
+      due = 0; const e = at, c = (e.target.closest && e.target.closest('.card')) || null;
+      if (was && was !== c) { was.classList.remove('tilting'); was.style.transform = ''; }
+      was = c; if (!c) return;
       const r = c.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       c.classList.add('tilting');
       c.style.transform = `perspective(900px) rotateX(${-y * 5}deg) rotateY(${x * 6}deg) translateY(-4px)`;
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => $$('.card.tilting').forEach(x => { x.classList.remove('tilting'); x.style.transform = ''; }));
+    };
+    document.documentElement.addEventListener('pointerleave', () => { cancelAnimationFrame(due); due = 0; $$('.card.tilting').forEach(x => { x.classList.remove('tilting'); x.style.transform = ''; }); });
   }
 
   /* ---------- layers (sheet / drawer) ---------- */
@@ -406,7 +408,7 @@
     const panel = el.querySelector('.sheet-panel'); if (panel) panel.style.removeProperty('--drag');
     const i = layers.indexOf(el); if (i > -1) layers.splice(i, 1);
     if (!layers.length) { restBackground(false); staleEntry = onLayerEntry(history.state); document.documentElement.classList.remove('locked'); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); }
-    if (el.id === 'pSheet') { sheet.p = null; sheet.busy = false; if (main3) main3.end(); }
+    if (el.id === 'pSheet') { sheet.p = null; sheet.busy = false; lifting = null; if (main3) main3.end(); }
     updateTabbar();
   }
   function closeAll() { [...layers].forEach(closeLayer); }
@@ -453,27 +455,35 @@
   const press = v => $$('#pViews button').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === v));
   const sheetPrint = () => { const p = sheet.p, pl = p.player || ['FIT WEAR', 10], f = sheet.floc; return { name: f ? sheet.name : pl[0], num: String(f ? sheet.num : pl[1]), fnum: f && Art.frontOf(p) ? String(sheet.num) : '' }; };
   const inTime = (job, ms) => Promise.race([job, new Promise(r => setTimeout(() => r(false), ms))]);
-  /** put the 3D jersey in place of the picture, showing the same side */
-  async function lift() {
-    const p = sheet.p, host = $('#pSheet .p-view'); if (!turns(p) || sheet.gal != null) return false;
-    if (main3.shown && main3.host === host) return true;
-    const side = sheet.shown === 'back' ? 1 : 0;
-    const up = await inTime(main3.start({ host, box: $('#pArt'), p, side, ...sheetPrint(), ...backdrop(p),
-      onrest: s => { if (sheet.p !== p) return; sheet.view = s ? 'back' : 'front'; press(sheet.view); sheetArt(false, true); } }), 2500);
-    if (!up || sheet.p !== p) { if (!up) main3.end(); return false; }
-    return true;
+  /** put the 3D jersey in place of the picture, showing the same side. Everyone who asks at the same time shares one start */
+  let lifting = null, asked = 0, inView = true;
+  function lift() {
+    const p = sheet.p, host = $('#pSheet .p-view'); if (!turns(p) || sheet.gal != null || !inView) return Promise.resolve(false);
+    if (main3.shown && main3.host === host) return Promise.resolve(true);
+    if (lifting && lifting.p === p) return lifting.job;
+    const me = lifting = { p };
+    me.job = inTime(main3.start({ host, box: $('#pArt'), p, side: sheet.shown === 'back' ? 1 : 0, ...sheetPrint(), ...backdrop(p),
+      onlost: () => { if (sheet.p === p) redraw(); },
+      onrest: s => { if (sheet.p !== p) return; sheet.view = s ? 'back' : 'front'; press(sheet.view); return sheetArt(false, true); } }), 2500).catch(() => false).then(up => {
+      if (lifting !== me) return false; lifting = null;
+      if (!up || sheet.p !== p || sheet.gal != null || !inView) { main3.end(); return false; }
+      const k = sheetPrint(); main3.text(k.name, k.num, k.fnum); return true;       // typed while it was getting ready
+    });
+    return me.job;
   }
   async function showSide(v) {
-    const p = sheet.p; if (!p) return; const photo = sheet.gal != null; sheet.gal = null; press(v);
-    if (sheet.view === v && !photo && !(main3 && main3.active)) { sheetArt(false); return; }
+    const p = sheet.p; if (!p) return; const photo = sheet.gal != null, me = ++asked; sheet.gal = null; press(v);
+    if (sheet.view === v && !photo && !(main3 && (main3.active || lifting))) { sheetArt(false); return; }
     sheet.view = v;
     if (photo || !turns(p)) { sheetArt(!photo || !turns(p)); return; }
-    if (await lift()) { if (sheet.p === p) main3.turn(sheet.view === 'back' ? 1 : 0); }
-    else if (sheet.p === p) sheetArt(true);
+    const up = await lift(); if (sheet.p !== p || me !== asked || sheet.gal != null) return;
+    if (up) main3.turn(sheet.view === 'back' ? 1 : 0); else sheetArt(true);
   }
+  /** draw the still picture again from scratch; the old one stays until the new one is ready */
+  function redraw() { if (!sheet.p) return; Art.unmount($('#pArt')); sheetArt(false); }
   /** name or number changed: the print follows, also while the jersey is turning */
   function typed(v) {
-    const busy = main3 && main3.active && main3.host === $('#pSheet .p-view');
+    const busy = main3 && ((main3.active && main3.host === $('#pSheet .p-view')) || !!lifting);
     if (sheet.gal != null || (sheet.view !== v && !turns(sheet.p))) { sheet.gal = null; sheet.view = v; press(v); sheetArt(false); return; }
     if (busy) { const k = sheetPrint(); main3.text(k.name, k.num, k.fnum); }
     if (sheet.view !== v) showSide(v); else if (!busy) sheetArt(false);
@@ -481,7 +491,7 @@
   /** first look: the shirt swings a little, so people see it can turn */
   let spun = false; try { spun = !!localStorage.getItem('fw_spun'); } catch (e) { /* private mode */ }
   function hello(p) {
-    setTimeout(async () => { if (sheet.p !== p || sheet.gal != null || sheet.view !== 'front' || sheet.floc || main3.active) return; if (await lift()) main3.nudge(1.05); }, 620);
+    setTimeout(async () => { if (sheet.p !== p || sheet.gal != null || sheet.view !== 'front' || sheet.floc || main3.active) return; if (await lift()) { if (sheet.view === 'front' && !sheet.floc && !main3.moving) main3.nudge(1.05); } }, 620);
   }
   /** drag sideways to turn; up and down still scrolls the page */
   function draggable(area, o) {
@@ -508,6 +518,7 @@
   /* ---------- product sheet ---------- */
   const sheet = { p: null, view: 'front', ver: 'fan', size: null, floc: false, name: '', num: '', qty: 1, variant: 0 };
   function openSheet(p, o = {}) {
+    lifting = null; asked++; sheet.shown = 'front'; inView = true; Art.unmount($('#pArt'), true);
     if (main3) { main3.end(); if (turns(p)) { main3.prepare(p); hello(p); } }
     Object.assign(sheet, { p, busy: false, gal: null, view: 'front', ver: 'fan', variant: 0, size: sizesOf(p).length === 1 ? sizesOf(p)[0] : null, floc: false, name: '', num: '', qty: 1 });
     $('#pFlocOn').checked = false; $('#pName').value = ''; $('#pNum').value = '';
@@ -521,36 +532,27 @@
     if (!sheet.p) return;
     if (main3 && !landed && main3.host === $('#pSheet .p-view')) main3.end();
     const p = sheet.p, box = $('#pArt'), pv = $('#pSheet .p-view');
-    let drawnBack = false, drawnFront = false;
-    pv.classList.toggle('full', sheet.gal != null || /\/more\//.test((p.variantImg || [])[sheet.variant] || ''));
-    pv.classList.toggle('studio-bg', p.type === 'gear' && !!p.img);
+    const pl = p.player || ['FIT WEAR', 10], f = sheet.floc, back = sheet.view === 'back', full = sheet.gal != null || /\/more\//.test((p.variantImg || [])[sheet.variant] || '');
     $$('#pThumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.gal === (sheet.gal == null ? '' : String(sheet.gal))));
-    if (sheet.gal != null) box.innerHTML = `<img class="art-full" src="${esc(p.gal[sheet.gal])}" alt="${esc(pName(p))}">`;
-    else if (hasPrint(p) && sheet.view === 'back') {
-      const pl = p.player || ['FIT WEAR', 10];
-      const cur = box.querySelector('.art-print');
-      if (!cur || cur.dataset.print !== p.id) box.innerHTML = Art.printed(p); else swap = false;
-      Art.setPrint(box, sheet.floc ? sheet.name : pl[0], sheet.floc ? sheet.num : pl[1]);
-      drawnBack = true;
-    } else if (p.type === 'jersey' && sheet.view === 'back' && !(p.imgBack && !sheet.floc)) {
-      const pl = p.player || ['', ''];
-      const nm = sheet.floc ? (sheet.name || '') : '';
-      const nb = sheet.floc ? (sheet.num || '') : '';
-      box.innerHTML = Art.jersey(artOf(p, sheet.variant), { view: 'back', name: sheet.floc ? nm : pl[0], number: sheet.floc ? nb : pl[1] });
-      drawnBack = true;
-    } else if (sheet.floc && Art.frontOf(p)) {
-      const cur = box.querySelector('.art-front');
-      if (!cur || cur.dataset.front !== p.id) box.innerHTML = Art.front(p); else swap = false;
-      Art.setFront(box, sheet.num);
-      drawnFront = true;
-    } else box.innerHTML = Art.product(p, { view: sheet.view, variant: sheet.variant });
-    sheet.shown = sheet.view; const can3 = turns(p) && sheet.gal == null; pv.classList.toggle('can3', can3); $('#pHint3').hidden = !can3 || spun;
-    const worn = sheet.gal == null && sheet.view === 'back' && drawnBack && Art.isWorn(p) && !p.scene, scene = sheet.gal == null && !!p.scene;
-    pv.classList.toggle('worn', worn); pv.classList.toggle('scene', scene);
-    $('#pSheet .p-view').classList.toggle('wardrobe', !worn && !scene && sheet.gal == null && !!box.querySelector('.art-photo') && !p.variants && p.type === 'jersey');
-    $('#pSheet .p-view').classList.toggle('shelf', p.type === 'boots' && !!p.img);
-    $('#pPrev').hidden = !((drawnBack || drawnFront) && p.img);
-    if (swap && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
+    const drawing = () => { const q = p.player || ['', '']; return Art.jersey(artOf(p, sheet.variant), { view: 'back', name: f ? sheet.name : q[0], number: f ? sheet.num : q[1] }); };
+    let key, make, o = {}, drawnBack = false, drawnFront = false;
+    if (sheet.gal != null) { key = 'gal' + sheet.gal; make = () => `<img class="art-full" src="${esc(p.gal[sheet.gal])}" alt="${esc(pName(p))}">`; }
+    else if (hasPrint(p) && back) { key = 'back'; make = () => Art.printed(p); o.set = el => Art.setPrint(el, f ? sheet.name : pl[0], f ? sheet.num : pl[1]); o.fallback = drawing; drawnBack = true; }
+    else if (p.type === 'jersey' && back && !(p.imgBack && !f)) { key = ['drawn', sheet.variant, f, sheet.name, sheet.num].join('|'); make = drawing; drawnBack = true; }
+    else if (f && Art.frontOf(p)) { key = 'front'; make = () => Art.front(p); o.set = el => Art.setFront(el, sheet.num); drawnFront = true; }
+    else { key = ['photo', sheet.view, sheet.variant].join('|'); make = () => Art.product(p, { view: sheet.view, variant: sheet.variant }); }
+    const view = sheet.view, gal = sheet.gal, can3 = turns(p) && gal == null; pv.classList.toggle('can3', can3); $('#pHint3').hidden = !can3 || spun;
+    // the frame around the picture changes at the same moment as the picture
+    o.done = (el, fresh) => {
+      if (sheet.p !== p) return; sheet.shown = view;
+      const worn = gal == null && drawnBack && Art.isWorn(p) && !p.scene, scene = gal == null && !!p.scene;
+      const set = { full, 'studio-bg': p.type === 'gear' && !!p.img, worn, scene, shelf: p.type === 'boots' && !!p.img, wardrobe: !worn && !scene && gal == null && el.matches('.art-photo') && !p.variants && p.type === 'jersey' };
+      Object.keys(set).forEach(k => pv.classList.toggle(k, set[k]));
+      $('#pPrev').hidden = !((drawnBack || drawnFront) && p.img);
+      if (swap && fresh && !reduced) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
+    };
+    if (!box.firstElementChild) o.done(Object.assign(document.createElement('i'), { className: p.img ? 'art-photo' : '' }), false);     // first look: the wardrobe is there before the shirt
+    return Art.mount(box, p.id + '|' + key, make, o);
   }
   function renderSheet() {
     const p = sheet.p; if (!p) return;
@@ -562,7 +564,7 @@
     $('#pNote').textContent = p.note ? tx(p.note) : (p.type === 'boots' ? t('surf_' + p.surface) : '');
     $('#pViews').hidden = !isJ && !p.imgBack;
     $('#pThumbs').hidden = !p.gal;
-    $('#pThumbs').innerHTML = p.gal ? `<button data-gal="" aria-label="1">${Art.product(p)}</button>` + p.gal.map((g, i) => `<button data-gal="${i}" aria-label="${i + 2}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('') : '';
+    $('#pThumbs').innerHTML = p.gal ? `<button data-gal="" aria-label="1">${p.img ? Art.thumb(p.img) : Art.product(p)}</button>` + p.gal.map((g, i) => `<button data-gal="${i}" aria-label="${i + 2}">${Art.thumb(g).replace('class="art art-photo" ', '')}</button>`).join('') : '';
     $('#pViews [data-view="front"]').textContent = t(isJ ? 'vFront' : 'vSide');
     $('#pViews [data-view="back"]').textContent = t(isJ ? 'vBack' : 'vSole');
     $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === sheet.view));
@@ -600,6 +602,13 @@
     start: () => { spun = true; $('#pHint3').hidden = true; try { localStorage.setItem('fw_spun', '1'); } catch (e) { /* private mode */ } },
     flick: () => showSide(sheet.view === 'back' ? 'front' : 'back'), end: () => { }
   });
+  // scrolled away (to type a name, say): no 3D off screen. On the way back the picture is drawn again before it is seen:
+  // phones may throw away pictures that are off screen, and would show an empty hanger
+  new IntersectionObserver(es => {
+    const now = es[es.length - 1].isIntersecting; if (now === inView) return; inView = now; if (!sheet.p) return;
+    if (!now) { if (main3 && main3.host === $('#pSheet .p-view')) main3.settle(); } else if (sheet.view === 'back' || sheet.floc) redraw();
+  }, { root: $('#pSheet .sheet-panel'), rootMargin: '160px 0px' }).observe($('#pArt'));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sheet.p && !(main3 && main3.active)) redraw(); });
   const p_ = () => sheet.p || {};
   $('#pThumbs').addEventListener('click', e => { const b = e.target.closest('[data-gal]'); if (!b) return; sheet.gal = b.dataset.gal === '' ? null : +b.dataset.gal; sheetArt(true); });
   $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; showSide(b.dataset.view); });
@@ -737,7 +746,7 @@
           </div>
         </div>`;
       }).join('') + crossSell();
-      $$('.line-art.is-back', body).forEach((a, i) => { const l = cart.filter(x => (x.name || x.num) && Art.printed(byId(x.id)))[i]; if (l) Art.setPrint(a, l.name, l.num); });
+      $$('.line-art.is-back', body).forEach((a, i) => { const l = cart.filter(x => (x.name || x.num) && Art.printed(byId(x.id)))[i]; if (l) { Art.setPrint(a, l.name, l.num); Art.reveal(a); } });
       const f = freshKey && $$('.line', body).find(x => x.dataset.key === freshKey);
       if (f && layers.includes($('#cart'))) { f.classList.add('fresh'); freshKey = null; }
     }
@@ -920,33 +929,42 @@
   function renderStudio() {
     $('#stPicks').innerHTML = ST_PICKS.map(id => {
       const p = byId(id);
-      return `<button class="st-pick" data-pick="${id}" aria-pressed="${id === st.id}" title="${esc(pName(p))}">${Art.product(p)}<span>${p.abbr}${p.variants ? '' : ' · ' + t('kit_' + p.kit).slice(0, 3)}</span></button>`;
+      return `<button class="st-pick" data-pick="${id}" aria-pressed="${id === st.id}" title="${esc(pName(p))}">${Art.thumb(p.img)}<span>${p.abbr}${p.variants ? '' : ' · ' + t('kit_' + p.kit).slice(0, 3)}</span></button>`;
     }).join('');
     $('#stSizes').innerHTML = SIZES.jersey.map(s => `<button class="size" role="radio" aria-checked="${s === st.size}" data-size="${s}">${s}</button>`).join('');
     studioDraw(); studioPrice();
   }
   function studioDraw() {
     const p = byId(st.id);
-    const sb = $('#stBack'), cur = sb.querySelector('.art-print');
-    if (!cur || cur.dataset.print !== p.id) { $('#stFront').innerHTML = Art.front(p) || Art.product(p); sb.innerHTML = Art.printed(p); }
-    if (Art.setFront($('#stFront'), st.num === '' ? '10' : st.num)) $('#stFront .pk').style.opacity = st.num === '' ? .4 : 1;
-    Art.setPrint(sb, st.name || t('stNamePh'), st.num === '' ? '10' : st.num);
-    sb.querySelector('.pn').style.opacity = st.name ? 1 : .4; sb.querySelector('.pk').style.opacity = st.num === '' ? .4 : 1;
-    $('#stFlip').classList.toggle('scene', !!p.scene); $('#stFlip').classList.toggle('worn', Art.isWorn(p) && !p.scene);
+    if (!stNear) return;
+    // both sides change together, when both are whole
+    const k0 = st.num === '' ? '10' : st.num, dim = el => { const n = el.querySelector('.pn'), k = el.querySelector('.pk'); if (n) n.style.opacity = st.name ? 1 : .4; if (k) k.style.opacity = st.num === '' ? .4 : 1; };
+    const flip = $('#stFlip'), frame = () => { if (byId(st.id) === p) { flip.classList.toggle('scene', !!p.scene); flip.classList.toggle('worn', Art.isWorn(p) && !p.scene); } };
+    const jobs = [Art.mount($('#stFront'), p.id, () => Art.front(p) || Art.product(p), { set: el => { if (Art.setFront(el, k0)) dim(el); } }),
+      Art.mount($('#stBack'), p.id, () => Art.printed(p), { set: el => { Art.setPrint(el, st.name || t('stNamePh'), k0); dim(el); }, done: frame })];
     $('#stLabel').textContent = pName(p);
     const on3 = main3 && main3.active && main3.host === stage3();
     if (on3) { const k = studioPrint(); main3.text(k.name, k.num, k.fnum, k.fade); }
     if (st.was !== st.turned && turns(p) && st.was != null) studioTurn(); else if (!on3) $('#stFlip').classList.toggle('turned', st.turned);
-    st.was = st.turned;
+    st.was = st.turned; return Promise.all(jobs);
   }
+  let stNear = false;       // the studio is far down the page: its photos wait until the visitor gets close
   const stage3 = () => $('.studio-stage');
   const studioPrint = () => { const p = byId(st.id), k = st.num === '' ? '10' : st.num; return { name: st.name || t('stNamePh'), num: k, fnum: Art.frontOf(p) ? k : '', fade: [st.name ? 1 : .4, st.num === '' ? .4 : 1] }; };
-  async function studioLift() {
-    const p = byId(st.id), flip = $('#stFlip'); if (!turns(p)) return false;
-    if (main3.shown && main3.host === stage3()) return true;
-    const up = await inTime(main3.start({ host: stage3(), box: flip, p, side: flip.classList.contains('turned') ? 1 : 0, ...studioPrint(), ...backdrop(p), at: b => ({ x: b.offsetLeft, y: b.offsetTop }),
-      onrest: s => { st.turned = st.was = !!s; flip.classList.toggle('turned', st.turned); } }), 2500);
-    if (!up) main3.end(); return up && byId(st.id) === p;
+  let stLifting = null, stSeen = true;
+  function studioLift() {
+    const p = byId(st.id), flip = $('#stFlip'); if (!turns(p) || !stSeen) return Promise.resolve(false);
+    if (main3.shown && main3.host === stage3()) return Promise.resolve(true);
+    if (stLifting && stLifting.p === p) return stLifting.job;
+    const me = stLifting = { p };
+    me.job = inTime(main3.start({ host: stage3(), box: flip, p, side: flip.classList.contains('turned') ? 1 : 0, ...studioPrint(), ...backdrop(p), at: b => ({ x: b.offsetLeft, y: b.offsetTop }),
+      onlost: () => flip.classList.toggle('turned', st.turned),
+      onrest: s => { st.turned = st.was = !!s; flip.classList.toggle('turned', st.turned); return studioDraw(); } }), 2500).catch(() => false).then(up => {
+      if (stLifting !== me) return false; stLifting = null;
+      if (!up || byId(st.id) !== p) { main3.end(); return false; }
+      const k = studioPrint(); main3.text(k.name, k.num, k.fnum, k.fade); return true;
+    });
+    return me.job;
   }
   async function studioTurn() {
     st.was = st.turned;
@@ -958,7 +976,7 @@
   }
   $('#stPicks').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
-    st.id = b.dataset.pick; if (main3) { main3.end(); $('#stFlip').classList.toggle('turned', st.turned); main3.prepare(byId(st.id)); }
+    st.id = b.dataset.pick; stLifting = null; if (main3) { main3.end(); $('#stFlip').classList.toggle('turned', st.turned); main3.prepare(byId(st.id)); }
     $$('#stPicks .st-pick').forEach(x => x.setAttribute('aria-pressed', x === b));
     const flip = $('#stFlip');
     if (!reduced) flip.animate([{ transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(.92)` }, { transform: `rotateY(${st.turned ? 180 : 0}deg) scale(1)` }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -975,6 +993,12 @@
   // drag to rotate the studio shirt
   (function () {
     const stage = $('.studio-stage'); let x0 = null;
+    new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); stNear = true; studioDraw(); } }, { rootMargin: '1000px' }).observe(stage);
+    let away = false;       // same care as on the product page when it comes back on screen
+    new IntersectionObserver(es => {
+      const now = es[es.length - 1].isIntersecting; stSeen = now;
+      if (!now) { away = true; if (main3 && main3.host === stage) main3.settle(); } else if (away && stNear) { away = false; Art.unmount($('#stBack')); studioDraw(); }
+    }, { rootMargin: '160px 0px' }).observe(stage);
     if (D3) {
       $('#stFlip').classList.add('still');
       draggable(stage, { can: () => turns(byId(st.id)), width: () => $('#stFlip').offsetWidth || 320, lift: studioLift, start: () => { }, end: () => { }, flick: () => { st.turned = !st.turned; studioTurn(); } });

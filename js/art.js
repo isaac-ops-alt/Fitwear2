@@ -249,6 +249,60 @@
     </svg>`;
   }
 
+  /* ---------- pictures arrive whole ---------- */
+  // one loader for the page and the 3D: each photo is fetched once, decoded, and asked for again if the network drops it.
+  // the file itself is kept (local, about 50 KB each): an svg <image> would otherwise go back to the network every time it is drawn
+  const pics = new Map(), local = new Map(), PIC_MAX = 24;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function pic(src) {
+    if (pics.has(src)) { const hit = pics.get(src); pics.delete(src); pics.set(src, hit); return hit; }
+    const once = () => new Promise((yes, no) => { const i = new Image(); i.onload = () => Promise.race([i.decode ? i.decode().catch(() => 0) : 0, wait(500)]).then(() => yes(i)); i.onerror = no;
+      if (local.has(src)) i.src = local.get(src);
+      else fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => { local.set(src, URL.createObjectURL(b)); i.src = local.get(src); }).catch(location.protocol === 'file:' ? () => { local.set(src, src); i.src = src; } : no); });
+    const job = once().catch(() => wait(400).then(once)).catch(() => wait(1500).then(once));
+    pics.set(src, job); job.catch(() => pics.delete(src));
+    if (pics.size > PIC_MAX) pics.delete(pics.keys().next().value);
+    return job;
+  }
+  /** resolves once everything in a drawing can be painted together: photo, fold map, lettering. false = the photo cannot be had */
+  function whole(el) {
+    const list = el.matches('img') ? [el] : [...el.querySelectorAll('image')], id = (el.dataset.print || '').split(':')[0];
+    const loaded = (n, url) => new Promise((yes, no) => { n.addEventListener('load', () => yes(true), { once: true }); n.addEventListener('error', no, { once: true }); if (url) n.setAttribute(n.matches('img') ? 'src' : 'href', url); });
+    const one = n => {
+      if (n.matches('img')) {          // a plain photo loads by itself, usually from the card that was just tapped
+        if (n.complete && n.naturalWidth) return true; const src = n.getAttribute('src');
+        return loaded(n, local.get(src)).catch(() => pic(src).then(() => loaded(n, local.get(src)))).catch(() => false);
+      }
+      const src = n.dataset.src, soft = /-shade\.webp$/.test(src);       // without its folds a print is still fine, without its shirt it is not
+      return pic(src).then(() => loaded(n, local.get(src))).catch(() => soft);
+    };
+    const font = !id || !document.fonts ? 0 : Promise.race([el.dataset.cup ? document.fonts.load('900 40px "Bodoni Moda"', 'É') : el.dataset.pro ? window.FWPrint.fontReady(id) : document.fonts.load('40px Anton', 'A'), wait(1800)]).catch(() => 0);
+    return Promise.all([font, ...list.map(one)]).then(r => r.slice(1).every(Boolean));
+  }
+  /** show a drawing that is already on the page as soon as it is whole */
+  function reveal(root) { const s = root && root.querySelector('.pw'); if (s) whole(s).then(() => { s.classList.remove('pw'); fadeIn(s); }); }
+  const fadeIn = el => { if (el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); };
+  /** Put a picture in a box. The one before stays until the new one is whole, so the box is never empty or half drawn.
+      key says what is shown: the same key only updates the text. o: set(el), done(el, fresh), fallback() */
+  function mount(box, key, make, o = {}) {
+    const same = box._key === key && box._el && box._el.isConnected;
+    if (same) { if (o.set) o.set(box._el); box._done = o.done; if (box._ok) { if (o.done) o.done(box._el, false); return Promise.resolve(true); } return box._job; }
+    const tpl = document.createElement('div'); tpl.innerHTML = make(); const el = tpl.firstElementChild;
+    if (el.matches('img')) { el.loading = 'eager'; el.fetchPriority = 'high'; }
+    if (box._el && !box._ok) box._el.remove();               // a newer wish replaces one that never arrived
+    const had = !!box.firstElementChild; el.classList.add('pw'); box.appendChild(el); box.classList.add('pending');
+    box._key = key; box._el = el; box._ok = false; box._done = o.done; if (o.set) o.set(el);
+    return box._job = whole(el).then(good => {
+      if (box._el !== el) return false;
+      let now = el;
+      if (!good) { if (o.fallback) { tpl.innerHTML = o.fallback(); now = tpl.firstElementChild; el.replaceWith(now); box._el = now; } box._key = null; }   // asked for again the next time
+      [...box.children].forEach(c => { if (c !== now) c.remove(); }); now.classList.remove('pw'); box.classList.remove('pending'); box._ok = true;
+      if (!had) fadeIn(now); if (box._done) box._done(now, true); return true;
+    });
+  }
+  /** forget what a box shows: empty = also take it away now */
+  function unmount(box, empty) { box._key = null; if (empty) { box._el = null; box._ok = false; box.innerHTML = ''; box.classList.remove('pending'); } }
+
   /** Real-photo back with a live name/number print. null when we have no photo back for this product.
       The fold map (…-shade.webp) masks the print so it dips into the fabric's creases. */
   const patterned = ['ars-a', 'bar-h', 'mil-h', 'int-h', 'atm-h', 'liv-h', 'cmr-wc-h', 'cmr-wc-a'];
@@ -298,9 +352,9 @@
     if (pro) return proPrint(p, m, id, { x, y0, body, nh, nameY: k ? nameY : y0 + body * .192, numY: k ? numY : y0 + body * .232, cap: k ? nh * .2 : body * .062 });
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-x},0)"` : '';
     if (cup && document.fonts) document.fonts.load('900 40px "Bodoni Moda"', 'É').then(() => document.querySelectorAll('.art-print[data-cup]').forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k))).catch(() => {});
-    return `<svg class="art art-photo art-print" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-      <defs>${cup ? cupDefs(id) : ''}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
-      <image href="${base}-back.webp" width="${w}" height="${h}"/>
+    return `<svg class="art art-photo art-print pw" data-print="${p.id}"${cup ? ` data-cup="${id}"` : ''} viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${cup ? cupDefs(id) : ''}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image data-src="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
+      <image data-src="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g fill="${cup ? '#1B2C46' : col}" text-anchor="middle" font-family="${cup ? "'Bodoni Moda','Playfair Display',Didot,serif" : 'Anton,Impact,sans-serif'}"${cup ? ` font-weight="900" stroke="#1B2C46" stroke-width="${(nameFs * .008).toFixed(2)}"` : edge}${turn}>
         <text class="pn" x="${cup ? 0 : x}" y="${nameY.toFixed(1)}" data-x="${x}" data-max="${(w * (k && k.worn ? (k.scene ? .3 : .46) : .42)).toFixed(1)}" font-size="${nameFs.toFixed(1)}"${cup ? '' : ` letter-spacing="${(nameFs * .083).toFixed(1)}"`}></text>
         ${cup ? `<g class="pk" stroke="none" data-h="${nh.toFixed(1)}" data-x="${x}" data-y="${numY.toFixed(1)}"></g>` : `<text class="pk" x="${x}" y="${numBase.toFixed(1)}" font-size="${numFs.toFixed(1)}"></text>`}
@@ -312,9 +366,9 @@
     const turn = k && (k.sx || k.sk) ? ` transform="translate(${t.x},0) skewY(${k.sk || 0}) scale(${k.sx || 1},1) translate(${-t.x},0)"` : '';
     const max = w * (k && k.worn ? (k.scene ? .3 : .46) : .5);
     window.FWPrint.loadFont(p.id, () => document.querySelectorAll(`.art-print[data-pro="${p.id}"]`).forEach(s => s.dataset.n != null && setPrint(s.parentNode, s.dataset.n, s.dataset.k)));
-    return `<svg class="art art-photo art-print" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-      <defs>${window.FWPrint.defs(p.id, id)}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image href="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
-      <image href="${base}-back.webp" width="${w}" height="${h}"/>
+    return `<svg class="art art-photo art-print pw" data-print="${p.id}" data-pro="${p.id}" data-uid="${id}" data-t="${[t.x, t.nameY, t.cap, t.numY, t.nh, max, t.body].map(v => +v.toFixed(1)).join(' ')}" viewBox="${frameOf(p, w, h)}" preserveAspectRatio="${k && k.worn ? (k.scene ? 'xMidYMid slice' : 'xMidYMax meet') : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${window.FWPrint.defs(p.id, id)}<mask id="pm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type:luminance"><rect width="${w}" height="${h}" fill="#fff"/><image data-src="${base}-shade.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></mask></defs>
+      <image data-src="${base}-back.webp" width="${w}" height="${h}"/>
       <g mask="url(#pm${id})"><g${turn}><g class="pn"></g><g class="pk"></g></g></g></svg>`;
   }
   /** Shirts that also carry the number on the chest (national teams): front photo with a live number */
@@ -322,11 +376,11 @@
   function front(p) {
     const f = frontOf(p); if (!f) return null;
     const id = ++uid;
-    return `<svg class="art art-photo art-print art-front" data-print="${p.id}:front" data-front="${p.id}" data-uid="${id}" viewBox="0 0 ${f[0]} ${f[1]}" preserveAspectRatio="${p.scene ? 'xMidYMid slice' : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-      <defs>${window.FWPrint.defs(p.id, id)}</defs><image href="${p.img}" width="${f[0]}" height="${f[1]}"/><g class="pk"></g></svg>`;
+    return `<svg class="art art-photo art-print pw art-front" data-print="${p.id}:front" data-front="${p.id}" data-uid="${id}" viewBox="0 0 ${f[0]} ${f[1]}" preserveAspectRatio="${p.scene ? 'xMidYMid slice' : 'xMidYMin meet'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <defs>${window.FWPrint.defs(p.id, id)}</defs><image data-src="${p.img}" width="${f[0]}" height="${f[1]}"/><g class="pk"></g></svg>`;
   }
   function setFront(root, number) {
-    const svg = root && root.querySelector('.art-front'); if (!svg) return false;
+    const svg = root && (root.matches('.art-front') ? root : root.querySelector('.art-front')); if (!svg) return false;
     const id = svg.dataset.front, f = window.FWPrint.style(id).fr, n = number == null ? '' : String(number);
     if (svg.dataset.k === n) return true;
     svg.dataset.k = n;
@@ -334,7 +388,7 @@
     return true;
   }
   function setPrint(root, name, number) {
-    const svg = root && root.querySelector('.art-print'); if (!svg) return false;
+    const svg = root && (root.matches('.art-print') ? root : root.querySelector('.art-print')); if (!svg) return false;
     if (svg.dataset.pro) {
       const id = svg.dataset.pro, u = svg.dataset.uid, [x, nameY, cap, numY, nh, max, body] = svg.dataset.t.split(' ').map(Number);
       svg.dataset.n = name || ''; svg.dataset.k = number = number == null ? '' : String(number);
@@ -363,11 +417,14 @@
   function product(p, o = {}) {
     const back = o.view === 'back';
     const photo = back ? p.imgBack : (p.variantImg && p.variantImg[o.variant || 0]) || p.img;
-    if (photo) return `<img class="art art-photo" src="${esc(photo)}" alt="" loading="lazy" decoding="async">`;
+    if (photo) return `<img class="art art-photo" src="${esc(photo)}" alt="" ${o.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
     if (p.type === 'jersey') return jersey(p.art, { view: o.view, name: o.name, number: o.number, abbr: p.abbr });
     if (p.type === 'boots') return boot(p.art, o);
     return gear(p.art);
   }
 
-  window.FWArt = { jersey, boot, gear, logoMark, product, printed, setPrint, frontOf, front, setFront, backSize, isWorn, shade, lum, ink };
+  /** small copy (img/products/t/…) for tiny pictures; the big one steps in when there is none */
+  const thumb = src => `<img class="art art-photo" src="${esc(src.replace('img/products/', 'img/products/t/'))}" onerror="this.onerror=null;this.src='${esc(src)}'" alt="" loading="lazy" decoding="async">`;
+
+  window.FWArt = { pic, whole, reveal, mount, unmount, thumb, jersey, boot, gear, logoMark, product, printed, setPrint, frontOf, front, setFront, backSize, isWorn, shade, lum, ink };
 })();

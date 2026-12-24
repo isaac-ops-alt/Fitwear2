@@ -32,3 +32,9 @@ After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch th
 
 - **Boots:** one `B(...)` line each in `js/data.js`; side view in `img/products/boots/<id>.webp`, sole in `<id>-back.webp`. `sizes` is the exact list in stock.
 - **Real-back printing:** jerseys listed in `js/backs.js` print the customer's name and number on `img/products/<id>-back.webp`; `<id>-shade.webp` is the fold map that makes the print follow the creases. Backs were rebuilt from the front photos (logos removed), so replace them with a real back photo of the same size whenever you have one.
+
+## Speed
+
+- **Small copies:** `img/products/t/` holds ~200 px versions for thumbnails. If one is missing the site uses the full photo. When you replace a photo, delete its copy in `t/` (or make a new one), otherwise the thumbnail stays old.
+- **Caching:** `vercel.json` lets browsers keep CSS/JS/fonts for a year (so always bump `?v=`) and photos for a day.
+- **Pictures arrive whole:** put printed jerseys on a page with `Art.mount()` / `Art.reveal()` (`js/art.js`), never with plain `innerHTML`, so the name never shows without its shirt.

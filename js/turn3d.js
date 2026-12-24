@@ -13,7 +13,7 @@
 
   /* ---------- what a jersey needs: body, two photos, fold map ---------- */
   const drawing = src => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = no; i.src = src; });
-  const image = src => new Promise((yes, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => Promise.race([i.decode ? i.decode().catch(() => 0) : 0, new Promise(r => setTimeout(r, 500))]).then(() => yes(i)); i.onerror = no; i.src = src; });
+  const image = src => window.FWArt.pic(src);          // same loader as the page: nothing is fetched or decoded twice
   const store = new Map();
   function assets(p) {
     if (!store.has(p.id)) {
@@ -201,7 +201,7 @@
     }
     function tick(now) {
       raf = 0; if (!cur) return;
-      let dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+      let dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
       if (dt > .03 && ++slow > 14 && sharp > 1 && frames > 10) { sharp = 1; slow = 0; en.canvas.classList.add('lite'); measure(); }
       frames++;
       for (; dt > 0; dt -= .008) step(Math.min(.008, dt));
@@ -212,33 +212,35 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden && cur && cur.live && S.goal != null) { S.ang = S.goal; rest(); } });
     const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     function rest() {
-      S.ang = S.hem = side() * PI; S.vel = S.hv = 0; S.goal = null; render(); const o = cur; if (o.onrest) o.onrest(side());
-      if (cur === o && !o.stay) end(true);
+      S.ang = S.hem = side() * PI; S.vel = S.hv = 0; S.goal = null; render(); const o = cur, flat = o.onrest ? o.onrest(side()) : 0;
+      // the canvas stays until the still picture under it is whole
+      if (!o.stay) Promise.race([Promise.resolve(flat).catch(() => 0), new Promise(r => setTimeout(r, 4000))]).then(() => { if (cur === o && !raf && S.goal == null) end(true); });
     }
     function end(soft) {
       if (raf) { cancelAnimationFrame(raf); raf = 0; } job++; const o = cur; cur = null; if (!o) return;
-      o.host.classList.remove('t3d-on'); const c = en.canvas; if (!o.live) return; if (!soft) { c.remove(); return; }
-      c.classList.add('bye'); setTimeout(() => { if (!cur) c.remove(); c.classList.remove('bye'); }, 180);
+      o.host.classList.remove('t3d-on'); const c = en.canvas; if (!o.live || !soft) { c.remove(); return; }
+      c.classList.add('bye'); setTimeout(() => { if (!cur || !cur.live) c.remove(); c.classList.remove('bye'); }, 180);
     }
     async function texts(o) {
       const j = ++o.tj, fk = [o.p.id, o.fnum, o.fnum ? o.fade[1] : 1].join('|'), bk = [o.p.id, o.name, o.num, o.fade].join('|');      // pictures already on the card are not painted again
       const [f, b] = await Promise.all([has.f === fk ? null : paint(o.p, o.a, 0, '', o.fnum, o.fade), has.b === bk ? null : paint(o.p, o.a, 1, o.name, o.num, o.fade)]);
-      if (cur !== o || j !== o.tj) return false;
+      if (cur !== o || j !== o.tj || !en) return false;
       if (f) { en.picture(0, f.c); has.f = fk; } if (b) { en.picture(1, b.c); has.b = bk; }
       if (b && b.late) setTimeout(() => { if (cur === o && j === o.tj) { b.draw(); en.picture(1, b.c); } }, 90);   // Safari paints an embedded font on the second go
       return true;
     }
     return {
-      get active() { return !!cur; }, get side() { return side(); }, get shown() { return !!(cur && cur.live); }, prepare: p => (can(p) ? assets(p).catch(() => 0) : 0), S,
+      get active() { return !!cur; }, get side() { return side(); }, get moving() { return !!raf; }, get shown() { return !!(cur && cur.live); }, prepare: p => (can(p) ? (fontFor(p), assets(p).catch(() => 0)) : 0), S,
       /** take over a picture. o: host (positioned parent), box (where the picture sits), p, side, name, num, fnum, cover, bg, onrest(side), stay */
       async start(o) {
         const j = ++job; let a; try { a = await assets(o.p); } catch (e) { return false; }
         if (j !== job) return false;
-        if (!en) { try { en = engine(); has = {}; } catch (e) { en = null; } if (!en) return false; en.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); end(); en = null; }); }
+        if (!en) { try { en = engine(); has = {}; } catch (e) { en = null; } if (!en) return false; en.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const o = cur; end(); en = null; has = {}; if (o && o.onlost) o.onlost(); }); }
         if (cur) end();
         cur = Object.assign({ tj: 0, name: '', num: '', fnum: '', fade: [1, 1] }, o, { a }); const me = cur; en.body(a.mesh);
-        if (!(await texts(me))) return false;
-        if (cur !== me) return false;
+        // a name typed meanwhile starts the painting again: wait for the latest one
+        try { while (!(await texts(me))) if (cur !== me) return false; } catch (e) { if (cur === me) end(); return false; }
+        if (cur !== me || !en) return false;
         S.ang = S.hem = (o.side ? 1 : 0) * PI; S.vel = S.hv = 0; S.goal = null; const c = en.canvas; c.className = 't3d ' + (o.cls || ''); c.style.backgroundImage = o.bg ? `url(${o.bg})` : '';
         o.host.appendChild(c); measure(); render(); o.host.classList.add('t3d-on'); me.live = true; return true;
       },
@@ -251,12 +253,14 @@
       hold() { if (!cur) return; S.goal = null; S.vel = 0; run(); },
       by(d, dt) { if (!cur) return; S.ang += d; const v = d / Math.max(.008, dt); S.vel += (Math.max(-9, Math.min(9, v)) - S.vel) * .35; run(); },
       drop() { if (!cur) return; lead(Math.round((S.ang + S.vel * .22) / PI) * PI); run(); },
-      text(name, num, fnum, fade) { if (!cur) return; cur.name = name; cur.num = num; if (fnum != null) cur.fnum = fnum; if (fade) cur.fade = fade; texts(cur); },
+      text(name, num, fnum, fade) { if (!cur) return; cur.name = name; cur.num = num; if (fnum != null) cur.fnum = fnum; if (fade) cur.fade = fade; texts(cur).catch(() => 0); },
       /** a little push: the shirt swings on its hanger and comes back */
       nudge(a) { if (!cur) return; lead(Math.round(S.ang / PI) * PI, 2.3, a); run(); },
       /** let go: turn back to the front, then hand the place back */
       leave() { if (!cur) return; cur.stay = false; this.turn(0); },
       get host() { return cur && cur.host; },
+      /** finish at once (the jersey left the screen) */
+      settle() { if (!cur) return; if (!cur.live) { end(); return; } if (raf) { cancelAnimationFrame(raf); raf = 0; } if (S.goal != null) S.ang = S.goal; rest(); },
       at(angle) { if (!cur) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } S.goal = null; S.vel = S.hv = 0; S.ang = S.hem = angle; render(); },
       end
     };
