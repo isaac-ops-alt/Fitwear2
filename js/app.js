@@ -726,7 +726,7 @@
     if (onAsk(p)) return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × (${t('onRequest')})`;
     return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${fcfa(u)} = ${fcfa(u * o.qty)}`;
   }
-  const lineUnit = l => (l.pack ? packOf(l.pack).price : unitPrice(byId(l.id), l));
+  const lineUnit = l => (l.pack ? packPrice(packOf(l.pack), l.sel) : unitPrice(byId(l.id), l));
   const subtotal = () => cart.reduce((s, l) => s + lineUnit(l) * l.qty, 0);
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   const co = (() => {
@@ -1009,11 +1009,23 @@
      A pack is one cart line: { pack, sel: [one choice per item], qty }. Items and kinds are in js/data.js */
   const packOf = id => (window.FW.packs || []).find(x => x.id === id && x.slots);
   const kindOf = (pk, i) => window.FW.packKinds[pk.slots[i]];
+  const extraOf = (k, p) => (k.max && p && p.price > k.max ? k.extra || 0 : 0);                       // a retro shirt costs a little more in a pack
+  const packPrice = (pk, sel) => sel.reduce((n, s, i) => n + extraOf(kindOf(pk, i), byId(s.id)), pk.price);
+  // flags for the personalised boots: every country, plus England, Scotland and Wales
+  const FLAGS = 'CM AF ZA AL DZ DE AD AO AG SA AR AM AU AT AZ BS BH BD BB BE BZ BJ BT BY BO BA BW BR BN BG BF BI KH CA CV CL CN CY CO KM CG CD KP KR CR CI HR CU CW DK DJ DM EG AE EC ER ES EE SZ US ET FJ FI FR GA GM GE GH GR GD GP GT GN GQ GW GY GF HT HN HU IN ID IQ IR IE IS IL IT JM JP JO KZ KE KG KI XK KW LA LS LV LB LR LY LI LT LU MK MG MY MW MV ML MT MA MH MQ MU MR MX FM MD MC MN ME MZ MM NA NR NP NI NE NG NO NZ OM UG UZ PK PW PS PA PG PY NL PE PH PL PR PT QA RE CF DO CZ RO GB RU RW KN SM VC LC SB SV WS ST SN RS SC SL SG SK SI SO SD SS LK SE CH SR SY TJ TW TZ TD TH TL TG TO TT TN TM TR TV UA UY VU VA VE VN YE ZM ZW'.split(' ').concat('ENG', 'SCO', 'WAL');
+  const UK = { ENG: ['Angleterre', 'England', 'gbeng'], SCO: ['Écosse', 'Scotland', 'gbsct'], WAL: ['Pays de Galles', 'Wales', 'gbwls'] };
+  let flagNames = null, flagLang = '';
+  const flagName = c => {
+    if (flagLang !== lang) { flagLang = lang; try { flagNames = new Intl.DisplayNames([lang], { type: 'region' }); } catch (e) { flagNames = null; } }
+    return UK[c] ? UK[c][lang === 'fr' ? 0 : 1] : (flagNames && flagNames.of(c)) || c;
+  };
+  const flagIcon = c => (UK[c] ? '🏴' + [...UK[c][2]].map(x => String.fromCodePoint(0xE0000 + x.charCodeAt(0))).join('') + String.fromCodePoint(0xE007F) : String.fromCodePoint(...[...c].map(x => 0x1F1A5 + x.charCodeAt(0))));
+  const flagList = () => FLAGS.map(c => [c, flagName(c)]).sort((a, b) => (b[0] === 'CM') - (a[0] === 'CM') || a[1].localeCompare(b[1], lang));
   const packName = (pk, f = money) => `${t('kPack')} ${f(pk.price)}${pk.opt ? ` · ${t('packOpt')} ${pk.opt}` : ''}`;
   const itemName = (pk, i) => tx(pk.items)[i].replace(/^1 | au choix$| of your choice$/g, '').replace(/^./, c => c.toUpperCase());
-  const poolOf = k => products.filter(p => p.price != null && (k.ids ? k.ids.includes(p.id) : k.cat ? p.cat === k.cat : p.type === k.type && !(k.max && p.price > k.max) && !p.junior));
+  const poolOf = k => products.filter(p => p.price != null && (k.ids ? k.ids.includes(p.id) : k.cat ? p.cat === k.cat : p.type === k.type && !p.junior));
   const shirtsOf = pk => pk.slots.map((s, i) => i).filter(i => kindOf(pk, i).type === 'jersey');
-  const blank = (pk, i) => { const k = kindOf(pk, i), only = !k.print && poolOf(k); return k.print ? { on: shirtsOf(pk)[0], name: '', num: '', none: false } : { id: only.length === 1 ? only[0].id : null, variant: null, size: null, text: '' }; };
+  const blank = (pk, i) => { const k = kindOf(pk, i), only = !k.print && poolOf(k); return k.print ? { on: shirtsOf(pk)[0], name: '', num: '', none: false } : { id: only.length === 1 ? only[0].id : null, variant: null, size: null, text: '', flag: '' }; };
   /** what is still missing in one item: '' when it is complete */
   function lacks(pk, sel, i) {
     const s = sel[i]; if (kindOf(pk, i).print) return !sel[s.on].id ? 'kFirst' : s.none || s.name || s.num ? '' : 'kNeedPrint';
@@ -1026,9 +1038,10 @@
       if (k.print) { const none = !!s.none; return { on: shirtsOf(pk).includes(s.on) ? s.on : b.on, name: none ? '' : cleanName(String(s.name || '')).trim(), num: none ? '' : cleanNum(String(s.num ?? '')), none }; }
       const p = poolOf(k).find(q => q.id === s.id) || byId(b.id); if (!p) return b;
       const sz = sizesOf(p), v = s.variant;
-      return { id: p.id, variant: p.variants && Number.isInteger(v) && p.variants[v] ? v : null, size: sz.length === 1 ? sz[0] : sz.includes(s.size) ? s.size : null, text: k.text ? String(s.text || '').slice(0, 24) : '' };
+      return { id: p.id, variant: p.variants && Number.isInteger(v) && p.variants[v] ? v : null, size: sz.length === 1 ? sz[0] : sz.includes(s.size) ? s.size : null, text: k.text ? cleanBoot(String(s.text || '')).trim() : '', flag: k.text && FLAGS.includes(s.flag) ? s.flag : '' };
     });
   }
+  const BOOT_MAX = 8, cleanBoot = s => [...s].slice(0, BOOT_MAX).join('');                          // what fits on a boot (partner, 25 Dec 2026)
   const packKey = (id, sel) => 'pack|' + id + '|' + JSON.stringify(sel);
   function readPack(l) {
     const pk = packOf(l.pack); if (!pk) return null; const sel = tidy(pk, l.sel);
@@ -1040,16 +1053,16 @@
     const s = sel[i]; if (lacks(pk, sel, i)) return '';
     if (kindOf(pk, i).print) return s.none ? t('kNoPrint') : [s.name, s.num].filter(Boolean).join(' ') + (full || shirtsOf(pk).length > 1 ? ` ${t('kFor')} ${pName(byId(sel[s.on].id))}${shirtsOf(pk).length > 1 ? ` (${itemName(pk, s.on).toLowerCase()})` : ''}` : '');
     const p = byId(s.id), k = kindOf(pk, i);
-    return [k.ids ? '' : pName(p), p.variants ? tx(p.variants[s.variant]) : '', s.size && s.size !== 'U' ? `${t('opts_size')} ${sizeLabel(s.size)}` : '', s.text.trim() ? `${t('kTextS')} : ${s.text.trim()}` : ''].filter(Boolean).join(' · ');
+    return [k.ids ? '' : pName(p), p.variants ? tx(p.variants[s.variant]) : '', s.size && s.size !== 'U' ? `${t('opts_size')} ${sizeLabel(s.size)}` : '', s.text.trim() ? `${t('kTextS')} : ${s.text.trim()}` : '', s.flag ? `${t('kFlagS')} : ${flagName(s.flag)} ${flagIcon(s.flag)}` : '', extraOf(k, p) ? `${t('kExtra')} +${(full ? fcfa : money)(extraOf(k, p))}` : ''].filter(Boolean).join(' · ');
   }
   function describePack(l) {
     const pk = packOf(l.pack);
-    return `🎁 *${packName(pk, fcfa).toUpperCase()}*\n${l.sel.map((s, i) => `   ${i + 1}. ${itemName(pk, i)} : ${choice(pk, l.sel, i, true)}`).join('\n')}\n   ${l.qty} × ${fcfa(pk.price)} = ${fcfa(pk.price * l.qty)}`;
+    return `🎁 *${packName(pk, fcfa).toUpperCase()}*\n${l.sel.map((s, i) => `   ${i + 1}. ${itemName(pk, i)} : ${choice(pk, l.sel, i, true)}`).join('\n')}\n   ${l.qty} × ${fcfa(packPrice(pk, l.sel))} = ${fcfa(packPrice(pk, l.sel) * l.qty)}`;
   }
   /** the shirt that shows the pack in the cart, from the back with its print */
   function packPrint(l) { const pk = packOf(l.pack), s = l.sel.find((x, i) => kindOf(pk, i).print); return s && !s.none && hasPrint(byId(l.sel[s.on].id)) ? { p: byId(l.sel[s.on].id), name: s.name, num: s.num } : null; }
   function packLine(l, i) {
-    const pk = packOf(l.pack), pr = packPrint(l), first = l.sel[0], p = pr ? pr.p : byId(first.id), v = pk.price * l.qty;
+    const pk = packOf(l.pack), pr = packPrint(l), first = l.sel[0], p = pr ? pr.p : byId(first.id), v = packPrice(pk, l.sel) * l.qty;
     return `<div class="line is-pack" data-key="${esc(l.key)}" style="--tint:${tint(p)};--i:${i}">
       <span class="line-bin" aria-hidden="true">${BIN}</span>
       <div class="line-card">
@@ -1076,7 +1089,7 @@
     const k = kindOf(kit.pk, i), words = norm(kit.q).split(/\s+/).filter(Boolean), step = innerWidth < 700 ? 12 : 15;
     const best = p => ((p.tags || []).includes('best') ? 0 : 1);
     const list = poolOf(k).filter(p => words.every(w => p._hay.includes(w))).sort((a, b) => best(a) - best(b)), n = step * (kit.more + 1);
-    return `<div class="k-grid">${list.slice(0, n).map(p => `<button data-kpick="${p.id}">${p.img ? kSmall(p.img) : Art.product(p)}<span>${esc(pName(p))}</span></button>`).join('')}</div>`
+    return (list.some(p => extraOf(k, p)) ? `<p class="fine k-note">${t('kRetro', money(k.extra))}</p>` : '') + `<div class="k-grid">${list.slice(0, n).map(p => `<button data-kpick="${p.id}">${p.img ? kSmall(p.img) : Art.product(p)}<span>${esc(pName(p))}${extraOf(k, p) ? `<em class="k-plus">+${money(extraOf(k, p))}</em>` : ''}</span></button>`).join('')}</div>`
       + (list.length ? '' : `<p class="fine">${t('kNone')}</p>`) + (list.length > n ? `<button class="btn btn-ghost btn-block" data-kmore>${t('kMore', list.length - n)}</button>` : '');
   }
   function kBody(i) {
@@ -1095,11 +1108,12 @@
     return (many ? `<div class="k-chosen">${p.img ? kSmall((p.variantImg && p.variantImg[s.variant || 0]) || p.img) : Art.product(p)}<b>${esc(pName(p))}</b><button class="link" data-kchange>${t('kChange')}</button></div>` : '')
       + (p.variants ? `<p class="label">${t('variant')}</p><div class="k-grid small">${p.variants.map((v, n) => `<button data-kvar="${n}" aria-pressed="${n === s.variant}">${kSmall((p.variantImg && p.variantImg[n]) || p.img)}<span>${esc(tx(v))}</span></button>`).join('')}</div>` : '')
       + (sz.length > 1 ? `<div class="label-row"><p class="label">${t('size')}</p>${k.type === 'jersey' ? `<button class="link" data-open-sizes>${t('sizeGuide')}</button>` : ''}</div><div class="sizes">${sz.map(z => `<button class="size" role="radio" aria-checked="${z === s.size}" data-ksize="${z}">${sizeLabel(z)}</button>`).join('')}</div>` : '')
-      + (k.text ? `<label class="field"><span class="fine">${t('kText')}</span><input id="kText" maxlength="24" value="${esc(s.text)}" autocomplete="off"></label>` : '');
+      + (k.text ? `<label class="field"><span class="fine">${t('kText')}</span><input id="kText" maxlength="${BOOT_MAX}" value="${esc(s.text)}" autocomplete="off"></label>
+        <label class="field"><span class="fine">${t('kFlag')}</span><select id="kFlag"><option value="">${t('kNoFlag')}</option>${flagList().map(([c, n]) => `<option value="${c}"${c === s.flag ? ' selected' : ''}>${flagIcon(c)} ${esc(n)}</option>`).join('')}</select></label>` : '');
   }
   function renderKit() {
     const pk = kit.pk; if (!pk) return;
-    $('#kTitle').textContent = packName(pk); $('#kPrice').textContent = money(pk.price);
+    $('#kTitle').textContent = packName(pk); $('#kPrice').textContent = money(packPrice(pk, kit.sel));
     $('#kSteps').innerHTML = pk.slots.map((x, i) => { const ok = !lacks(pk, kit.sel, i), on = i === kit.at;
       return `<section class="k-step${ok ? ' ok' : ''}${on ? ' on' : ''}"><button class="k-top" data-kstep="${i}" aria-expanded="${on}"><i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i><span><b>${esc(itemName(pk, i))}</b><em>${esc(choice(pk, kit.sel, i))}</em></span></button>${on ? `<div class="k-body">${kBody(i)}</div>` : ''}</section>`; }).join('');
     kArt(); kFoot();
@@ -1135,7 +1149,8 @@
     if (el.id === 'kNone') { s.none = el.checked; if (s.none) s.name = s.num = ''; renderKit(); return; }
     if (el.id === 'kName') { el.value = cleanName(el.value); s.name = el.value.trim(); kArt(); }
     if (el.id === 'kNum') { el.value = cleanNum(el.value); s.num = el.value; kArt(); }
-    if (el.id === 'kText') s.text = el.value;
+    if (el.id === 'kText') s.text = el.value = cleanBoot(el.value);
+    if (el.id === 'kFlag') s.flag = el.value;
     kFoot();
   });
   $('#kGo').addEventListener('click', () => {

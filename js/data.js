@@ -24,7 +24,7 @@ window.FW = {
     flocagePrice: 0,           // flocage pro included in the jersey price
     playerUpcharge: 5000,      // "Version joueur" vs "Version fan"
     included: {
-      fan: { fr: 'Flocage pro + chaussettes inclus', en: 'Pro printing + socks included' },
+      fan: { fr: 'Flocage pro + chaussettes de performance inclus', en: 'Pro printing + performance socks included' },
       player: { fr: 'Flocage pro + chaussettes de performance inclus', en: 'Pro printing + performance socks included' }
     },
     payments: ['MTN MoMo', 'Orange Money'],
@@ -35,7 +35,7 @@ window.FW = {
     // the seven countries Fit Wear ships to: code, French, English, working days, FCFA per kilo (empty / null = confirmed on WhatsApp)
     countries: [
       ['US', 'États-Unis (USA)', 'United States (USA)', '10 – 14', 16000], ['CA', 'Canada', 'Canada', '10 – 14', 15000], ['FR', 'France', 'France', '7 – 10', 10000],
-      ['BE', 'Belgique', 'Belgium', '', null], ['DE', 'Allemagne', 'Germany', '', 10000], ['ES', 'Espagne', 'Spain', '', 10000], ['GB', 'Angleterre', 'England', '', 12000]
+      ['BE', 'Belgique', 'Belgium', '14', 12500], ['DE', 'Allemagne', 'Germany', '14', 12500], ['ES', 'Espagne', 'Spain', '14', 12500], ['GB', 'Angleterre', 'England', '14', 15000]
     ],
     // fee: null  => "confirmed on WhatsApp"
     zones: [
@@ -58,6 +58,7 @@ window.FW = {
   sizes: {
     jersey: ['S', 'M', 'L', 'XL', 'XXL'],
     boots: ['40', '41', '42', '43', '44', '45'],        // every boot (owner, 24 Dec 2026)
+    base: ['M', 'L', 'XL', 'XXL'],                       // compression shorts, tights and tops (partner, 25 Dec 2026)
     slides: ['39', '40', '41', '42', '43', '44', '45'],
     bootsJunior: ['32', '33', '34', '35', '36', '37', '38'],
     shin: ['S', 'M', 'L'],
@@ -68,12 +69,12 @@ window.FW = {
   // Packs from the "Packages Nouvel an" price card on Instagram (Dec 2026)
   // slots: what the customer chooses, one per item and in the same order (kinds below)
   packKinds: {
-    fan: { ver: 'fan', type: 'jersey', max: 10000 }, player: { ver: 'player', type: 'jersey', max: 10000 },      // max: shirts dearer than this (retro) are not offered in a pack
+    fan: { ver: 'fan', type: 'jersey', max: 10000, extra: 3500 }, player: { ver: 'player', type: 'jersey', max: 10000, extra: 3500 },      // a shirt dearer than max (retro) adds `extra` to the pack (partner, 25 Dec 2026)
     print: { print: true }, boots: { type: 'boots' }, bootsp: { type: 'boots', text: true },                    // text: personalised boots, the customer writes what goes on them
     socks: { ids: ['sock-perf'] }, sockp: { ids: ['sock-perf'] }, cut: { ids: ['bas-coupes'] }, shin: { ids: ['shin'] }, slides: { cat: 'slides' }
   },
   packs: [
-    { id: 'pk10', slots: ['fan', 'print', 'socks'], price: 10000, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Chaussettes'], en: ['Fan jersey of your choice', 'Pro printing', 'Socks'] } },
+    { id: 'pk10', slots: ['fan', 'print', 'socks'], price: 10000, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Chaussettes de performance'], en: ['Fan jersey of your choice', 'Pro printing', 'Performance socks'] } },
     { id: 'pk15', slots: ['player', 'print', 'sockp'], price: 15000, hot: true, items: { fr: ['Maillot player au choix', 'Flocage pro', 'Chaussettes de performance'], en: ['Player jersey of your choice', 'Pro printing', 'Performance socks'] } },
     { id: 'pk20', slots: ['player', 'fan', 'print'], price: 20000, items: { fr: ['1 maillot pro', '1 maillot fan', '1 flocage pro'], en: ['1 pro jersey', '1 fan jersey', '1 pro printing'] } },
     { id: 'pk30', slots: ['bootsp', 'sockp', 'shin'], price: 30000, items: { fr: ['Godasses pro personnalisées', 'Chaussettes de performance', 'Protège-tibia'], en: ['Personalised pro boots', 'Performance socks', 'Shin guards'] } },
@@ -304,7 +305,7 @@ window.FW = {
   const C = { black: T('Noir', 'Black'), white: T('Blanc', 'White'), red: T('Rouge', 'Red'), blue: T('Bleu', 'Blue'), green: T('Vert', 'Green'), yellow: T('Jaune', 'Yellow') };
   G('sock-perf', T('Chaussettes antidérapantes', 'Grip socks'), 'socks', 2000, 'one', {
     tags: ['best', 'featured'], img: gi('sock-white'), variants: [C.white, C.black, C.red, C.yellow, C.blue],
-    variantImg: [gi('sock-white'), gi('sock-black'), mi('sock-colours'), mi('sock-colours'), mi('sock-colours')], gal: [mi('sock-colours')],
+    variantImg: [gi('sock-white'), gi('sock-black'), gi('sock-red'), gi('sock-yellow'), gi('sock-blue')], gal: [mi('sock-colours')],
     note: T('Picots en caoutchouc sous le pied : zéro glisse dans la chaussure.', 'Rubber grips under the foot: no slipping inside the boot.') });
   G('shin', T('Protège-tibias', 'Shin guards'), 'shin', 3000, 'shin', {
     tags: ['best', 'featured'], img: gi('shin-adidas-black'), variants: [T('adidas noir', 'adidas black'), T('adidas blanc', 'adidas white'), T('Nike noir', 'Nike black'), T('Nike blanc', 'Nike white')],
@@ -336,11 +337,11 @@ window.FW = {
   G('strap-cohesif', T('Bande de maintien autocollante', 'Self-adhesive support bandage'), 'acc', 5000, 'one', { tags: ['new'], img: gi('strap'), gal: [mi('strap-colours')], note: T('Pour tenir la cheville et les protège-tibias. Plusieurs coloris.', 'Holds ankles and shin guards in place. Several colours.') });
   G('kinesio', T('Bande de kinésiologie', 'Kinesiology tape'), 'acc', 5000, 'one', { tags: ['new'], img: gi('kinesio'), gal: [mi('kinesio-use')], note: T('Vendue au rouleau. Bande élastique pour le sport. Plusieurs coloris.', 'Sold by the roll. Elastic sports tape. Several colours.') });
   // base layers sent on 24 Dec 2026, prices from the chat
-  const baseNote = T('Se porte sous la tenue. Taille à confirmer sur WhatsApp.', 'Worn under your kit. Size confirmed on WhatsApp.');
-  G('nike-pro-short', T('Short de compression Nike Pro', 'Nike Pro compression shorts'), 'base', 4000, ['?'], { tags: ['new'], img: gi('base-short-black'), variants: [C.black, C.white], variantImg: [gi('base-short-black'), gi('base-short-white')], note: baseNote });
-  G('nike-pro-tights', T('Collant Nike Pro', 'Nike Pro tights'), 'base', 5000, ['?'], { tags: ['new'], img: gi('base-tights-black'), variants: [C.black, C.white], variantImg: [gi('base-tights-black'), gi('base-tights-white')], note: baseNote });
-  G('adidas-base-top', T('Haut de compression adidas manches longues', 'adidas long-sleeve compression top'), 'base', 4000, ['?'], { tags: ['new'], img: gi('base-top'), note: baseNote });
-  G('adidas-thermal', T('Collant thermique adidas', 'adidas thermal tights'), 'base', 6000, ['?'], { tags: ['new'], img: gi('base-thermal'), note: T('Doublé, pour jouer au chaud. Taille à confirmer sur WhatsApp.', 'Lined, to play warm. Size confirmed on WhatsApp.') });
+  const baseNote = T('Se porte sous la tenue. Tailles M à XXL.', 'Worn under your kit. Sizes M to XXL.');
+  G('nike-pro-short', T('Short de compression Nike Pro', 'Nike Pro compression shorts'), 'base', 4000, 'base', { tags: ['new'], img: gi('base-short-black'), variants: [C.black, C.white], variantImg: [gi('base-short-black'), gi('base-short-white')], note: baseNote });
+  G('nike-pro-tights', T('Collant Nike Pro', 'Nike Pro tights'), 'base', 5000, 'base', { tags: ['new'], img: gi('base-tights-black'), variants: [C.black, C.white], variantImg: [gi('base-tights-black'), gi('base-tights-white')], note: baseNote });
+  G('adidas-base-top', T('Haut de compression adidas manches longues', 'adidas long-sleeve compression top'), 'base', 4000, 'base', { tags: ['new'], img: gi('base-top'), note: baseNote });
+  G('adidas-thermal', T('Collant thermique adidas', 'adidas thermal tights'), 'base', 6000, 'base', { tags: ['new'], img: gi('base-thermal'), note: T('Doublé, pour jouer au chaud. Tailles M à XXL.', 'Lined, to play warm. Sizes M to XXL.') });
   // slides: photos and price (6 000) sent on 24 Dec 2026
   const slide = (id, name, n, extra) => G(id, name, 'slides', 6000, 'slides', Object.assign({ tags: ['new'], gal: Array.from({ length: n }, (_, k) => mi(`${id}-${k + 1}`)) }, extra));
   slide('slide-adilette', T('Babouches adidas Adilette', 'adidas Adilette slides'), 6, { img: gi('slide-adilette-blue'), variants: [C.blue, C.black], variantImg: [gi('slide-adilette-blue'), gi('slide-adilette-black')] });
