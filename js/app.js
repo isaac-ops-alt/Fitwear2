@@ -132,7 +132,7 @@
     $$('[data-wa-group]').forEach(a => { a.href = store.whatsappGroup; });
     $$('[data-ig]').forEach(a => { a.href = store.instagram; });
     splitHeadings();
-    renderChips(); renderGrid(true); renderRail(); renderZones(); renderPacks(); renderFaq(); renderStudio(); renderCart();
+    renderChips(); renderGrid(true); renderRail(); renderZones(); renderPacks(); renderKit(); renderFaq(); renderStudio(); renderCart();
     if (sheet.p) renderSheet();
     moveInk();
   }
@@ -705,6 +705,7 @@
   function readCart() {
     const saved = ls.get('fw-cart', []), out = [];
     (Array.isArray(saved) ? saved : []).forEach(l => {
+      if (l && l.pack) { const k = readPack(l); if (k) out.push(k); return; }
       const p = l && byId(l.id); if (!p || onAsk(p)) return;
       const sz = sizesOf(p), size = sz.includes(l.size) ? l.size : sz.length === 1 ? sz[0] : null; if (!size) return;
       const jersey = isPlayerable(p), v = Math.trunc(+l.variant);
@@ -725,7 +726,8 @@
     if (onAsk(p)) return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × (${t('onRequest')})`;
     return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${fcfa(u)} = ${fcfa(u * o.qty)}`;
   }
-  const subtotal = () => cart.reduce((s, l) => s + unitPrice(byId(l.id), l) * l.qty, 0);
+  const lineUnit = l => (l.pack ? packOf(l.pack).price : unitPrice(byId(l.id), l));
+  const subtotal = () => cart.reduce((s, l) => s + lineUnit(l) * l.qty, 0);
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   const co = (() => {
     const s = ls.get('fw-checkout', null) || {}, str = v => (typeof v === 'string' ? v : '');
@@ -790,7 +792,7 @@
   }
   // "complete your kit": cheap add-ons that are not in the cart yet
   function crossSell() {
-    const has = c => cart.some(l => (byId(l.id) || {}).cat === c);
+    const has = c => cart.some(l => (l.sel || [l]).some(x => (byId(x.id) || {}).cat === c));
     const list = ['sock-perf', 'shin', 'bag-adidas-box'].map(byId).filter(p => p && !has(p.cat));
     if (!list.length) return '';
     return `<div class="cross"><h4>${t('cross')}</h4><div>${list.map(p => `<button data-cross="${p.id}"><span class="cross-art">${Art.product(p)}</span><b>${esc(pName(p))}</b><i>${money(p.price)}</i></button>`).join('')}</div></div>`;
@@ -823,6 +825,7 @@
     } else {
       $('#cartFoot').hidden = $('#cartMore').hidden = false;
       body.innerHTML = (ls.get('fw-sent', '') === cartSig() ? `<div class="sent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><p>${t('sentQ')}</p><button data-empty>${t('sentClear')}</button></div>` : '') + cart.map((l, i) => {
+        if (l.pack) return packLine(l, i);
         const p = byId(l.id); const u = unitPrice(p, l);
         const opts = [];
         if (p.variants && l.variant != null) opts.push(`<span>${esc(tx(p.variants[l.variant]))}</span>`);
@@ -842,6 +845,7 @@
         </div>`;
       }).join('') + crossSell();
       $$('.line-art.is-back', body).forEach((a, i) => { const l = cart.filter(x => (x.name || x.num) && Art.printed(byId(x.id)))[i]; if (l) { Art.setPrint(a, l.name, l.num); Art.reveal(a); } });
+      $$('.line-art[data-packart]', body).forEach(a => { const l = cart.find(x => x.key === a.closest('.line').dataset.key), k = l && packPrint(l); if (k) { Art.setPrint(a, k.name, k.num); Art.reveal(a); } });
       const f = freshKey && $$('.line', body).find(x => x.dataset.key === freshKey);
       if (f && layers.includes($('#cart'))) { f.classList.add('fresh'); freshKey = null; }
     }
@@ -862,7 +866,7 @@
   }
   function orderMsg() {
     const zone = coZone();
-    const lines = cart.map(l => describe(byId(l.id), l)).join('\n');
+    const lines = cart.map(l => (l.pack ? describePack(l) : describe(byId(l.id), l))).join('\n');
     const fee = coKilo() ? `${t('perKg', fcfa(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
     return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
       `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : k === 'how' ? t(co.how === 'pick' ? 'coPickup' : 'coHome') : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
@@ -886,11 +890,12 @@
       l.qty = Math.max(1, Math.min(20, l.qty + +q.dataset.lq)); saveCart();
       const o = line.querySelector('output'), up = +q.dataset.lq > 0; o.textContent = l.qty;
       move(o, [{ transform: `translateY(${up ? 14 : -14}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
-      const b = line.querySelector('.price b'), u = unitPrice(byId(l.id), l); shown.set(b, u * (l.qty - +q.dataset.lq)); countTo(b, u * l.qty);
+      const b = line.querySelector('.price b'), u = lineUnit(l); shown.set(b, u * (l.qty - +q.dataset.lq)); countTo(b, u * l.qty);
       line.querySelector('[data-lq="-1"]').disabled = l.qty <= 1; line.querySelector('[data-lq="1"]').disabled = l.qty >= 20;
       const sent = $('#cartBody .sent'); if (sent) sent.remove();
       renderTotals();
     }
+    if (e.target.closest('[data-kedit]')) { closeLayer($('#cart')); openKit(l.pack, l); return; }
     if (e.target.closest('[data-rm]')) removeLine(line, l);
   });
   function removeLine(line, l, dir = 1) {
@@ -999,6 +1004,148 @@
     if (bump) move($('#cartBtn svg'), [{ rotate: '0deg' }, { rotate: '-14deg' }, { rotate: '10deg' }, { rotate: '0deg' }], 520, 'ease-out');
     $('#favTabCount').textContent = favs.length ? favs.length : '';
   }
+
+  /* ---------- packs: choose what goes in, item by item ----------
+     A pack is one cart line: { pack, sel: [one choice per item], qty }. Items and kinds are in js/data.js */
+  const packOf = id => (window.FW.packs || []).find(x => x.id === id && x.slots);
+  const kindOf = (pk, i) => window.FW.packKinds[pk.slots[i]];
+  const packName = (pk, f = money) => `${t('kPack')} ${f(pk.price)}${pk.opt ? ` · ${t('packOpt')} ${pk.opt}` : ''}`;
+  const itemName = (pk, i) => tx(pk.items)[i].replace(/^1 | au choix$| of your choice$/g, '').replace(/^./, c => c.toUpperCase());
+  const poolOf = k => products.filter(p => p.price != null && (k.ids ? k.ids.includes(p.id) : k.cat ? p.cat === k.cat : p.type === k.type && !(k.max && p.price > k.max) && !p.junior));
+  const shirtsOf = pk => pk.slots.map((s, i) => i).filter(i => kindOf(pk, i).type === 'jersey');
+  const blank = (pk, i) => { const k = kindOf(pk, i), only = !k.print && poolOf(k); return k.print ? { on: shirtsOf(pk)[0], name: '', num: '', none: false } : { id: only.length === 1 ? only[0].id : null, variant: null, size: null, text: '' }; };
+  /** what is still missing in one item: '' when it is complete */
+  function lacks(pk, sel, i) {
+    const s = sel[i]; if (kindOf(pk, i).print) return !sel[s.on].id ? 'kFirst' : s.none || s.name || s.num ? '' : 'kNeedPrint';
+    const p = byId(s.id); return !p ? 'kNeedItem' : p.variants && s.variant == null ? 'kNeedVar' : !s.size && sizesOf(p).length > 1 ? 'pickSize' : '';
+  }
+  /** choices from the form or a saved cart, cleaned; anything that no longer exists is asked again */
+  function tidy(pk, list) {
+    return pk.slots.map((x, i) => {
+      const k = kindOf(pk, i), b = blank(pk, i), s = (Array.isArray(list) && list[i]) || {};
+      if (k.print) { const none = !!s.none; return { on: shirtsOf(pk).includes(s.on) ? s.on : b.on, name: none ? '' : cleanName(String(s.name || '')).trim(), num: none ? '' : cleanNum(String(s.num ?? '')), none }; }
+      const p = poolOf(k).find(q => q.id === s.id) || byId(b.id); if (!p) return b;
+      const sz = sizesOf(p), v = s.variant;
+      return { id: p.id, variant: p.variants && Number.isInteger(v) && p.variants[v] ? v : null, size: sz.length === 1 ? sz[0] : sz.includes(s.size) ? s.size : null, text: k.text ? String(s.text || '').slice(0, 24) : '' };
+    });
+  }
+  const packKey = (id, sel) => 'pack|' + id + '|' + JSON.stringify(sel);
+  function readPack(l) {
+    const pk = packOf(l.pack); if (!pk) return null; const sel = tidy(pk, l.sel);
+    if (sel.some((s, i) => lacks(pk, sel, i))) return null;
+    return { key: packKey(pk.id, sel), pack: pk.id, sel, qty: Math.max(1, Math.min(20, Math.trunc(+l.qty) || 1)) };
+  }
+  /** one item in words, for the steps, the cart and the WhatsApp message */
+  function choice(pk, sel, i, full) {
+    const s = sel[i]; if (lacks(pk, sel, i)) return '';
+    if (kindOf(pk, i).print) return s.none ? t('kNoPrint') : [s.name, s.num].filter(Boolean).join(' ') + (full || shirtsOf(pk).length > 1 ? ` ${t('kFor')} ${pName(byId(sel[s.on].id))}${shirtsOf(pk).length > 1 ? ` (${itemName(pk, s.on).toLowerCase()})` : ''}` : '');
+    const p = byId(s.id), k = kindOf(pk, i);
+    return [k.ids ? '' : pName(p), p.variants ? tx(p.variants[s.variant]) : '', s.size && s.size !== 'U' ? `${t('opts_size')} ${sizeLabel(s.size)}` : '', s.text.trim() ? `${t('kTextS')} : ${s.text.trim()}` : ''].filter(Boolean).join(' · ');
+  }
+  function describePack(l) {
+    const pk = packOf(l.pack);
+    return `🎁 *${packName(pk, fcfa).toUpperCase()}*\n${l.sel.map((s, i) => `   ${i + 1}. ${itemName(pk, i)} : ${choice(pk, l.sel, i, true)}`).join('\n')}\n   ${l.qty} × ${fcfa(pk.price)} = ${fcfa(pk.price * l.qty)}`;
+  }
+  /** the shirt that shows the pack in the cart, from the back with its print */
+  function packPrint(l) { const pk = packOf(l.pack), s = l.sel.find((x, i) => kindOf(pk, i).print); return s && !s.none && hasPrint(byId(l.sel[s.on].id)) ? { p: byId(l.sel[s.on].id), name: s.name, num: s.num } : null; }
+  function packLine(l, i) {
+    const pk = packOf(l.pack), pr = packPrint(l), first = l.sel[0], p = pr ? pr.p : byId(first.id), v = pk.price * l.qty;
+    return `<div class="line is-pack" data-key="${esc(l.key)}" style="--tint:${tint(p)};--i:${i}">
+      <span class="line-bin" aria-hidden="true">${BIN}</span>
+      <div class="line-card">
+        <div class="line-art"${pr ? ' data-packart' : ''}>${pr ? Art.printed(p) : Art.product(p, { variant: first.variant })}</div>
+        <div class="line-top"><h4>${esc(packName(pk))}</h4><button class="rm" data-rm aria-label="${esc(t('remove') + ' : ' + packName(pk))}">${BIN}</button></div>
+        <ul class="k-list">${l.sel.map((s, n) => `<li><b>${esc(itemName(pk, n))}</b> ${esc(choice(pk, l.sel, n))}</li>`).join('')}</ul>
+        <button class="link" data-kedit>${t('kEdit')}</button>
+        <div class="line-end"><div class="qty sm"><button data-lq="-1" aria-label="−"${l.qty <= 1 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button data-lq="1" aria-label="+"${l.qty >= 20 ? ' disabled' : ''}>+</button></div>
+          <span class="price"><b>${cur === 'XAF' ? num(v) : foreign(v)}</b>${cur === 'XAF' ? '<small>FCFA</small>' : ''}</span></div>
+      </div>
+    </div>`;
+  }
+
+  const kit = { pk: null, sel: [], at: 0, q: '', more: 0, edit: null };
+  const kAll = () => kit.sel.every((s, i) => !lacks(kit.pk, kit.sel, i));
+  function openKit(id, line) {
+    const pk = packOf(id); if (!pk) return;
+    if (line) Object.assign(kit, { pk, sel: tidy(pk, line.sel), at: 0, edit: line.key });
+    else if (kit.pk !== pk || kit.edit) Object.assign(kit, { pk, sel: tidy(pk, []), at: 0, edit: null });       // the same pack opened again: the choices are still there
+    kit.q = ''; kit.more = 0; renderKit(); $('#kSheet .sheet-panel').scrollTop = 0; openLayer($('#kSheet'));
+  }
+  const kSmall = src => Art.thumb(src);
+  function kResults(i) {
+    const k = kindOf(kit.pk, i), words = norm(kit.q).split(/\s+/).filter(Boolean), step = innerWidth < 700 ? 12 : 15;
+    const best = p => ((p.tags || []).includes('best') ? 0 : 1);
+    const list = poolOf(k).filter(p => words.every(w => p._hay.includes(w))).sort((a, b) => best(a) - best(b)), n = step * (kit.more + 1);
+    return `<div class="k-grid">${list.slice(0, n).map(p => `<button data-kpick="${p.id}">${p.img ? kSmall(p.img) : Art.product(p)}<span>${esc(pName(p))}</span></button>`).join('')}</div>`
+      + (list.length ? '' : `<p class="fine">${t('kNone')}</p>`) + (list.length > n ? `<button class="btn btn-ghost btn-block" data-kmore>${t('kMore', list.length - n)}</button>` : '');
+  }
+  function kBody(i) {
+    const pk = kit.pk, k = kindOf(pk, i), s = kit.sel[i];
+    if (k.print) {
+      const on = shirtsOf(pk).filter(n => kit.sel[n].id), p = byId(kit.sel[s.on].id); if (!p) return `<p class="fine">${t('kFirst')}</p>`; const pl = p.player;
+      return `${on.length > 1 ? `<p class="label">${t('kOn')}</p><div class="sizes">${on.map(n => `<button class="size" aria-pressed="${n === s.on}" role="radio" aria-checked="${n === s.on}" data-kon="${n}">${esc(pName(byId(kit.sel[n].id)))}</button>`).join('')}</div>` : ''}
+        <div class="k-print"><div class="k-art" id="kArt" style="--tint:${tint(p)}"></div><div>
+          <div class="floc-fields on"><input id="kName" maxlength="12" placeholder="${esc(t('namePh'))}" aria-label="${esc(t('namePh'))}" autocomplete="off" value="${esc(s.name)}"${s.none ? ' disabled' : ''}><input id="kNum" maxlength="2" inputmode="numeric" placeholder="N°" aria-label="N°" autocomplete="off" value="${esc(s.num)}"${s.none ? ' disabled' : ''}>
+          ${pl ? `<button class="link" data-kstar>${esc(t('flocTry', pl[0], pl[1]))}</button>` : ''}</div>
+          <label class="switch"><input type="checkbox" id="kNone"${s.none ? ' checked' : ''}><span class="sw"></span><span><b>${t('kNoPrint')}</b></span></label></div></div>`;
+    }
+    const p = byId(s.id), many = poolOf(k).length > 1;
+    if (!p) return `${poolOf(k).length > 8 ? `<input class="k-find" id="kFind" type="search" placeholder="${esc(t(k.type === 'jersey' ? 'kFind' : 'kFindB'))}" aria-label="${esc(t(k.type === 'jersey' ? 'kFind' : 'kFindB'))}" value="${esc(kit.q)}" autocomplete="off">` : ''}<div id="kResults">${kResults(i)}</div>`;
+    const sz = sizesOf(p);
+    return (many ? `<div class="k-chosen">${p.img ? kSmall((p.variantImg && p.variantImg[s.variant || 0]) || p.img) : Art.product(p)}<b>${esc(pName(p))}</b><button class="link" data-kchange>${t('kChange')}</button></div>` : '')
+      + (p.variants ? `<p class="label">${t('variant')}</p><div class="k-grid small">${p.variants.map((v, n) => `<button data-kvar="${n}" aria-pressed="${n === s.variant}">${kSmall((p.variantImg && p.variantImg[n]) || p.img)}<span>${esc(tx(v))}</span></button>`).join('')}</div>` : '')
+      + (sz.length > 1 ? `<div class="label-row"><p class="label">${t('size')}</p>${k.type === 'jersey' ? `<button class="link" data-open-sizes>${t('sizeGuide')}</button>` : ''}</div><div class="sizes">${sz.map(z => `<button class="size" role="radio" aria-checked="${z === s.size}" data-ksize="${z}">${sizeLabel(z)}</button>`).join('')}</div>` : '')
+      + (k.text ? `<label class="field"><span class="fine">${t('kText')}</span><input id="kText" maxlength="24" value="${esc(s.text)}" autocomplete="off"></label>` : '');
+  }
+  function renderKit() {
+    const pk = kit.pk; if (!pk) return;
+    $('#kTitle').textContent = packName(pk); $('#kPrice').textContent = money(pk.price);
+    $('#kSteps').innerHTML = pk.slots.map((x, i) => { const ok = !lacks(pk, kit.sel, i), on = i === kit.at;
+      return `<section class="k-step${ok ? ' ok' : ''}${on ? ' on' : ''}"><button class="k-top" data-kstep="${i}" aria-expanded="${on}"><i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</i><span><b>${esc(itemName(pk, i))}</b><em>${esc(choice(pk, kit.sel, i))}</em></span></button>${on ? `<div class="k-body">${kBody(i)}</div>` : ''}</section>`; }).join('');
+    kArt(); kFoot();
+  }
+  function kArt() {
+    const box = $('#kArt'); if (!box) return; const s = kit.sel[kit.at], p = byId(kit.sel[s.on].id);
+    if (hasPrint(p)) Art.mount(box, p.id, () => Art.printed(p), { set: el => Art.setPrint(el, s.name, s.num) });
+    else Art.mount(box, [p.id, s.name, s.num].join('|'), () => Art.jersey(artOf(p), { view: 'back', name: s.name, number: s.num }));
+  }
+  function kFoot() {
+    const n = kit.sel.filter((s, i) => !lacks(kit.pk, kit.sel, i)).length;
+    $('#kCount').textContent = t('kDone', n, kit.sel.length); $('#kGo').textContent = t(kAll() ? (kit.edit ? 'kSave' : 'kAdd') : 'kNext'); $('#kHint').textContent = '';
+    const top = $(`#kSteps [data-kstep="${kit.at}"]`); if (top) top.querySelector('em').textContent = choice(kit.pk, kit.sel, kit.at);
+  }
+  function kStep(i) {
+    kit.at = i; kit.q = ''; kit.more = 0; renderKit();
+    const el = $$('#kSteps .k-step')[i], panel = $('#kSheet .sheet-panel'); if (el) panel.scrollTo({ top: Math.max(0, el.offsetTop - 12), behavior: reduced ? 'auto' : 'smooth' });
+  }
+  $('#packGrid').addEventListener('click', e => { const b = e.target.closest('[data-kit]'); if (b) openKit(b.dataset.kit); });
+  $('#kSteps').addEventListener('click', e => {
+    const at = q => e.target.closest(q), s = kit.sel[kit.at]; let b;
+    if ((b = at('[data-kstep]'))) { if (+b.dataset.kstep !== kit.at) kStep(+b.dataset.kstep); return; }
+    if ((b = at('[data-kpick]'))) { const p = byId(b.dataset.kpick), sz = sizesOf(p); s.id = p.id; s.variant = null; s.size = sz.length === 1 ? sz[0] : sz.includes(s.size) ? s.size : null; kStep(kit.at); return; }
+    if (at('[data-kchange]')) { s.id = null; kStep(kit.at); return; }
+    if (at('[data-kmore]')) { kit.more++; $('#kResults').innerHTML = kResults(kit.at); return; }
+    if ((b = at('[data-kvar]'))) s.variant = +b.dataset.kvar; else if ((b = at('[data-ksize]'))) s.size = b.dataset.ksize; else if ((b = at('[data-kon]'))) s.on = +b.dataset.kon;
+    else if (at('[data-kstar]')) { const pl = byId(kit.sel[s.on].id).player; s.none = false; s.name = pl[0]; s.num = String(pl[1]); } else return;
+    renderKit();
+  });
+  $('#kSteps').addEventListener('input', e => {
+    const el = e.target, s = kit.sel[kit.at];
+    if (el.id === 'kFind') { kit.q = el.value; kit.more = 0; $('#kResults').innerHTML = kResults(kit.at); return; }
+    if (el.id === 'kNone') { s.none = el.checked; if (s.none) s.name = s.num = ''; renderKit(); return; }
+    if (el.id === 'kName') { el.value = cleanName(el.value); s.name = el.value.trim(); kArt(); }
+    if (el.id === 'kNum') { el.value = cleanNum(el.value); s.num = el.value; kArt(); }
+    if (el.id === 'kText') s.text = el.value;
+    kFoot();
+  });
+  $('#kGo').addEventListener('click', () => {
+    const pk = kit.pk; if (!pk) return; const gap = i => lacks(pk, kit.sel, i);
+    if (gap(kit.at)) { $('#kHint').textContent = t(gap(kit.at)); const b = $('#kSteps .k-body'); shake(b); return; }
+    if (!kAll()) { const n = pk.slots.length; let i = kit.at; do i = (i + 1) % n; while (!gap(i)); kStep(i); return; }
+    const sel = tidy(pk, kit.sel), key = packKey(pk.id, sel), old = kit.edit ? cart.findIndex(l => l.key === kit.edit) : -1, was = old > -1 ? cart.splice(old, 1)[0] : null, same = cart.find(l => l.key === key);
+    if (same) same.qty = Math.min(20, same.qty + (was ? was.qty : 1)); else cart.splice(old > -1 ? old : cart.length, 0, { key, pack: pk.id, sel, qty: was ? was.qty : 1 });
+    const edited = !!kit.edit; kit.pk = kit.edit = null; freshKey = key; saveCart(); closeLayer($('#kSheet')); openCart(); updateBadges(true); toast(t(edited ? 'kSaved' : 'kAdded'));
+  });
 
   /* ---------- fly to cart ---------- */
   function fly(fromEl, done) {
@@ -1130,13 +1277,12 @@
     const grid = $('#packGrid'); if (!grid || !window.FW.packs) return;
     grid.innerHTML = window.FW.packs.map((pk, i) => {
       const items = tx(pk.items);
-      const msg = `${t('waHi')}\n${t('waPack', fcfa(pk.price))}\n${items.map(x => '• ' + x).join('\n')}\n\n${t('waPackMore')}`;
       return `<article class="pack${pk.hot ? ' hot' : ''}" data-reveal style="--rd:${(i % 4) * 0.07}s">
         ${pk.hot ? `<span class="pack-badge">${t('packHot')}</span>` : ''}
         ${pk.opt ? `<span class="pack-opt">${t('packOpt')} ${pk.opt}</span>` : ''}
         <p class="pack-price">${priceHTML(pk.price)}</p>
         <ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <a class="btn ${pk.hot ? 'btn-primary' : 'btn-ghost'} btn-block" href="${wa(msg)}" target="_blank" rel="noopener">${t('packCta')}</a>
+        <button class="btn ${pk.hot ? 'btn-primary' : 'btn-ghost'} btn-block" data-kit="${pk.id}">${t('packCta')}</button>
       </article>`;
     }).join('');
     $$('#packGrid [data-reveal]').forEach(el => io.observe(el));

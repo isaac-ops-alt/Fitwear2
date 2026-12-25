@@ -66,14 +66,20 @@ window.FW = {
   },
 
   // Packs from the "Packages Nouvel an" price card on Instagram (Dec 2026)
+  // slots: what the customer chooses, one per item and in the same order (kinds below)
+  packKinds: {
+    fan: { ver: 'fan', type: 'jersey', max: 10000 }, player: { ver: 'player', type: 'jersey', max: 10000 },      // max: shirts dearer than this (retro) are not offered in a pack
+    print: { print: true }, boots: { type: 'boots' }, bootsp: { type: 'boots', text: true },                    // text: personalised boots, the customer writes what goes on them
+    socks: { ids: ['sock-perf'] }, sockp: { ids: ['sock-perf'] }, cut: { ids: ['bas-coupes'] }, shin: { ids: ['shin'] }, slides: { cat: 'slides' }
+  },
   packs: [
-    { id: 'pk10', price: 10000, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Chaussettes'], en: ['Fan jersey of your choice', 'Pro printing', 'Socks'] } },
-    { id: 'pk15', price: 15000, hot: true, items: { fr: ['Maillot player au choix', 'Flocage pro', 'Chaussettes de performance'], en: ['Player jersey of your choice', 'Pro printing', 'Performance socks'] } },
-    { id: 'pk20', price: 20000, items: { fr: ['1 maillot pro', '1 maillot fan', '1 flocage pro'], en: ['1 pro jersey', '1 fan jersey', '1 pro printing'] } },
-    { id: 'pk30', price: 30000, items: { fr: ['Godasses pro personnalisées', 'Chaussettes de performance', 'Protège-tibia'], en: ['Personalised pro boots', 'Performance socks', 'Shin guards'] } },
-    { id: 'pk37a', price: 37000, opt: 1, items: { fr: ['Godasses pro personnalisées', 'Chaussettes de performance', 'Protège-tibia', 'Bas coupés', 'Babouches Nike/Adidas'], en: ['Personalised pro boots', 'Performance socks', 'Shin guards', 'Cut socks', 'Nike/Adidas slides'] } },
-    { id: 'pk37b', price: 37000, opt: 2, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Godasses pro', 'Chaussettes de performance'], en: ['Fan jersey of your choice', 'Pro printing', 'Pro boots', 'Performance socks'] } },
-    { id: 'pk40', price: 40000, hot: true, items: { fr: ['Maillot player au choix', 'Flocage pro', 'Godasses pro', 'Chaussettes de performance', 'Protège-tibia'], en: ['Player jersey of your choice', 'Pro printing', 'Pro boots', 'Performance socks', 'Shin guards'] } }
+    { id: 'pk10', slots: ['fan', 'print', 'socks'], price: 10000, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Chaussettes'], en: ['Fan jersey of your choice', 'Pro printing', 'Socks'] } },
+    { id: 'pk15', slots: ['player', 'print', 'sockp'], price: 15000, hot: true, items: { fr: ['Maillot player au choix', 'Flocage pro', 'Chaussettes de performance'], en: ['Player jersey of your choice', 'Pro printing', 'Performance socks'] } },
+    { id: 'pk20', slots: ['player', 'fan', 'print'], price: 20000, items: { fr: ['1 maillot pro', '1 maillot fan', '1 flocage pro'], en: ['1 pro jersey', '1 fan jersey', '1 pro printing'] } },
+    { id: 'pk30', slots: ['bootsp', 'sockp', 'shin'], price: 30000, items: { fr: ['Godasses pro personnalisées', 'Chaussettes de performance', 'Protège-tibia'], en: ['Personalised pro boots', 'Performance socks', 'Shin guards'] } },
+    { id: 'pk37a', slots: ['bootsp', 'sockp', 'shin', 'cut', 'slides'], price: 37000, opt: 1, items: { fr: ['Godasses pro personnalisées', 'Chaussettes de performance', 'Protège-tibia', 'Bas coupés', 'Babouches Nike/Adidas'], en: ['Personalised pro boots', 'Performance socks', 'Shin guards', 'Cut socks', 'Nike/Adidas slides'] } },
+    { id: 'pk37b', slots: ['fan', 'print', 'boots', 'sockp'], price: 37000, opt: 2, items: { fr: ['Maillot fan au choix', 'Flocage pro', 'Godasses pro', 'Chaussettes de performance'], en: ['Fan jersey of your choice', 'Pro printing', 'Pro boots', 'Performance socks'] } },
+    { id: 'pk40', slots: ['player', 'print', 'boots', 'sockp', 'shin'], price: 40000, hot: true, items: { fr: ['Maillot player au choix', 'Flocage pro', 'Godasses pro', 'Chaussettes de performance', 'Protège-tibia'], en: ['Player jersey of your choice', 'Pro printing', 'Pro boots', 'Performance socks', 'Shin guards'] } }
   ],
 
   products: []

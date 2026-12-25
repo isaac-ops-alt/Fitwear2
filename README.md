@@ -47,3 +47,7 @@ After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch th
 ## Christmas
 
 Snow, lights, Santa hat and greetings live in `css/noel.css`, `js/noel.js` and the `nx` blocks of `index.html`. They switch on by themselves from 1 December to 5 January; the dates are in the small script at the top of `index.html`.
+
+## Packs
+
+`packs` in `js/data.js`: `items` is the text, `slots` says what the customer chooses for each item (same order; kinds in `packKinds`). A pack goes in the cart as one line at the pack's price, and the WhatsApp message lists every choice.
