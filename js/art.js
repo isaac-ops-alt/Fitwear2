@@ -246,6 +246,7 @@
       <path class="fw-ring" d="M32,60 A28,28 0 0 1 4,32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
       <path class="fw-ring" d="M4,32 A28,28 0 0 1 32,4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
       <path class="fw-f" d="M24,18 H42 V24 H31 V30 H40 V36 H31 V46 H24 Z" fill="var(--ember)"/>
+      <g class="fw-hat" transform="translate(41,9) rotate(24)"><path d="M-19,4 C-15,-12 -5,-22 7,-21 C18,-20 25,-11 27,0 C21,-6 17,-7 14,-6 C17,-2 18,1 18,4 Z" fill="#D3202E"/><path d="M14,-6 C10,-11 5,-13 1,-13 C7,-9 11,-4 12,4 L18,4 C18,1 17,-2 14,-6 Z" fill="#9E1420"/><rect x="-22" y="1" width="43" height="10" rx="5" fill="#fff"/><circle cx="27" cy="2" r="5.4" fill="#fff"/></g>
     </svg>`;
   }
 

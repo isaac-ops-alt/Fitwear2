@@ -2,6 +2,8 @@
 window.FWi18n = {
   fr: {
     skip: 'Aller à la boutique', menu: 'Menu', search: 'Rechercher', favs: 'Favoris', cart: 'Panier',
+    nxAnn: "Joyeux Noël de la part de toute l'équipe Fit Wear", nxTitle: 'Joyeux<br>Noël', nxText: "Merci de porter tes couleurs avec nous cette année. Toute l'équipe Fit Wear te souhaite, à toi et à ta famille, un Noël plein de joie et de beaux buts.", nxCta: 'Trouver un maillot à offrir',
+    nxW1: 'Cette année, le Père Noël porte un maillot.', nxW2: "Son nom, son numéro : un cadeau qu'on n'oublie pas.", nxW3: 'Joyeux Noël et bonne année, de la part de Fit Wear.',
     ann1: 'Livraison à Douala & partout au Cameroun', ann2: "Fit Wear livre désormais à l'international", ann3: 'Flocage nom + numéro personnalisé', ann4: 'Commande en 1 minute sur WhatsApp',
     navJerseys: 'Maillots', navBoots: 'Crampons', navGear: 'Équipement', navFlocage: 'Flocage', navDelivery: 'Livraison',
     waTalk: 'Écrire sur WhatsApp',
@@ -91,6 +93,8 @@ window.FWi18n = {
   },
   en: {
     skip: 'Skip to shop', menu: 'Menu', search: 'Search', favs: 'Favourites', cart: 'Cart',
+    nxAnn: 'Merry Christmas from the whole Fit Wear team', nxTitle: 'Merry<br>Christmas', nxText: 'Thank you for wearing your colours with us this year. The whole Fit Wear team wishes you and your family a Christmas full of joy and great goals.', nxCta: 'Find a shirt to give',
+    nxW1: 'This year, Santa wears a football shirt.', nxW2: 'Their name, their number: a gift they will remember.', nxW3: 'Merry Christmas and a happy new year from Fit Wear.',
     ann1: 'Delivery in Douala & all over Cameroon', ann2: 'Fit Wear now ships internationally', ann3: 'Custom name + number printing', ann4: 'Order in 1 minute on WhatsApp',
     navJerseys: 'Jerseys', navBoots: 'Boots', navGear: 'Gear', navFlocage: 'Customise', navDelivery: 'Delivery',
     waTalk: 'Chat on WhatsApp',

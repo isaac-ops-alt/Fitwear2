@@ -43,3 +43,7 @@ After editing CSS/JS, bump the `?v=` number in `index.html` so browsers fetch th
 
 - The visitor's country picks the currency (`curOf` in `js/app.js`). `api/geo.js` runs on Vercel and returns the country; locally it does not exist, so the device's clock is used.
 - Try a country: `/?pays=CN`. Rates: `store.fx` in `js/data.js` (FCFA per unit), refresh them now and then.
+
+## Christmas
+
+Snow, lights, Santa hat and greetings live in `css/noel.css`, `js/noel.js` and the `nx` blocks of `index.html`. They switch on by themselves from 1 December to 5 January; the dates are in the small script at the top of `index.html`.

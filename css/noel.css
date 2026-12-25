@@ -1,0 +1,35 @@
+/* FIT WEAR — Christmas. Everything here shows only while <html> has the class "xmas" (dates: top of index.html) */
+.nx, .fw-hat { display: none; }
+.xmas .fw-hat { display: inline; }
+.xmas .announce-track .nx { display: inline; }
+.xmas .announce { background: #B3192A; }
+
+/* string of lights under the header: it stays at the top of the screen when the header slides away */
+.xmas .garland { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 34px; pointer-events: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='34' viewBox='0 0 160 34'><path d='M0 1Q40 22 80 1' fill='none' stroke='%232F5A3C' stroke-width='2'/><path d='M80 1Q120 22 160 1' fill='none' stroke='%232F5A3C' stroke-width='2'/><g transform='translate(20,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23611a20'/></g><g transform='translate(60,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23604d1f'/></g><g transform='translate(100,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%231d5033'/></g><g transform='translate(140,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23625c50'/></g></svg>") 0 0 / 160px 34px repeat-x; }
+.garland::before, .garland::after { content: ''; position: absolute; inset: 0; background: 0 0 / 160px 34px repeat-x; }
+.garland::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='34' viewBox='0 0 160 34'><g transform='translate(20,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23FF4B4B'/></g><g transform='translate(100,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%233DDC84'/></g></svg>"); animation: nxBlink 2.4s ease-in-out infinite; }
+.garland::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='34' viewBox='0 0 160 34'><g transform='translate(60,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23FFC94D'/></g><g transform='translate(140,8)'><rect x='-2.5' y='-3' width='5' height='5' rx='1' fill='%23384038'/><path d='M0 1C5 4 5 11 0 15C-5 11 -5 4 0 1Z' fill='%23FFF3DC'/></g></svg>"); animation: nxBlink 2.4s ease-in-out -1.2s infinite; }
+@keyframes nxBlink { 0%, 35% { opacity: 1; } 65%, 90% { opacity: .15; } 100% { opacity: 1; } }
+
+.nx-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; }
+
+/* the card */
+.xmas .nx-card { display: block; position: relative; overflow: hidden; padding: 84px 0 130px; color: var(--cream); background: radial-gradient(60% 70% at 74% 42%, #23694a, transparent 72%), linear-gradient(180deg, #0c2a1e, #114030); }
+.nx-in { display: grid; gap: 44px; align-items: center; }
+.nx-copy { position: relative; z-index: 1; }
+.nx-title { font: 400 clamp(76px, 21vw, 184px)/1.16 var(--display); text-transform: uppercase; color: #fff; }
+.nx-text { margin: 22px 0 28px; max-width: 44ch; font-size: 17px; line-height: 1.6; color: #D9E6DC; }
+.nx-card .btn-primary { --bgc: #D3202E; box-shadow: none; }
+.nx-tree { display: grid; justify-items: center; }
+.nx-star { width: 54px; margin-bottom: -4px; fill: var(--gold); transform-origin: 50% 60%; animation: nxStar 3.2s ease-in-out infinite; }
+@keyframes nxStar { 50% { transform: scale(1.14) rotate(6deg); } }
+.nx-row { display: flex; justify-content: center; margin-top: -10px; }
+.nx-row img { width: clamp(72px, 21vw, 116px); aspect-ratio: 5 / 6; object-fit: contain; margin-inline: -3px; transform-origin: 50% 0; animation: nxSway 4.5s ease-in-out calc(var(--n) * -.7s) infinite; }
+@keyframes nxSway { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
+.nx-trunk { width: 40px; height: 54px; margin-top: -4px; background: #5B3A22; border-radius: 3px; }
+.nx-snowbank { position: absolute; left: 0; bottom: -1px; width: 100%; height: 90px; fill: #F4F7F5; }
+@media (min-width: 900px) { .nx-in { grid-template-columns: 1.05fr 1fr; } .xmas .nx-card { padding: 110px 0 130px; } .nx-trunk { height: 64px; } }
+
+/* wishes met along the way */
+.xmas .nx-wish { display: block; margin: 0; padding: 30px 20px; background: #9E1420; color: #fff; text-align: center; font: 400 clamp(22px, 5.4vw, 38px)/1.2 var(--display); letter-spacing: .02em; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .garland::before, .garland::after, .nx-star, .nx-row img { animation: none; } }
