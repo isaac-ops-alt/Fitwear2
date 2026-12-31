@@ -22,6 +22,9 @@ window.FW = {
     // Prices follow Fit Wear's published offer (Instagram, Dec 2026):
     // fan jersey + flocage pro + socks = 10 000 ; player jersey + flocage pro + performance socks = 15 000
     flocagePrice: 0,           // flocage pro included in the jersey price
+    // US dollars, for visitors in every country where the site shows dollars (partner, 30 Dec 2026). player and print are added to the shirt.
+    // Equipment has no dollar price yet: it stays converted from FCFA. packs: false = not offered there (no dollar price yet)
+    usd: { jersey: 50, retro: 75, boots: 80, player: 15, print: 15, packs: false },
     playerUpcharge: 5000,      // "Version joueur" vs "Version fan"
     included: {
       fan: { fr: 'Flocage pro + chaussettes de performance inclus', en: 'Pro printing + performance socks included' },

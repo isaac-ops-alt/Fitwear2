@@ -61,12 +61,19 @@
   let land = known || clockCountry(), sure = !!known;                                      // sure = a real country, not a guess from the clock
   let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
   let cur = picked || curOf(land);
+  // the price list follows the visitor's country, not the currency picked by hand. Prices are kept in FCFA inside the page
+  const usZone = () => curOf(land) === 'USD', fromUsd = d => d * store.fx.USD;
+  let zoneWas = usZone();
+  const listPrice = p => (p.price == null || !usZone() ? p.price : p.type === 'jersey' ? fromUsd(p.kit === 'retro' ? store.usd.retro : store.usd.jersey) : p.type === 'boots' ? fromUsd(store.usd.boots) : p.price);
+  const playerPlus = () => (usZone() ? fromUsd(store.usd.player) : store.playerUpcharge), printPlus = () => (usZone() ? fromUsd(store.usd.print) : store.flocagePrice);
+  /** money in the WhatsApp order: dollars for a dollar customer, FCFA for everyone else */
+  const deal = n => (usZone() ? '$' + (n / store.fx.USD).toFixed(2).replace(/\.00$/, '') : fcfa(n));
   const inCur = n => { const v = (n / store.fx[cur]).toFixed(2); return lang === 'fr' ? v.replace('.', ',') : v; };
   const foreign = n => (cur === 'EUR' ? `${inCur(n)} €` : CUR[cur] + inCur(n));
   /** price as big figures + small currency */
   const priceHTML = n => (cur === 'XAF' ? `${num(n)}<small>FCFA</small>` : foreign(n));
-  const fcfa = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' FCFA';
-  const num = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+  const fcfa = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' FCFA';
+  const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const wa = text => `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -92,9 +99,9 @@
   const onAsk = p => p.price == null;
   function unitPrice(p, o = {}) {
     if (onAsk(p)) return 0;
-    let v = p.price;
-    if (o.ver === 'player') v += store.playerUpcharge;
-    if (o.name || o.num) v += store.flocagePrice;
+    let v = listPrice(p);
+    if (o.ver === 'player') v += playerPlus();
+    if (o.name || o.num) v += printPlus();
     return v;
   }
   const tint = p => (p.art && p.art.c1) || '#444';
@@ -196,7 +203,7 @@
         <div class="card-row">
           ${onAsk(p) ? `<span class="price ask">${t('onRequest')}</span>
           <a class="add wa" href="${wa(t('waAsk', name))}" target="_blank" rel="noopener" aria-label="${t('askPrice')} — ${esc(name)}"><svg viewBox="0 0 24 24" class="wa-ico"><use href="#i-wa"/></svg></a>` : `
-          <span class="price">${priceHTML(p.price)}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
+          <span class="price">${priceHTML(listPrice(p))}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
           <button class="add" data-quick aria-label="${t('addCart')} — ${esc(name)}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`}
         </div>
       </div>
@@ -297,7 +304,7 @@
     const fresh = p => ((p.tags || []).includes('new') ? 0 : 1) * 1000 + idx(p);
     if (filt.sort === 'pop') list.sort((a, b) => rich(b) - rich(a) || pop(a) - pop(b));
     if (filt.sort === 'new') list.sort((a, b) => fresh(a) - fresh(b));
-    const pr = (p, d) => (onAsk(p) ? d : p.price);
+    const pr = (p, d) => (onAsk(p) ? d : listPrice(p));
     if (filt.sort === 'asc') list.sort((a, b) => pr(a, 1e9) - pr(b, 1e9) || idx(a) - idx(b));
     if (filt.sort === 'desc') list.sort((a, b) => pr(b, -1) - pr(a, -1) || idx(a) - idx(b));
     return list;
@@ -610,10 +617,10 @@
     $('#pVariant').hidden = !p.variants;
     $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
-    $('#vPlayerP').textContent = `+${cur === 'XAF' ? num(store.playerUpcharge) : foreign(store.playerUpcharge)} · ${store.included ? tx(store.included.player) : ''}`;
-    $('#pVersion [data-ver="fan"] span').textContent = store.included ? tx(store.included.fan) : t('vFanP');
+    $('#vPlayerP').textContent = `+${cur === 'XAF' ? num(playerPlus()) : foreign(playerPlus())}${store.included && !usZone() ? ' · ' + tx(store.included.player) : ''}`;
+    $('#pVersion [data-ver="fan"] span').textContent = usZone() ? money(listPrice(p)) : store.included ? tx(store.included.fan) : t('vFanP');
     $$('#pVersion [data-ver]').forEach(b => b.setAttribute('aria-checked', b.dataset.ver === sheet.ver));
-    $('#pFlocPrice').textContent = store.flocagePrice ? t('flocP', money(store.flocagePrice)) : `· ${t('included')}`;
+    $('#pFlocPrice').textContent = printPlus() ? t('flocP', money(printPlus())) : `· ${t('included')}`;
     $('#pAdd').hidden = onAsk(p);
     $('#pSheet .qty').hidden = onAsk(p);
     $('#pFlocFields').classList.toggle('on', sheet.floc);
@@ -724,7 +731,7 @@
     if (o.name || o.num) bits.push(`${t('opts_floc')} ${[o.name, o.num].filter(Boolean).join(' ')}`);
     const u = unitPrice(p, o);
     if (onAsk(p)) return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × (${t('onRequest')})`;
-    return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${fcfa(u)} = ${fcfa(u * o.qty)}`;
+    return `• ${pName(p)}\n   ${bits.join(' · ')}\n   ${o.qty} × ${deal(u)} = ${deal(u * o.qty)}`;
   }
   const lineUnit = l => (l.pack ? packPrice(packOf(l.pack), l.sel) : unitPrice(byId(l.id), l));
   const subtotal = () => cart.reduce((s, l) => s + lineUnit(l) * l.qty, 0);
@@ -795,7 +802,7 @@
     const has = c => cart.some(l => (l.sel || [l]).some(x => (byId(x.id) || {}).cat === c));
     const list = ['sock-perf', 'shin', 'bag-adidas-box'].map(byId).filter(p => p && !has(p.cat));
     if (!list.length) return '';
-    return `<div class="cross"><h4>${t('cross')}</h4><div>${list.map(p => `<button data-cross="${p.id}"><span class="cross-art">${Art.product(p)}</span><b>${esc(pName(p))}</b><i>${money(p.price)}</i></button>`).join('')}</div></div>`;
+    return `<div class="cross"><h4>${t('cross')}</h4><div>${list.map(p => `<button data-cross="${p.id}"><span class="cross-art">${Art.product(p)}</span><b>${esc(pName(p))}</b><i>${money(listPrice(p))}</i></button>`).join('')}</div></div>`;
   }
   const BIN = '<svg viewBox="0 0 24 24"><path class="lid" d="M4 7h16M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg>';
   /** Money that counts to its new value; the final text is always set, even if the page is in the background */
@@ -860,15 +867,15 @@
     $('#cSub').textContent = money(sub);
     $('#coSum').textContent = [co.name.trim(), coCity(), co.place === 'cm' ? t('coCm') : coCountry() || t('coIntl')].filter(Boolean).join(' · ');
     $('#cShip').textContent = coKilo() ? t('perKg', money(coKilo())) : zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
-    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF'; $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
+    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF' || usZone(); $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
     $('#cOrder').href = wa(orderMsg());
     updateBadges();
   }
   function orderMsg() {
     const zone = coZone();
     const lines = cart.map(l => (l.pack ? describePack(l) : describe(byId(l.id), l))).join('\n');
-    const fee = coKilo() ? `${t('perKg', fcfa(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
-    return [t('waHello'), '', lines, '', `${t('waSub')} : ${fcfa(subtotal())}${cur === 'XAF' ? '' : ` (≈ ${foreign(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
+    const fee = coKilo() ? `${t('perKg', deal(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
+    return [t('waHello'), '', lines, '', `${t('waSub')} : ${deal(subtotal())}${cur === (usZone() ? 'USD' : 'XAF') ? '' : ` (≈ ${money(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
       `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : k === 'how' ? t(co.how === 'pick' ? 'coPickup' : 'coHome') : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   // packaging photos: a tap opens one large, a second tap closes it
@@ -1057,7 +1064,7 @@
   }
   function describePack(l) {
     const pk = packOf(l.pack);
-    return `🎁 *${packName(pk, fcfa).toUpperCase()}*\n${l.sel.map((s, i) => `   ${i + 1}. ${itemName(pk, i)} : ${choice(pk, l.sel, i, true)}`).join('\n')}\n   ${l.qty} × ${fcfa(packPrice(pk, l.sel))} = ${fcfa(packPrice(pk, l.sel) * l.qty)}`;
+    return `🎁 *${packName(pk, fcfa).toUpperCase()}*\n${l.sel.map((s, i) => `   ${i + 1}. ${itemName(pk, i)} : ${choice(pk, l.sel, i, true)}`).join('\n')}\n   ${l.qty} × ${deal(packPrice(pk, l.sel))} = ${deal(packPrice(pk, l.sel) * l.qty)}`;
   }
   /** the shirt that shows the pack in the cart, from the back with its print */
   function packPrint(l) { const pk = packOf(l.pack), s = l.sel.find((x, i) => kindOf(pk, i).print); return s && !s.none && hasPrint(byId(l.sel[s.on].id)) ? { p: byId(l.sel[s.on].id), name: s.name, num: s.num } : null; }
@@ -1290,6 +1297,7 @@
   }
   function renderPacks() {
     const grid = $('#packGrid'); if (!grid || !window.FW.packs) return;
+    const off = usZone() && !store.usd.packs; $('#packs').hidden = off; $$('a[href="#packs"]').forEach(a => { a.style.display = off ? 'none' : ''; });
     grid.innerHTML = window.FW.packs.map((pk, i) => {
       const items = tx(pk.items);
       return `<article class="pack${pk.hot ? ' hot' : ''}" data-reveal style="--rd:${(i % 4) * 0.07}s">
@@ -1426,7 +1434,7 @@
   function curMenus() {
     $$('[data-cur]').forEach(s => { s.innerHTML = `<option value="">Auto · ${curName(curOf(land))}</option>` + Object.keys(CUR).map(c => `<option value="${c}">${curName(c)}</option>`).join(''); s.value = picked; });
   }
-  function setCur() { const c = picked || curOf(land), change = c !== cur; cur = c; curMenus(); if (change) applyLang(); }
+  function setCur() { const c = picked || curOf(land), change = c !== cur || zoneWas !== usZone(); cur = c; zoneWas = usZone(); curMenus(); if (change) applyLang(); }
   $$('[data-cur]').forEach(s => s.addEventListener('change', () => { picked = s.value; ls.set('fw-pick', picked); setCur(); }));
   curMenus();
   // where the visitor really is (the clock can be wrong, or the phone may have travelled)
