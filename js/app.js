@@ -62,7 +62,7 @@
   let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
   let cur = picked || curOf(land);
   // the price list follows the visitor's country, not the currency picked by hand. Prices are kept in FCFA inside the page
-  const usZone = () => curOf(land) === 'USD', fromUsd = d => d * store.fx.USD;
+  const usZone = () => ['USD', 'CAD'].includes(curOf(land)), fromUsd = d => d * store.fx.USD;
   let zoneWas = usZone();
   const listPrice = p => (p.price == null || !usZone() ? p.price : p.type === 'jersey' ? fromUsd(p.kit === 'retro' ? store.usd.retro : store.usd.jersey) : p.type === 'boots' ? fromUsd(store.usd.boots) : p.price);
   const playerPlus = () => (usZone() ? fromUsd(store.usd.player) : store.playerUpcharge), printPlus = () => (usZone() ? fromUsd(store.usd.print) : store.flocagePrice);
