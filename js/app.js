@@ -62,11 +62,11 @@
   let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
   let cur = picked || curOf(land);
   // the price list follows the visitor's country, not the currency picked by hand. Prices are kept in FCFA inside the page
-  const usZone = () => ['USD', 'CAD'].includes(curOf(land)), fromUsd = d => d * store.fx.USD;
+  const usZone = () => land !== 'CM', fromUsd = d => d * store.fx.USD;
   let zoneWas = usZone();
   const listPrice = p => (p.price == null || !usZone() ? p.price : p.type === 'jersey' ? fromUsd(p.kit === 'retro' ? store.usd.retro : store.usd.jersey) : p.type === 'boots' ? fromUsd(store.usd.boots) : p.price);
   const playerPlus = () => (usZone() ? fromUsd(store.usd.player) : store.playerUpcharge), printPlus = () => (usZone() ? fromUsd(store.usd.print) : store.flocagePrice);
-  /** money in the WhatsApp order: dollars for a dollar customer, FCFA for everyone else */
+  /** money in the WhatsApp order: dollars for a customer abroad, FCFA in Cameroon */
   const deal = n => (usZone() ? '$' + (n / store.fx.USD).toFixed(2).replace(/\.00$/, '') : fcfa(n));
   const inCur = n => { const v = (n / store.fx[cur]).toFixed(2); return lang === 'fr' ? v.replace('.', ',') : v; };
   const foreign = n => (cur === 'EUR' ? `${inCur(n)} €` : CUR[cur] + inCur(n));
