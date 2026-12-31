@@ -78,7 +78,7 @@ window.FW = {
   // Packs from the "Packages Nouvel an" price card on Instagram (Dec 2026)
   // slots: what the customer chooses, one per item and in the same order (kinds below)
   packKinds: {
-    fan: { ver: 'fan', type: 'jersey', max: 10000, extra: 3500 }, player: { ver: 'player', type: 'jersey', max: 10000, extra: 3500 },      // a shirt dearer than max (retro) adds `extra` to the pack (partner, 25 Dec 2026)
+    fan: { ver: 'fan', type: 'jersey', max: 10000, extra: 3500 }, player: { ver: 'player', type: 'jersey' },      // a shirt dearer than max (retro) adds `extra` to the pack (partner, 25 Dec 2026); there is no retro in player version
     print: { print: true }, boots: { type: 'boots' }, bootsp: { type: 'boots', text: true },                    // text: personalised boots, the customer writes what goes on them
     socks: { ids: ['sock-perf'] }, sockp: { ids: ['sock-perf'] }, cut: { ids: ['bas-coupes'] }, shin: { ids: ['shin'] }, slides: { cat: 'slides' }
   },

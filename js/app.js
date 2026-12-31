@@ -91,7 +91,7 @@
     if (p.type === 'boots') return `${p.brand ? p.brand : t('boots')} · ${p.surface}${p.junior ? ' · ' + t('junior') : ''}`;
     return `${t('gear')} · ${t('cat_' + p.cat)}`;
   }
-  const isPlayerable = p => p.type === 'jersey';
+  const isPlayerable = p => p.type === 'jersey', hasPlayer = p => isPlayerable(p) && p.kit !== 'retro';      // retro shirts only exist in the fan version (partner, 31 Dec 2026)
   const sizeLabel = s => (s === 'U' ? t('oneSize') : s === '?' ? t('sizeAsk') : s);
   const sizesOf = p => (Array.isArray(p.sizes) ? p.sizes : SIZES[p.sizes] || SIZES.one);
   const hasPrint = p => p.type === 'jersey' && !!(window.FWBacks || {})[p.id];
@@ -101,7 +101,7 @@
   function unitPrice(p, o = {}) {
     if (onAsk(p)) return 0;
     let v = listPrice(p);
-    if (o.ver === 'player') v += playerPlus();
+    if (o.ver === 'player' && hasPlayer(p)) v += playerPlus();
     if (o.name || o.num) v += printPlus();
     return v;
   }
@@ -614,7 +614,7 @@
     $('#pViews [data-view="front"]').textContent = t(isJ ? 'vFront' : 'vSide');
     $('#pViews [data-view="back"]').textContent = t(isJ ? 'vBack' : 'vSole');
     $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === sheet.view));
-    $('#pVersion').hidden = !isJ;
+    $('#pVersion').hidden = !isJ; $('#pVersion [data-ver="player"]').hidden = !hasPlayer(p);
     $('#pVariant').hidden = !p.variants;
     $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
@@ -691,7 +691,7 @@
     const p = sheet.p;
     if (!p || sheet.busy || !sheetReady()) return;   // busy: a double tap must not add the shirt twice
     sheet.busy = true;
-    addToCart(p, { size: sheet.size, ver: isPlayerable(p) ? sheet.ver : 'fan', name: sheet.floc ? sheet.name : '', num: sheet.floc ? sheet.num : '', qty: sheet.qty, variant: p.variants ? sheet.variant : null }, $('#pArt'));
+    addToCart(p, { size: sheet.size, ver: hasPlayer(p) ? sheet.ver : 'fan', name: sheet.floc ? sheet.name : '', num: sheet.floc ? sheet.num : '', qty: sheet.qty, variant: p.variants ? sheet.variant : null }, $('#pArt'));
     setTimeout(() => closeLayer($('#pSheet')), 120);
   });
   function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -717,7 +717,7 @@
       const p = l && byId(l.id); if (!p || onAsk(p)) return;
       const sz = sizesOf(p), size = sz.includes(l.size) ? l.size : sz.length === 1 ? sz[0] : null; if (!size) return;
       const jersey = isPlayerable(p), v = Math.trunc(+l.variant);
-      const o = { size, ver: jersey && l.ver === 'player' ? 'player' : 'fan', name: jersey ? cleanName(String(l.name || '')).trim() : '', num: jersey ? cleanNum(String(l.num || '')) : '', variant: p.variants ? (v >= 0 && v < p.variants.length ? v : 0) : null };
+      const o = { size, ver: hasPlayer(p) && l.ver === 'player' ? 'player' : 'fan', name: jersey ? cleanName(String(l.name || '')).trim() : '', num: jersey ? cleanNum(String(l.num || '')) : '', variant: p.variants ? (v >= 0 && v < p.variants.length ? v : 0) : null };
       const qty = Math.max(1, Math.min(20, Math.trunc(+l.qty) || 1)), key = keyOf(p.id, o), same = out.find(x => x.key === key);
       if (same) same.qty = Math.min(20, same.qty + qty); else out.push({ key, id: p.id, ...o, qty });
     });
@@ -1031,7 +1031,7 @@
   const flagList = () => FLAGS.map(c => [c, flagName(c)]).sort((a, b) => (b[0] === 'CM') - (a[0] === 'CM') || a[1].localeCompare(b[1], lang));
   const packName = (pk, f = money) => `${t('kPack')} ${f(pk.price)}${pk.opt ? ` · ${t('packOpt')} ${pk.opt}` : ''}`;
   const itemName = (pk, i) => tx(pk.items)[i].replace(/^1 | au choix$| of your choice$/g, '').replace(/^./, c => c.toUpperCase());
-  const poolOf = k => products.filter(p => p.price != null && (k.ids ? k.ids.includes(p.id) : k.cat ? p.cat === k.cat : p.type === k.type && !p.junior));
+  const poolOf = k => products.filter(p => p.price != null && (k.ids ? k.ids.includes(p.id) : k.cat ? p.cat === k.cat : p.type === k.type && !p.junior && (k.ver !== 'player' || hasPlayer(p))));
   const shirtsOf = pk => pk.slots.map((s, i) => i).filter(i => kindOf(pk, i).type === 'jersey');
   const blank = (pk, i) => { const k = kindOf(pk, i), only = !k.print && poolOf(k); return k.print ? { on: shirtsOf(pk)[0], name: '', num: '', none: false } : { id: only.length === 1 ? only[0].id : null, variant: null, size: null, text: '', flag: '' }; };
   /** what is still missing in one item: '' when it is complete */
