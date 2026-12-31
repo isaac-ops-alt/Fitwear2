@@ -22,9 +22,15 @@ window.FW = {
     // Prices follow Fit Wear's published offer (Instagram, Dec 2026):
     // fan jersey + flocage pro + socks = 10 000 ; player jersey + flocage pro + performance socks = 15 000
     flocagePrice: 0,           // flocage pro included in the jersey price
-    // price list abroad, in US dollars: every country except Cameroon (partner, 30 and 31 Dec 2026), shown in the visitor's own currency. player and print are added to the shirt.
-    // Equipment has no dollar price yet: it stays converted from FCFA. packs: false = not offered there (no dollar price yet)
-    usd: { jersey: 50, retro: 75, boots: 80, player: 15, print: 15, packs: false },
+    // price lists abroad, by the currency of the visitor's country (partner, 30 and 31 Dec 2026); any other country uses the dollar list.
+    // player and print are added to the shirt. Equipment has no price abroad yet: it stays converted from FCFA
+    abroad: {
+      USD: { jersey: 50, retro: 75, boots: 80, player: 15, print: 15 },
+      EUR: { jersey: 47, retro: 71, boots: 76, player: 14, print: 14 },
+      GBP: { jersey: 39, retro: 59, boots: 63, player: 12, print: 12 },
+      CAD: { jersey: 60, retro: 100, boots: 115, player: 20, print: 22 }
+    },
+    packsAbroad: false,        // packs have no price abroad yet, so they are only offered in Cameroon
     playerUpcharge: 5000,      // "Version joueur" vs "Version fan"
     included: {
       fan: { fr: 'Flocage pro + chaussettes de performance inclus', en: 'Pro printing + performance socks included' },

@@ -62,13 +62,14 @@
   let picked = askedFor ? '' : ls.get('fw-pick', ''); if (!CUR[picked]) picked = '';       // chosen by hand
   let cur = picked || curOf(land);
   // the price list follows the visitor's country, not the currency picked by hand. Prices are kept in FCFA inside the page
-  const usZone = () => land !== 'CM', fromUsd = d => d * store.fx.USD;
-  let zoneWas = usZone();
-  const listPrice = p => (p.price == null || !usZone() ? p.price : p.type === 'jersey' ? fromUsd(p.kit === 'retro' ? store.usd.retro : store.usd.jersey) : p.type === 'boots' ? fromUsd(store.usd.boots) : p.price);
-  const playerPlus = () => (usZone() ? fromUsd(store.usd.player) : store.playerUpcharge), printPlus = () => (usZone() ? fromUsd(store.usd.print) : store.flocagePrice);
-  /** money in the WhatsApp order: dollars for a customer abroad, FCFA in Cameroon */
-  const deal = n => (usZone() ? '$' + (n / store.fx.USD).toFixed(2).replace(/\.00$/, '') : fcfa(n));
-  const inCur = n => { const v = (n / store.fx[cur]).toFixed(2); return lang === 'fr' ? v.replace('.', ',') : v; };
+  const isAbroad = () => land !== 'CM', zoneCur = () => (!isAbroad() ? 'XAF' : store.abroad[curOf(land)] ? curOf(land) : 'USD');
+  const abroad = k => store.abroad[zoneCur()][k] * store.fx[zoneCur()];
+  let zoneWas = zoneCur();
+  const listPrice = p => (p.price == null || !isAbroad() ? p.price : p.type === 'jersey' ? abroad(p.kit === 'retro' ? 'retro' : 'jersey') : p.type === 'boots' ? abroad('boots') : p.price);
+  const playerPlus = () => (isAbroad() ? abroad('player') : store.playerUpcharge), printPlus = () => (isAbroad() ? abroad('print') : store.flocagePrice);
+  /** money in the WhatsApp order: the currency of the price list used */
+  const deal = n => { const z = zoneCur(); if (z === 'XAF') return fcfa(n); const v = (n / store.fx[z]).toFixed(2).replace(/\.00$/, ''); return z === 'EUR' ? `${v} €` : CUR[z] + v; };
+  const inCur = n => { const v = (n / store.fx[cur]).toFixed(2).replace(/\.00$/, ''); return lang === 'fr' ? v.replace('.', ',') : v; };
   const foreign = n => (cur === 'EUR' ? `${inCur(n)} €` : CUR[cur] + inCur(n));
   /** price as big figures + small currency */
   const priceHTML = n => (cur === 'XAF' ? `${num(n)}<small>FCFA</small>` : foreign(n));
@@ -617,8 +618,8 @@
     $('#pVariant').hidden = !p.variants;
     $('#pVariants').innerHTML = (p.variants || []).map((v, i) => `<button class="size" role="radio" aria-checked="${i === sheet.variant}" data-variant="${i}">${esc(tx(v))}</button>`).join('');
     $('#pFloc').hidden = !isJ;
-    $('#vPlayerP').textContent = `+${cur === 'XAF' ? num(playerPlus()) : foreign(playerPlus())}${store.included && !usZone() ? ' · ' + tx(store.included.player) : ''}`;
-    $('#pVersion [data-ver="fan"] span').textContent = usZone() ? money(listPrice(p)) : store.included ? tx(store.included.fan) : t('vFanP');
+    $('#vPlayerP').textContent = `+${cur === 'XAF' ? num(playerPlus()) : foreign(playerPlus())}${store.included && !isAbroad() ? ' · ' + tx(store.included.player) : ''}`;
+    $('#pVersion [data-ver="fan"] span').textContent = isAbroad() ? money(listPrice(p)) : store.included ? tx(store.included.fan) : t('vFanP');
     $$('#pVersion [data-ver]').forEach(b => b.setAttribute('aria-checked', b.dataset.ver === sheet.ver));
     $('#pFlocPrice').textContent = printPlus() ? t('flocP', money(printPlus())) : `· ${t('included')}`;
     $('#pAdd').hidden = onAsk(p);
@@ -867,7 +868,7 @@
     $('#cSub').textContent = money(sub);
     $('#coSum').textContent = [co.name.trim(), coCity(), co.place === 'cm' ? t('coCm') : coCountry() || t('coIntl')].filter(Boolean).join(' · ');
     $('#cShip').textContent = coKilo() ? t('perKg', money(coKilo())) : zone.fee == null ? t('feeWa') : zone.fee === 0 ? t('feeFree') : money(zone.fee);
-    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF' || usZone(); $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
+    countTo($('#cTotal'), sub + (zone.fee || 0), ' FCFA'); $('#cExcl').hidden = zone.fee != null; $('#cFx').hidden = cur === 'XAF' || isAbroad(); $('#cFx').textContent = cur === 'XAF' ? '' : t('fxNote', fcfa(sub + (zone.fee || 0)));
     $('#cOrder').href = wa(orderMsg());
     updateBadges();
   }
@@ -875,7 +876,7 @@
     const zone = coZone();
     const lines = cart.map(l => (l.pack ? describePack(l) : describe(byId(l.id), l))).join('\n');
     const fee = coKilo() ? `${t('perKg', deal(coKilo()))}, ${t('kgAsk')}` : zone.fee == null ? t('feeWa') : fcfa(zone.fee);
-    return [t('waHello'), '', lines, '', `${t('waSub')} : ${deal(subtotal())}${cur === (usZone() ? 'USD' : 'XAF') ? '' : ` (≈ ${money(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
+    return [t('waHello'), '', lines, '', `${t('waSub')} : ${deal(subtotal())}${cur === zoneCur() ? '' : ` (≈ ${money(subtotal())})`}`, `${t('waShip')} : ${co.place === 'cm' ? t('coCm') : t('coIntl')} (${fee})`, '',
       `*${t('coTitle')}*`, ...coFields().filter(f => f[0] !== 'cityOther').map(([k, label]) => { const v = k === 'city' ? coCity() : k === 'country' ? coCountry() : k === 'how' ? t(co.how === 'pick' ? 'coPickup' : 'coHome') : co[k].trim(); return v ? `${label} : ${v}` : null; }).filter(Boolean), '', t('waThanks')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
   }
   // packaging photos: a tap opens one large, a second tap closes it
@@ -1297,7 +1298,7 @@
   }
   function renderPacks() {
     const grid = $('#packGrid'); if (!grid || !window.FW.packs) return;
-    const off = usZone() && !store.usd.packs; $('#packs').hidden = off; $$('a[href="#packs"]').forEach(a => { a.style.display = off ? 'none' : ''; });
+    const off = isAbroad() && !store.packsAbroad; $('#packs').hidden = off; $$('a[href="#packs"]').forEach(a => { a.style.display = off ? 'none' : ''; });
     grid.innerHTML = window.FW.packs.map((pk, i) => {
       const items = tx(pk.items);
       return `<article class="pack${pk.hot ? ' hot' : ''}" data-reveal style="--rd:${(i % 4) * 0.07}s">
@@ -1434,7 +1435,7 @@
   function curMenus() {
     $$('[data-cur]').forEach(s => { s.innerHTML = `<option value="">Auto · ${curName(curOf(land))}</option>` + Object.keys(CUR).map(c => `<option value="${c}">${curName(c)}</option>`).join(''); s.value = picked; });
   }
-  function setCur() { const c = picked || curOf(land), change = c !== cur || zoneWas !== usZone(); cur = c; zoneWas = usZone(); curMenus(); if (change) applyLang(); }
+  function setCur() { const c = picked || curOf(land), change = c !== cur || zoneWas !== zoneCur(); cur = c; zoneWas = zoneCur(); curMenus(); if (change) applyLang(); }
   $$('[data-cur]').forEach(s => s.addEventListener('change', () => { picked = s.value; ls.set('fw-pick', picked); setCur(); }));
   curMenus();
   // where the visitor really is (the clock can be wrong, or the phone may have travelled)
